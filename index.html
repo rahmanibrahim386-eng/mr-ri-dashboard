@@ -77,6 +77,49 @@
     .scroll-table::-webkit-scrollbar { height: 6px; width: 6px; }
     .scroll-table::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     input[type="range"] { accent-color: #2563eb; }
+  
+    /* ============== MADING WHITEBOARD PRINT MODE ============== */
+    @media print {
+      body.printing-mading > *:not(#madingModal) { display: none !important; }
+      body.printing-mading #madingModal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        backdrop-filter: none !important;
+      }
+      body.printing-mading #madingModalCard {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      body.printing-mading .mading-no-print { display: none !important; }
+      body.printing-mading #madingPrintArea {
+        padding: 6mm !important;
+      }
+    }
+
+    /* ============== MONTHLY PDF SUMMARY PRINT LAYOUT ============== */
+    #pdfMonthlyReport { display: none; }
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      body > *:not(#pdfMonthlyReport) { display: none !important; }
+      #pdfMonthlyReport {
+        display: block !important;
+        width: 100% !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #0f172a;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+      .pdf-page-break { page-break-before: always; break-before: page; }
+      .pdf-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -291,6 +334,11 @@
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>Sync GS</span>
           </button>
+
+          <button type="button" id="downloadPdfBtn" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition whitespace-nowrap" title="Unduh ringkasan bulanan ke PDF">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span>Unduh PDF</span>
+          </button>
         </div>
       </div>
     </div>
@@ -302,9 +350,15 @@
       <!-- Top KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="card p-5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Revenue (MTD)</span>
-            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div class="flex items-center justify-between mb-2 gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide truncate">Total Revenue (MTD)</span>
+              <button type="button" id="openMadingBtn" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" title="Buka tampilan Mading toko">
+                <i data-lucide="clipboard-list" class="w-3 h-3"></i>
+                <span>Mading</span>
+              </button>
+            </div>
+            <span class="w-8 h-8 shrink-0 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <i data-lucide="wallet" class="w-4 h-4"></i>
             </span>
           </div>
@@ -418,6 +472,52 @@
 
         <div class="relative h-72 w-full">
           <canvas id="dailyTrendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- MSR Growth Trend Card (CM vs LM / CM vs LY) -->
+      <div class="card p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Tren Growth MTD Sales — MSR</h2>
+            <p id="msrGrowthSub" class="text-xs text-slate-500 mt-0.5">Perbandingan akumulasi sales CM (Des 2026) vs LM (Nov 2026) dari tab MSR.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-100 p-1 rounded-lg" id="msrGrowthCompare">
+              <button type="button" data-compare="lm" class="msr-cmp-btn active px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">CM vs LM</button>
+              <button type="button" data-compare="ly" class="msr-cmp-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 transition">CM vs LY</button>
+            </div>
+            <div class="inline-flex bg-slate-100 p-1 rounded-lg" id="msrGrowthWeek">
+              <button type="button" data-week="all" class="msr-week-btn active px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Semua</button>
+              <button type="button" data-week="w1" class="msr-week-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 transition">Mgg 1</button>
+              <button type="button" data-week="w2" class="msr-week-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 transition">Mgg 2</button>
+              <button type="button" data-week="w3" class="msr-week-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 transition">Mgg 3</button>
+              <button type="button" data-week="w4" class="msr-week-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 transition">Mgg 4</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 min-w-0">
+            <div class="text-[11px] text-blue-700 font-medium">CM (Des 2026)</div>
+            <div id="msrCmTotal" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words leading-snug">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 min-w-0">
+            <div id="msrBaseLabel" class="text-[11px] text-slate-500 font-medium">LM (Nov 2026)</div>
+            <div id="msrBaseTotal" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words leading-snug">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 min-w-0">
+            <div class="text-[11px] text-slate-500 font-medium">Selisih Nominal</div>
+            <div id="msrGapVal" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words leading-snug">-</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 min-w-0">
+            <div id="msrGrowthLabel" class="text-[11px] text-slate-500 font-medium">Growth MTD</div>
+            <div id="msrGrowthPct" class="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums mt-0.5 break-words leading-snug">-</div>
+          </div>
+        </div>
+
+        <div class="relative h-72 w-full">
+          <canvas id="msrGrowthChart"></canvas>
         </div>
       </div>
 
@@ -4768,6 +4868,813 @@
       document.getElementById("headerTimeGone").textContent = `Time Gone ${Math.round(TIME_GONE_PCT)}% · Sisa ${REMAINING_DAYS} Hari`;
     }
 
+    // ============== MSR GROWTH TREND (CM vs LM / CM vs LY) ==============
+    const MSR_COMPARE_DATA = {"cm": [65868200, 34334000, 47554400, 216221200, 213889000, 164842000, 180781000, 176604000, 62866000, 214707500, 327971500, 280784500, 184888000, 239784000, 271916200, 231545000, 203154000, 177295120, 284622800, 301750400, 246398500, 169690000, 195006000, 338662300, 237035000, 191551300, 368221700, 334808700, 0, 0, 0], "lm": [108422550, 167323200, 43999000, 134576000, 145813000, 61450000, 148273000, 95328500, 446350400, 326206000, 130183400, 133702000, 281627500, 236924900, 200091000, 158968000, 160636000, 247182000, 143340000, 66137000, 252404000, 219097000, 203515000, 101042000, 217025500, 128575400, 127795000, 103297000, 154968000, 286591400, 0], "ly": [159044000, 104847000, 239978300, 121571000, 127138600, 201956300, 326734000, 218643300, 103556500, 226505300, 206087600, 192136800, 98081000, 550382900, 149009300, 89189000, 243492300, 137505000, 235054300, 200546000, 149023000, 148390000, 168978000, 389508300, 220488550, 294031400, 155874400, 268984300, 98233300, 106051300, 114712600]};
+    let msrGrowthMode = "lm";
+    let msrGrowthWeek = "all";
+
+    function getMsrActiveCmDaily() {
+      const arr = MSR_COMPARE_DATA.cm.slice();
+      if (typeof DAILY_DATA !== "undefined" && Array.isArray(DAILY_DATA)) {
+        for (let i = 0; i < DAILY_DATA.length && i < 31; i++) {
+          const d = DAILY_DATA[i];
+          const val = Number(d && (d.total != null ? d.total : ((d.device || 0) + (d.acc || 0) + (d.vas || 0))));
+          if (Number.isFinite(val) && val > 0) arr[i] = val;
+        }
+      }
+      return arr;
+    }
+
+    function renderMsrGrowthCard() {
+      const canvas = document.getElementById("msrGrowthChart");
+      if (!canvas) return;
+      const cmAll = getMsrActiveCmDaily();
+      const baseAll = msrGrowthMode === "lm" ? MSR_COMPARE_DATA.lm : MSR_COMPARE_DATA.ly;
+      const baseTitle = msrGrowthMode === "lm" ? "LM (Nov 2026)" : "LY (Des 2025)";
+      const baseShort = msrGrowthMode === "lm" ? "LM" : "LY";
+
+      let lastActiveDay = 0;
+      for (let i = 0; i < cmAll.length; i++) {
+        if (cmAll[i] > 0) lastActiveDay = i + 1;
+      }
+      if (lastActiveDay === 0) lastActiveDay = 28;
+
+      let startIdx = 0, endIdx = lastActiveDay;
+      let periodText = `MTD 1–${lastActiveDay} Des 2026`;
+      if (msrGrowthWeek === "w1") { startIdx = 0; endIdx = Math.min(7, lastActiveDay); periodText = `Mgg 1 (1–${endIdx} Des)`; }
+      else if (msrGrowthWeek === "w2") { startIdx = 7; endIdx = Math.min(14, lastActiveDay); periodText = `Mgg 2 (8–${endIdx} Des)`; }
+      else if (msrGrowthWeek === "w3") { startIdx = 14; endIdx = Math.min(21, lastActiveDay); periodText = `Mgg 3 (15–${endIdx} Des)`; }
+      else if (msrGrowthWeek === "w4") { startIdx = 21; endIdx = lastActiveDay; periodText = `Mgg 4 (22–${endIdx} Des)`; }
+
+      const labels = [], cmCum = [], baseCum = [], dailyGrowth = [];
+      let sumCm = 0, sumBase = 0;
+      for (let i = startIdx; i < endIdx; i++) {
+        sumCm += (cmAll[i] || 0);
+        sumBase += (baseAll[i] || 0);
+        labels.push(`${String(i + 1).padStart(2, "0")}`);
+        cmCum.push(sumCm);
+        baseCum.push(sumBase);
+        dailyGrowth.push(sumBase > 0 ? ((sumCm - sumBase) / sumBase) * 100 : null);
+      }
+
+      const gap = sumCm - sumBase;
+      const growth = sumBase > 0 ? (gap / sumBase) * 100 : 0;
+      const isUp = gap >= 0;
+
+      const subEl = document.getElementById("msrGrowthSub");
+      if (subEl) subEl.textContent = `Perbandingan akumulasi sales CM (Des 2026) vs ${baseTitle} — ${periodText} (tab MSR).`;
+      const baseLblEl = document.getElementById("msrBaseLabel");
+      if (baseLblEl) baseLblEl.textContent = baseTitle;
+      const growthLblEl = document.getElementById("msrGrowthLabel");
+      if (growthLblEl) growthLblEl.textContent = msrGrowthWeek === "all" ? `Growth MTD vs ${baseShort}` : `Growth vs ${baseShort}`;
+
+      const cmTotEl = document.getElementById("msrCmTotal");
+      if (cmTotEl) cmTotEl.textContent = fmtRpShort(sumCm);
+      const baseTotEl = document.getElementById("msrBaseTotal");
+      if (baseTotEl) baseTotEl.textContent = fmtRpShort(sumBase);
+      const gapEl = document.getElementById("msrGapVal");
+      if (gapEl) {
+        gapEl.textContent = `${gap >= 0 ? "+" : "-"}${fmtRpShort(Math.abs(gap))}`;
+        gapEl.className = `text-xs sm:text-sm font-bold tabular-nums mt-0.5 break-words leading-snug ${isUp ? "text-emerald-700" : "text-rose-600"}`;
+      }
+      const pctEl = document.getElementById("msrGrowthPct");
+      if (pctEl) {
+        pctEl.textContent = `${growth >= 0 ? "+" : ""}${growth.toFixed(2).replace(".", ",")}%`;
+        pctEl.className = `text-xs sm:text-sm font-bold tabular-nums mt-0.5 break-words leading-snug ${isUp ? "text-emerald-700" : "text-rose-600"}`;
+      }
+
+      if (charts.msrGrowth) charts.msrGrowth.destroy();
+      const ctx = canvas.getContext("2d");
+      charts.msrGrowth = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels.map((d) => `${d} Des`),
+          datasets: [
+            {
+              label: "CM (Des 2026)",
+              data: cmCum,
+              borderColor: "#2563eb",
+              backgroundColor: "rgba(37,99,235,0.08)",
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: baseTitle,
+              data: baseCum,
+              borderColor: msrGrowthMode === "lm" ? "#f59e0b" : "#64748b",
+              backgroundColor: "transparent",
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 2,
+              pointHoverRadius: 4,
+              tension: 0.25,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${fmtRpFull(c.raw)}`,
+                afterBody: (items) => {
+                  const idx = items && items[0] ? items[0].dataIndex : -1;
+                  const g = idx >= 0 ? dailyGrowth[idx] : null;
+                  if (g === null) return "";
+                  return `Growth vs ${baseShort}: ${g >= 0 ? "+" : ""}${g.toFixed(2).replace(".", ",")}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: { callback: (v) => fmtRpShort(v), font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function initMsrGrowthControls() {
+      document.querySelectorAll(".msr-cmp-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          msrGrowthMode = btn.dataset.compare;
+          document.querySelectorAll(".msr-cmp-btn").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.classList.toggle("bg-white", on);
+            b.classList.toggle("text-slate-900", on);
+            b.classList.toggle("shadow-sm", on);
+            b.classList.toggle("font-semibold", on);
+            b.classList.toggle("text-slate-600", !on);
+            b.classList.toggle("font-medium", !on);
+          });
+          renderMsrGrowthCard();
+        });
+      });
+      document.querySelectorAll(".msr-week-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          msrGrowthWeek = btn.dataset.week;
+          document.querySelectorAll(".msr-week-btn").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.classList.toggle("bg-white", on);
+            b.classList.toggle("text-slate-900", on);
+            b.classList.toggle("shadow-sm", on);
+            b.classList.toggle("font-semibold", on);
+            b.classList.toggle("text-slate-600", !on);
+            b.classList.toggle("font-medium", !on);
+          });
+          renderMsrGrowthCard();
+        });
+      });
+    }
+
+    // ============== MADING WHITEBOARD MODAL (TEMPLATE LIVE UPDATE) ==============
+    const MADING_STORE_KEY = "mrri_mading_notes_v1";
+    function loadMadingNotes() {
+      try {
+        const raw = localStorage.getItem(MADING_STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        o2oPic: "Rahman Ibrahim",
+        promo: "Klik di sini untuk mengisi promo bulan ini...",
+        focus: "Fokus attach accessories & Qoala di setiap transaksi device"
+      };
+    }
+    function saveMadingNotes(notes) {
+      try { localStorage.setItem(MADING_STORE_KEY, JSON.stringify(notes)); } catch (e) {}
+    }
+
+    function fmtMadingRp(v) {
+      const n = Math.round(Number(v || 0));
+      return (n < 0 ? "-" : "") + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function getMadingLobValue(lobKey) {
+      if (typeof LOB_TYPE_DETAILS === "undefined" || !LOB_TYPE_DETAILS) return 0;
+      const arr = LOB_TYPE_DETAILS[lobKey] || [];
+      return arr.reduce((sum, r) => sum + Number(r[2] || 0), 0);
+    }
+
+    function getMadingProviderStats() {
+      const stats = { TSEL: { qty: 0, val: 0 }, INDOSAT: { qty: 0, val: 0 }, XL: { qty: 0, val: 0 } };
+      if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
+        Object.values(STAFF_DAILY_SPW).forEach((dmap) => {
+          Object.values(dmap || {}).forEach((items) => {
+            (items || []).forEach(([desc, qty, amt, bucket, brand]) => {
+              if (bucket !== "VAS") return;
+              const du = String(desc || "").toUpperCase();
+              const bu = String(brand || "").toUpperCase();
+              if (bu === "QOALA" || bu === "KOALA" || du.includes("PROTEKSI") || du.includes("QOALA") || du.includes("KOALA")) return;
+              if (du.includes("INDOSAT") || du.includes("IM3")) { stats.INDOSAT.qty += qty; stats.INDOSAT.val += amt; }
+              else if (du.includes("XL ") || du.includes("XXL") || du.includes("XL/")) { stats.XL.qty += qty; stats.XL.val += amt; }
+              else { stats.TSEL.qty += qty; stats.TSEL.val += amt; }
+            });
+          });
+        });
+      }
+      return stats;
+    }
+
+    function getMadingTodaySchedule() {
+      const witNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jayapura" }));
+      const yyyy = witNow.getFullYear();
+      const mm = String(witNow.getMonth() + 1).padStart(2, "0");
+      const dd = String(witNow.getDate()).padStart(2, "0");
+      const isoToday = `${yyyy}-${mm}-${dd}`;
+      const groups = { Morning: [], Middle: [], Afternoon: [], Leave: [], Off: [] };
+      let usedDate = isoToday;
+
+      if (typeof ROSTER_DATA !== "undefined" && ROSTER_DATA && Array.isArray(ROSTER_DATA.staff)) {
+        const hasToday = ROSTER_DATA.staff.some((s) => s.shifts && s.shifts[isoToday]);
+        if (!hasToday) {
+          const allDates = new Set();
+          ROSTER_DATA.staff.forEach((s) => Object.keys(s.shifts || {}).forEach((k) => allDates.add(k)));
+          const sorted = [...allDates].sort();
+          if (sorted.length) usedDate = sorted[sorted.length - 1];
+        }
+        ROSTER_DATA.staff.forEach((s) => {
+          const sh = String((s.shifts && s.shifts[usedDate]) || "").trim();
+          const shortName = String(s.name || "").split(/\s+/).slice(0, 2).join(" ");
+          const role = String(s.position || "").toUpperCase().includes("SPV") || String(s.position || "").toUpperCase().includes("LEAD") || s.name === "Rahman Ibrahim" ? " (SPV)" : "";
+          const label = shortName + role;
+          if (/morning/i.test(sh)) groups.Morning.push(label);
+          else if (/middle/i.test(sh)) groups.Middle.push(label);
+          else if (/afternoon/i.test(sh)) groups.Afternoon.push(label);
+          else if (/leave|cuti|sick|sakit|x&c/i.test(sh)) groups.Leave.push(`${shortName} (cuti)`);
+          else if (/off|^o$|^ro$|^ph$/i.test(sh)) groups.Off.push(shortName);
+        });
+      }
+      return { groups, usedDate };
+    }
+
+    function renderMadingBoard() {
+      const box = document.getElementById("madingBoardContent");
+      if (!box) return;
+      const notes = loadMadingNotes();
+
+      const witDateStr = new Date().toLocaleDateString("id-ID", {
+        timeZone: "Asia/Jayapura",
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+
+      const devS = (REVENUE_STREAMS || [])[0] || { target: 0, actual: 0, hit: 0 };
+      const accS = (REVENUE_STREAMS || [])[1] || { target: 0, actual: 0, hit: 0 };
+      const vasS = (REVENUE_STREAMS || [])[2] || { target: 0, actual: 0, hit: 0 };
+      const qoalaS = (REVENUE_STREAMS || [])[3] || { target: 0, actual: 0, hit: 0 };
+      const provS = (REVENUE_STREAMS || [])[4] || { target: 0, actual: 0, hit: 0 };
+      const storeHit = STORE_TARGET > 0 ? Math.round((STORE_ACH / STORE_TARGET) * 100) : 0;
+
+      const lobMap = {};
+      (typeof LOB_DATA !== "undefined" && Array.isArray(LOB_DATA) ? LOB_DATA : []).forEach((l) => { lobMap[l.name.toUpperCase()] = l; });
+      const getLob = (name) => lobMap[name.toUpperCase()] || { target: 0, sold: 0 };
+      const lobDefs = [
+        { label: "IPHONE", key: "iPhone", obj: getLob("iPhone") },
+        { label: "IPAD", key: "iPad", obj: getLob("iPad") },
+        { label: "MAC", key: "Mac", obj: getLob("Mac") },
+        { label: "WATCH", key: "Apple Watch", obj: getLob("Apple Watch") },
+        { label: "AIRPODS", key: "AirPods", obj: getLob("AirPods") }
+      ];
+
+      const qoalaQtyTotal = (TEAM_DATA || []).reduce((a, s) => a + Number(s.qoalaQty || 0), 0);
+      const provStats = getMadingProviderStats();
+      const provTgtTotal = Number(provS.target || 0);
+      const tselTgt = Math.round(provTgtTotal * 0.55);
+      const indosatTgt = Math.round(provTgtTotal * 0.225);
+      const xlTgt = provTgtTotal - tselTgt - indosatTgt;
+
+      const { groups } = getMadingTodaySchedule();
+      const rem = Math.max(1, Number(REMAINING_DAYS || 1));
+      const mpp = Math.max(1, Number(MPP || 5));
+      const devPerStaff = Math.max(0, Math.round((devS.target - devS.actual) / rem / mpp));
+      const accPerStaff = Math.max(0, Math.round((accS.target - accS.actual) / rem / mpp));
+      const vasPerStaff = Math.max(0, Math.round((vasS.target - vasS.actual) / rem / mpp));
+
+      const staffRowsHtml = (TEAM_DATA || []).map((s) => {
+        const star = Number(s.ach || 0) >= 100 ? `<span style="color:#eab308;font-size:13px;margin-left:3px;" title="Tercapai >=100%">&#9733;</span>` : "";
+        const shortN = String(s.name || "").split(/\s+/)[0];
+        return `
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:2px 0;font-size:11.5px;font-variant-numeric:tabular-nums;">
+            <span style="font-weight:700;color:#0f172a;white-space:nowrap;">${shortN}${star}</span>
+            <span style="text-align:right;white-space:nowrap;">
+              <strong style="color:#0f172a;">: ${fmtMadingRp(s.target)}</strong>
+              <span style="color:#94a3b8;margin:0 2px;">|</span>
+              <strong style="color:#1d4ed8;">${fmtMadingRp(s.total)}</strong>
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const lobRowsHtml = lobDefs.map((d) => {
+        const val = getMadingLobValue(d.key);
+        return `
+          <tr style="font-variant-numeric:tabular-nums;">
+            <td style="padding:3px 4px;font-weight:700;color:#0f172a;">${d.label}</td>
+            <td style="padding:3px 4px;font-weight:700;color:#0f172a;border-right:1.5px solid #334155;">: &nbsp;${d.obj.target}</td>
+            <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${d.obj.sold} - ${fmtMadingRp(val)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const promoLinesHtml = String(notes.promo || "")
+        .split(/\n+/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => `<li style="margin-bottom:2px;">${x.replace(/^[-•*]\s*/, "")}</li>`)
+        .join("");
+
+      box.innerHTML = `
+        <div style="font-family:'Inter',Arial,sans-serif;color:#0f172a;min-width:0;">
+          <!-- Header -->
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+            <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">M268 DIGIMAP DIANA MALL TIMIKA</div>
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">${witDateStr}</div>
+          </div>
+
+          <!-- Time Gone Banner -->
+          <div style="border:1.5px solid #0f172a;padding:5px 10px;text-align:center;font-size:13.5px;font-weight:800;letter-spacing:0.03em;margin-bottom:10px;background:#ffffff;">
+            TARGET THIS MONTH - TIME GONE <span style="color:#1d4ed8;">${TIME_GONE_PCT}%</span>
+          </div>
+
+          <!-- Main 2-Column Whiteboard Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+            <!-- LEFT COLUMN (8/12) -->
+            <div class="lg:col-span-8 space-y-3 min-w-0">
+              <!-- Top 4-Col KPI Matrix -->
+              <div class="overflow-x-auto">
+                <table style="width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;">
+                  <thead>
+                    <tr style="font-weight:700;color:#0f172a;">
+                      <th style="padding:3px 4px;text-align:left;width:13%;"></th>
+                      <th style="padding:3px 4px;text-align:center;">Value (Rp)</th>
+                      <th style="padding:3px 4px;text-align:center;">Device (Rp)</th>
+                      <th style="padding:3px 4px;text-align:center;">Accessories (Rp)</th>
+                      <th style="padding:3px 4px;text-align:center;">VAS (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding:4px 4px;font-weight:800;">TARGET</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;">${fmtMadingRp(STORE_TARGET)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;">${fmtMadingRp(devS.target)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;">${fmtMadingRp(accS.target)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;">${fmtMadingRp(vasS.target)}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:6px 4px;font-weight:800;vertical-align:top;">ACV</td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(STORE_ACH)}<div style="font-size:13px;margin-top:2px;">${storeHit}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(devS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(devS.hit)}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(accS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(accS.hit)}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(vasS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(vasS.hit)}%</div></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:4px 4px;font-weight:800;">VAR</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;color:${STORE_ACH - STORE_TARGET >= 0 ? '#047857' : '#1d4ed8'};">${fmtMadingRp(STORE_ACH - STORE_TARGET)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;color:${devS.actual - devS.target >= 0 ? '#047857' : '#1d4ed8'};">${fmtMadingRp(devS.actual - devS.target)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;color:${accS.actual - accS.target >= 0 ? '#047857' : '#1d4ed8'};">${fmtMadingRp(accS.actual - accS.target)}</td>
+                      <td style="padding:4px 4px;text-align:center;font-weight:800;color:${vasS.actual - vasS.target >= 0 ? '#047857' : '#1d4ed8'};">${fmtMadingRp(vasS.actual - vasS.target)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Sub 2-Column: LOB + SCHEDULE -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+                <!-- LOB TARGET VS ACHIEVEMENT -->
+                <div class="sm:col-span-7 flex flex-col gap-2 min-w-0">
+                  <div style="border:1.5px solid #0f172a;text-align:center;padding:3px 6px;font-size:12px;font-weight:800;letter-spacing:0.03em;">LOB TARGET VS ACHIEVEMENT</div>
+                  <div style="border:1.5px solid #0f172a;padding:6px;flex:1;overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+                      <thead>
+                        <tr style="border-bottom:1.5px solid #334155;">
+                          <th style="padding:2px 4px;text-align:left;"></th>
+                          <th style="padding:2px 4px;text-align:left;border-right:1.5px solid #334155;">TARGET</th>
+                          <th style="padding:2px 6px;text-align:left;">ACHIEVEMENT</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${lobRowsHtml}
+                        <tr><td colspan="3" style="height:8px;"></td></tr>
+                        <tr style="font-variant-numeric:tabular-nums;">
+                          <td style="padding:3px 4px;font-weight:700;">QOALA</td>
+                          <td style="padding:3px 4px;font-weight:700;border-right:1.5px solid #334155;">: ${fmtMadingRp(qoalaS.target)}</td>
+                          <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${qoalaQtyTotal} - ${fmtMadingRp(qoalaS.actual)}</td>
+                        </tr>
+                        <tr style="font-variant-numeric:tabular-nums;">
+                          <td style="padding:3px 4px;font-weight:700;">TSEL</td>
+                          <td style="padding:3px 4px;font-weight:700;border-right:1.5px solid #334155;">: ${fmtMadingRp(tselTgt)}</td>
+                          <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${provStats.TSEL.qty} - ${fmtMadingRp(provStats.TSEL.val)}</td>
+                        </tr>
+                        <tr style="font-variant-numeric:tabular-nums;">
+                          <td style="padding:3px 4px;font-weight:700;">INDOSAT</td>
+                          <td style="padding:3px 4px;font-weight:700;border-right:1.5px solid #334155;">: ${fmtMadingRp(indosatTgt)}</td>
+                          <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${provStats.INDOSAT.qty} - ${fmtMadingRp(provStats.INDOSAT.val)}</td>
+                        </tr>
+                        <tr style="font-variant-numeric:tabular-nums;">
+                          <td style="padding:3px 4px;font-weight:700;">XL</td>
+                          <td style="padding:3px 4px;font-weight:700;border-right:1.5px solid #334155;">: ${fmtMadingRp(xlTgt)}</td>
+                          <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${provStats.XL.qty} - ${fmtMadingRp(provStats.XL.val)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- SCHEDULE -->
+                <div class="sm:col-span-5 flex flex-col gap-2 min-w-0">
+                  <div style="border:1.5px solid #0f172a;text-align:center;padding:3px 6px;font-size:12px;font-weight:800;letter-spacing:0.03em;">SCHEDULE</div>
+                  <div style="border:1.5px solid #0f172a;padding:8px;flex:1;font-size:11.5px;line-height:1.45;">
+                    <div><strong style="color:#0f172a;">Morning</strong><div style="color:#334155;margin-bottom:5px;">${groups.Morning.length ? groups.Morning.join(", ") : "-"}</div></div>
+                    <div><strong style="color:#0f172a;">Middle</strong><div style="color:#334155;margin-bottom:5px;">${groups.Middle.length ? groups.Middle.join(", ") : "-"}</div></div>
+                    <div><strong style="color:#0f172a;">Afternoon</strong><div style="color:#334155;margin-bottom:5px;">${groups.Afternoon.length ? groups.Afternoon.join(", ") : "-"}</div></div>
+                    <div><strong style="color:#0f172a;">O2O PIC</strong><div id="madingO2oEdit" contenteditable="true" style="color:#334155;margin-bottom:5px;outline:none;border-bottom:1px dashed #cbd5e1;cursor:text;">${notes.o2oPic || "-"}</div></div>
+                    <div><strong style="color:#0f172a;">Leave/sick</strong><div style="color:#334155;margin-bottom:5px;">${groups.Leave.length ? groups.Leave.join(", ") : "-"}</div></div>
+                    <div><strong style="color:#0f172a;">Off Day</strong><div style="color:#334155;">${groups.Off.length ? groups.Off.join(", ") : "-"}</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN (4/12) -->
+            <div class="lg:col-span-4 space-y-3 min-w-0">
+              <!-- STAFF TARGET VS ACHIEVEMENT -->
+              <div>
+                <div style="border:1.5px solid #0f172a;text-align:center;padding:3px 6px;font-size:12px;font-weight:800;letter-spacing:0.03em;margin-bottom:6px;">STAFF TARGET VS ACHIEVEMENT</div>
+                <div>${staffRowsHtml}</div>
+              </div>
+
+              <!-- TODAY'S TARGET -->
+              <div>
+                <div style="border:1.5px solid #0f172a;text-align:center;padding:3px 6px;font-size:12px;font-weight:800;letter-spacing:0.03em;margin-bottom:6px;">TODAY'S TARGET</div>
+                <table style="width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums;">
+                  <tr style="border-bottom:1.5px solid #334155;">
+                    <td style="padding:3px 2px;font-weight:700;">Total Value</td>
+                    <td style="padding:3px 2px;font-weight:800;color:#1d4ed8;text-align:right;">: ${fmtMadingRp(STORE_DAILY)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 2px;font-weight:700;">Value /staff</td>
+                    <td style="padding:3px 2px;font-weight:800;color:#1d4ed8;text-align:right;">: ${fmtMadingRp(PERSON_DAILY)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 2px;font-weight:700;">Device /staff</td>
+                    <td style="padding:3px 2px;font-weight:800;color:#1d4ed8;text-align:right;">: ${fmtMadingRp(devPerStaff)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 2px;font-weight:700;">Acc /staff</td>
+                    <td style="padding:3px 2px;font-weight:800;color:#1d4ed8;text-align:right;">: ${fmtMadingRp(accPerStaff)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 2px;font-weight:700;">Vas /staff</td>
+                    <td style="padding:3px 2px;font-weight:800;color:#1d4ed8;text-align:right;">: ${fmtMadingRp(vasPerStaff)}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- PROMO -->
+              <div>
+                <div style="border:1.5px solid #0f172a;text-align:center;padding:3px 6px;font-size:12px;font-weight:800;letter-spacing:0.03em;margin-bottom:6px;">PROMO</div>
+                <ul id="madingPromoEdit" contenteditable="true" style="list-style:disc;padding-left:18px;font-size:11.5px;color:#0f172a;line-height:1.45;outline:none;border:1px dashed #cbd5e1;border-radius:6px;padding-top:5px;padding-bottom:5px;padding-right:6px;cursor:text;">${promoLinesHtml}</ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Focus Bar -->
+          <div style="border-top:1.5px solid #0f172a;margin-top:12px;padding-top:7px;display:flex;align-items:baseline;gap:8px;font-size:12px;">
+            <strong style="white-space:nowrap;color:#0f172a;">TODAY FOCUS:</strong>
+            <span id="madingFocusEdit" contenteditable="true" style="color:#334155;flex:1;outline:none;border-bottom:1px dashed #cbd5e1;cursor:text;">${notes.focus || ""}</span>
+          </div>
+        </div>
+      `;
+
+      // Bind editable note persistence
+      const o2oEl = document.getElementById("madingO2oEdit");
+      const promoEl = document.getElementById("madingPromoEdit");
+      const focusEl = document.getElementById("madingFocusEdit");
+      const persist = () => {
+        const cur = loadMadingNotes();
+        if (o2oEl) cur.o2oPic = o2oEl.innerText.trim();
+        if (promoEl) cur.promo = promoEl.innerText.trim();
+        if (focusEl) cur.focus = focusEl.innerText.trim();
+        saveMadingNotes(cur);
+      };
+      [o2oEl, promoEl, focusEl].forEach((el) => {
+        if (el) el.addEventListener("blur", persist);
+      });
+    }
+
+    function initMadingModal() {
+      const openBtn = document.getElementById("openMadingBtn");
+      const modal = document.getElementById("madingModal");
+      const closeBtn = document.getElementById("closeMadingBtn");
+      const printBtn = document.getElementById("printMadingBtn");
+      if (openBtn && modal) {
+        openBtn.addEventListener("click", () => {
+          renderMadingBoard();
+          modal.classList.remove("hidden");
+          if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
+        });
+      }
+      if (closeBtn && modal) closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      if (printBtn) {
+        printBtn.addEventListener("click", () => {
+          renderMadingBoard();
+          document.body.classList.add("printing-mading");
+          const origTitle = document.title;
+          document.title = "Mading_M268_Digimap_Timika";
+          const cleanup = () => {
+            document.body.classList.remove("printing-mading");
+            document.title = origTitle;
+          };
+          window.addEventListener("afterprint", cleanup, { once: true });
+          setTimeout(() => { window.print(); setTimeout(cleanup, 1500); }, 100);
+        });
+      }
+    }
+
+    // ============== MONTHLY PDF SUMMARY EXPORT ==============
+    function buildMonthlyPdfReport() {
+      const container = document.getElementById("pdfMonthlyReport");
+      if (!container) return "MrRi_M268_Summary";
+
+      const storeHit = STORE_TARGET > 0 ? (STORE_ACH / STORE_TARGET) * 100 : 0;
+      const storeGap = STORE_ACH - STORE_TARGET;
+      const cmAll = typeof getMsrActiveCmDaily === "function" ? getMsrActiveCmDaily() : [];
+      let lastDay = 0;
+      for (let i = 0; i < cmAll.length; i++) {
+        if (cmAll[i] > 0) lastDay = i + 1;
+      }
+      if (lastDay === 0) lastDay = (Array.isArray(DAILY_DATA) && DAILY_DATA.length) ? DAILY_DATA.length : 28;
+
+      const sumRange = (arr, n) => {
+        let s = 0;
+        for (let i = 0; i < n; i++) s += Number(arr[i] || 0);
+        return s;
+      };
+      const cmMtd = sumRange(cmAll, lastDay) || STORE_ACH;
+      const lmMtd = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.lm) ? sumRange(MSR_COMPARE_DATA.lm, lastDay) : 0;
+      const lyMtd = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.ly) ? sumRange(MSR_COMPARE_DATA.ly, lastDay) : 0;
+      const lmGap = cmMtd - lmMtd;
+      const lmGr = lmMtd > 0 ? (lmGap / lmMtd) * 100 : 0;
+      const lyGap = cmMtd - lyMtd;
+      const lyGr = lyMtd > 0 ? (lyGap / lyMtd) * 100 : 0;
+
+      const nowWit = new Date().toLocaleString("id-ID", {
+        timeZone: "Asia/Jayapura",
+        day: "2-digit", month: "long", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+      const periodeLabel = `1–${lastDay} Desember 2026`;
+      const fmtSignedRp = (v) => `${v >= 0 ? "+" : "-"}${fmtRpFull(Math.abs(Math.round(v)))}`;
+      const fmtSignedPct = (v) => `${v >= 0 ? "+" : ""}${Number(v || 0).toFixed(2).replace(".", ",")}%`;
+
+      const streamRows = (REVENUE_STREAMS || []).map((st) => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:5px 6px;font-weight:600;color:#0f172a;">${st.name}</td>
+          <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(st.target)}</td>
+          <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(st.actual)}</td>
+          <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${st.hit >= 100 ? '#047857' : st.hit >= 80 ? '#1d4ed8' : '#b45309'};font-weight:700;">${fmtPct(st.hit)}</td>
+          <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${st.est >= 100 ? '#047857' : '#334155'};">${fmtPct(st.est)}</td>
+        </tr>
+      `).join("");
+
+      const teamSorted = [...(TEAM_DATA || [])].sort((a, b) => (b.ach || 0) - (a.ach || 0));
+      let tMac = 0, tIpad = 0, tIph = 0, tAw = 0, tPods = 0, tQoala = 0, tProv = 0;
+      const teamRows = teamSorted.map((s, idx) => {
+        tMac += Number(s.mac || 0);
+        tIpad += Number(s.ipad || 0);
+        tIph += Number(s.iphone || 0);
+        tAw += Number(s.aw || 0);
+        tPods += Number(s.airpods || 0);
+        tQoala += Number(s.qoalaQty || 0);
+        tProv += Number(s.provQty || 0);
+        return `
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:5px 5px;font-weight:600;color:#0f172a;white-space:nowrap;">${idx + 1}. ${s.name}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(s.target)}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;">${fmtRpFull(s.total)}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:${s.ach >= 100 ? '#047857' : s.ach >= 80 ? '#1d4ed8' : '#b45309'};">${fmtPct(s.ach)}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(s.device)}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(s.acc)}</td>
+            <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(s.vas)}</td>
+            <td style="padding:5px 4px;text-align:center;font-variant-numeric:tabular-nums;">${s.mac||0}/${s.ipad||0}/${s.iphone||0}/${s.aw||0}/${s.airpods||0}</td>
+            <td style="padding:5px 4px;text-align:center;font-variant-numeric:tabular-nums;">${s.qoalaQty||0} / ${s.provQty||0}</td>
+          </tr>
+        `;
+      }).join("");
+
+      let lobTotTgt = 0, lobTotSold = 0;
+      const lobRows = (typeof LOB_DATA !== "undefined" && Array.isArray(LOB_DATA) ? LOB_DATA : []).map((l) => {
+        const tgt = Number(l.target || 0);
+        const sld = Number(l.sold || 0);
+        const gap = sld - tgt;
+        const ach = tgt > 0 ? (sld / tgt) * 100 : 0;
+        lobTotTgt += tgt;
+        lobTotSold += sld;
+        const col = ach >= 100 ? '#047857' : ach >= 70 ? '#1d4ed8' : '#b45309';
+        return `
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:4.5px 6px;font-weight:600;color:#0f172a;">${l.name}</td>
+            <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${tgt} unit</td>
+            <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;">${sld} unit</td>
+            <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${gap >= 0 ? '#047857' : '#be123c'};font-weight:600;">${gap >= 0 ? '+' : ''}${gap} unit</td>
+            <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${col};font-weight:700;">${fmtPct(ach)}</td>
+          </tr>
+        `;
+      }).join("");
+      const lobTotGap = lobTotSold - lobTotTgt;
+      const lobTotAch = lobTotTgt > 0 ? (lobTotSold / lobTotTgt) * 100 : 0;
+
+      container.innerHTML = `
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#0f172a;letter-spacing:-0.02em;">Mr.Ri Executive Dashboard — Ringkasan Bulanan</div>
+            <div style="font-size:11px;font-weight:600;color:#2563eb;margin-top:2px;">M268 — Digimap Diana Mall Timika</div>
+          </div>
+          <div style="text-align:right;font-size:9.5px;color:#475569;">
+            <div><strong>Periode:</strong> ${periodeLabel}</div>
+            <div><strong>Dicetak:</strong> ${nowWit} WIT</div>
+          </div>
+        </div>
+
+        <!-- 1. KPI Summary -->
+        <div class="pdf-avoid-break" style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">1. Ringkasan KPI Toko</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
+              <div style="font-size:8.5px;color:#64748b;text-transform:uppercase;font-weight:600;">Target Toko</div>
+              <div style="font-size:11px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums;">${fmtRpFull(STORE_TARGET)}</div>
+              <div style="font-size:8.5px;color:#475569;margin-top:2px;">Sisa ${REMAINING_DAYS} hari &middot; MPP ${MPP}</div>
+            </div>
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;">
+              <div style="font-size:8.5px;color:#1d4ed8;text-transform:uppercase;font-weight:600;">Pencapaian Aktual</div>
+              <div style="font-size:11px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums;">${fmtRpFull(STORE_ACH)}</div>
+              <div style="font-size:8.5px;font-weight:700;color:${storeHit >= 100 ? '#047857' : '#1d4ed8'};margin-top:2px;">Hit ${fmtPct(storeHit)} (${fmtSignedRp(storeGap)})</div>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px;">
+              <div style="font-size:8.5px;color:#047857;text-transform:uppercase;font-weight:600;">Estimasi Akhir Bulan</div>
+              <div style="font-size:11px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums;">${fmtRpFull(STORE_EST)}</div>
+              <div style="font-size:8.5px;font-weight:700;color:#047857;margin-top:2px;">Est Hit ${fmtPct(STORE_EST_HIT)}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
+              <div style="font-size:8.5px;color:#64748b;text-transform:uppercase;font-weight:600;">Point Store</div>
+              <div style="font-size:12px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums;">${Number(STORE_POINT || 0).toFixed(2).replace(".", ",")}</div>
+              <div style="font-size:8.5px;color:#475569;margin-top:2px;">Dev ${Number(STORE_POINT_DEV||0).toFixed(2)} &middot; Acc ${Number(STORE_POINT_ACC||0).toFixed(0)} &middot; VAS ${Number(STORE_POINT_VAS||0).toFixed(0)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Growth MSR (CM vs LM & CM vs LY) -->
+        <div class="pdf-avoid-break" style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">2. Growth MTD Sales — MSR (${periodeLabel})</div>
+          <table style="width:100%;border-collapse:collapse;font-size:9.5px;border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#0f172a;color:#ffffff;">
+                <th style="padding:5px 6px;text-align:left;">Perbandingan</th>
+                <th style="padding:5px 6px;text-align:right;">CM (Des 2026)</th>
+                <th style="padding:5px 6px;text-align:right;">Pembanding</th>
+                <th style="padding:5px 6px;text-align:right;">Selisih Nominal</th>
+                <th style="padding:5px 6px;text-align:right;">Growth %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:5px 6px;font-weight:600;">CM vs LM (Nov 2026)</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(cmMtd)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(lmMtd)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-weight:600;">${fmtSignedRp(lmGap)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-weight:700;">${fmtSignedPct(lmGr)}</td>
+              </tr>
+              <tr>
+                <td style="padding:5px 6px;font-weight:600;">CM vs LY (Des 2025)</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(cmMtd)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(lyMtd)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-weight:600;">${fmtSignedRp(lyGap)}</td>
+                <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-weight:700;">${fmtSignedPct(lyGr)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. Revenue Streams -->
+        <div class="pdf-avoid-break" style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">3. Pencapaian per Kategori Revenue</div>
+          <table style="width:100%;border-collapse:collapse;font-size:9.5px;border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#f1f5f9;color:#334155;border-bottom:1px solid #cbd5e1;">
+                <th style="padding:5px 6px;text-align:left;">Kategori</th>
+                <th style="padding:5px 6px;text-align:right;">Target</th>
+                <th style="padding:5px 6px;text-align:right;">Pencapaian</th>
+                <th style="padding:5px 6px;text-align:right;">Hit%</th>
+                <th style="padding:5px 6px;text-align:right;">Est Hit%</th>
+              </tr>
+            </thead>
+            <tbody>${streamRows}</tbody>
+          </table>
+        </div>
+
+        <!-- 4. Team Sales Summary -->
+        <div class="pdf-avoid-break" style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">4. Ringkasan Performa Tim Sales (Diurutkan Hit% Tertinggi)</div>
+          <table style="width:100%;border-collapse:collapse;font-size:8.3px;border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#f1f5f9;color:#334155;border-bottom:1px solid #cbd5e1;">
+                <th style="padding:5px 5px;text-align:left;">Staff</th>
+                <th style="padding:5px 5px;text-align:right;">Target</th>
+                <th style="padding:5px 5px;text-align:right;">Total Sales</th>
+                <th style="padding:5px 5px;text-align:right;">Hit%</th>
+                <th style="padding:5px 5px;text-align:right;">Device</th>
+                <th style="padding:5px 5px;text-align:right;">Accessories</th>
+                <th style="padding:5px 5px;text-align:right;">VAS</th>
+                <th style="padding:5px 4px;text-align:center;">Mac/iPad/iPh/AW/Pods</th>
+                <th style="padding:5px 4px;text-align:center;">Qoala/Prov</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${teamRows}
+              <tr style="background:#f8fafc;font-weight:800;border-top:2px solid #94a3b8;">
+                <td style="padding:5px 5px;">TOTAL TOKO</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(STORE_TARGET)}</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(STORE_ACH)}</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;color:${storeHit >= 100 ? '#047857' : '#1d4ed8'};">${fmtPct(storeHit)}</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull((REVENUE_STREAMS[0]||{}).actual||0)}</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull((REVENUE_STREAMS[1]||{}).actual||0)}</td>
+                <td style="padding:5px 5px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull((REVENUE_STREAMS[2]||{}).actual||0)}</td>
+                <td style="padding:5px 4px;text-align:center;font-variant-numeric:tabular-nums;">${tMac}/${tIpad}/${tIph}/${tAw}/${tPods}</td>
+                <td style="padding:5px 4px;text-align:center;font-variant-numeric:tabular-nums;">${tQoala} / ${tProv}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. Pencapaian Qty LOB vs Target -->
+        <div class="pdf-avoid-break" style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">5. Pencapaian Qty LOB vs Target</div>
+          <table style="width:100%;border-collapse:collapse;font-size:9px;border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#f1f5f9;color:#334155;border-bottom:1px solid #cbd5e1;">
+                <th style="padding:4.5px 6px;text-align:left;">LOB</th>
+                <th style="padding:4.5px 6px;text-align:right;">Target Qty</th>
+                <th style="padding:4.5px 6px;text-align:right;">Qty Tercapai</th>
+                <th style="padding:4.5px 6px;text-align:right;">Selisih Qty</th>
+                <th style="padding:4.5px 6px;text-align:right;">Hit%</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lobRows}
+              <tr style="background:#f8fafc;font-weight:800;border-top:2px solid #94a3b8;">
+                <td style="padding:4.5px 6px;">TOTAL QTY LOB</td>
+                <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${lobTotTgt} unit</td>
+                <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${lobTotSold} unit</td>
+                <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lobTotGap >= 0 ? '#047857' : '#be123c'};">${lobTotGap >= 0 ? '+' : ''}${lobTotGap} unit</td>
+                <td style="padding:4.5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lobTotAch >= 100 ? '#047857' : '#1d4ed8'};">${fmtPct(lobTotAch)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 6. Kebutuhan Harian & Footer -->
+        <div class="pdf-avoid-break" style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;padding-top:8px;margin-top:8px;font-size:8.5px;color:#64748b;">
+          <div>
+            <strong>Store Daily Need:</strong> ${fmtRpFull(STORE_DAILY)}/hari &nbsp;|&nbsp;
+            <strong>Person Daily Need:</strong> ${fmtRpFull(PERSON_DAILY)}/hari &nbsp;|&nbsp;
+            <strong>GAP dari Ideal MTD:</strong> ${fmtSignedRp(GAP_IDEAL)}
+          </div>
+          <div>Arsip Otomatis &middot; Sumber: Google Sheets M268</div>
+        </div>
+      `;
+
+      return `MrRi_M268_Summary_${periodeLabel.replace(/[^a-zA-Z0-9]+/g, "_")}`;
+    }
+
+    function initPdfExportButton() {
+      const btn = document.getElementById("downloadPdfBtn");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const origTitle = document.title;
+        const pdfTitle = buildMonthlyPdfReport();
+        document.title = pdfTitle;
+        const restore = () => { document.title = origTitle; };
+        window.addEventListener("afterprint", restore, { once: true });
+        setTimeout(() => {
+          window.print();
+          setTimeout(restore, 1500);
+        }, 120);
+      });
+    }
+
     function refreshAllDashboard() {
       // Destroy existing Chart.js instances before rebuilding with latest data
       Object.keys(charts).forEach((k) => {
@@ -4778,6 +5685,8 @@
       });
       renderStoreKpis();
       renderDailyTrend();
+      if (typeof renderMsrGrowthCard === 'function') renderMsrGrowthCard();
+      if (typeof renderMadingBoard === 'function' && !document.getElementById('madingModal')?.classList.contains('hidden')) renderMadingBoard();
       renderStreams();
       updateSimulator();
       renderTeamChart();
@@ -5673,6 +6582,10 @@
       if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
       renderStoreKpis();
       renderDailyTrend();
+      if (typeof initMsrGrowthControls === 'function') initMsrGrowthControls();
+      if (typeof initPdfExportButton === 'function') initPdfExportButton();
+      if (typeof initMadingModal === 'function') initMadingModal();
+      if (typeof renderMsrGrowthCard === 'function') renderMsrGrowthCard();
       renderStreams();
       updateSimulator();
       renderTeamChart();
@@ -5755,5 +6668,34 @@
       </div>
     </div>
   </div>
+
+  <!-- Mading Whiteboard Modal -->
+  <div id="madingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div id="madingModalCard" class="bg-white rounded-2xl border border-slate-300 shadow-2xl max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="mading-no-print flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="clipboard-list" class="w-4 h-4 text-blue-600 shrink-0"></i>
+          <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Mading Toko — Live Update</span>
+          <span class="hidden sm:inline text-[11px] text-slate-500">(Klik teks <em>O2O PIC / Promo / Today Focus</em> untuk edit)</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="printMadingBtn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Cetak / PDF</span>
+          </button>
+          <button type="button" id="closeMadingBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition" aria-label="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="madingPrintArea" class="p-3 sm:p-5 overflow-y-auto flex-1 bg-white">
+        <div id="madingBoardContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Printable Monthly Executive PDF Summary -->
+  <div id="pdfMonthlyReport" aria-hidden="true"></div>
 </body>
 </html>
