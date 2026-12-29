@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-130500" />
+  <meta name="app-build" content="20261229-154500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -4519,25 +4519,53 @@
     }
 
     function applyFormCollectBnplCsv(csvText) {
-      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) return false;
       const rows = lines.map(parseCsvLine);
+      const normH = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+      let hdrIdx = 0;
+      let iDate = 1, iStore = 2, iType = 3, iProm = 4, iAmt = 5, iQty = 6, iTier = 7;
+      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+        const hdr = rows[r].map(normH);
+        const sIdx = hdr.findIndex((h) => h.includes("store") || h.includes("toko") || h.includes("cabang"));
+        if (sIdx !== -1) {
+          hdrIdx = r;
+          iStore = sIdx;
+          const dIdx = hdr.findIndex((h) => h.includes("tanggal") || h.includes("date") || h.includes("tgl"));
+          const tIdx = hdr.findIndex((h) => h.includes("tipe") || h.includes("type") || h.includes("produk") || h.includes("jenis") || h.includes("financing") || h.includes("bnpl"));
+          const pIdx = hdr.findIndex((h) => h.includes("promotor") || h.includes("sales") || h.includes("nama"));
+          const aIdx = hdr.findIndex((h) => h.includes("nominal") || h.includes("amount") || h.includes("harga") || h.includes("nilai") || h.includes("total") || h.includes("rupiah"));
+          const qIdx = hdr.findIndex((h) => h.includes("qty") || h.includes("jumlah") || h.includes("unit"));
+          const trIdx = hdr.findIndex((h) => h.includes("tier") || h.includes("tenor"));
+          if (dIdx !== -1) iDate = dIdx;
+          if (tIdx !== -1) iType = tIdx;
+          if (pIdx !== -1) iProm = pIdx;
+          if (aIdx !== -1) iAmt = aIdx;
+          if (qIdx !== -1) iQty = qIdx;
+          if (trIdx !== -1) iTier = trIdx;
+          break;
+        }
+      }
+      const isM268 = (val) => /\bM\s*-?\s*268\b/i.test(String(val || "").replace(/\u00a0/g, " "));
       const parsed = [];
-      for (let i = 1; i < rows.length; i++) {
+      for (let i = hdrIdx + 1; i < rows.length; i++) {
         const c = rows[i];
-        if (!c || (c[2] || "").trim().toUpperCase() !== "M268") continue;
-        const tipe = (c[3] || "").trim();
+        if (!c || !isM268(c[iStore])) continue;
+        const tipe = String(c[iType] || "").replace(/\u00a0/g, " ").trim();
         if (!tipe) continue;
+        const rawAmt = parseIdNumber(c[iAmt]);
+        const rawQty = parseIdNumber(c[iQty]);
         parsed.push({
-          date: (c[1] || "").trim(),
+          date: String(c[iDate] || "").replace(/\u00a0/g, " ").trim(),
           store: "M268",
           type: tipe,
-          promotor: (c[4] || "").trim(),
-          amount: Math.round(parseIdNumber(c[5]) || 0),
-          qty: Math.round(parseIdNumber(c[6]) || 1) || 1,
-          tier: (c[7] || "").trim()
+          promotor: String(c[iProm] || "").replace(/\u00a0/g, " ").trim(),
+          amount: Number.isNaN(rawAmt) ? 0 : Math.round(rawAmt),
+          qty: (!Number.isNaN(rawQty) && rawQty > 0) ? Math.round(rawQty) : 1,
+          tier: String(c[iTier] || "").replace(/\u00a0/g, " ").trim()
         });
       }
+      if (parsed.length === 0) return false;
       FORM_COLLECT.bnpl = parsed;
       renderBnplSection();
       syncLaku6IntoTeamIncentives();
@@ -4551,7 +4579,7 @@
       const parsed = [];
       for (let i = 1; i < rows.length; i++) {
         const c = rows[i];
-        if (!c || (c[1] || "").trim().toUpperCase() !== "M268") continue;
+        if (!c || !/\bM\s*-?\s*268\b/i.test(String(c[1] || "").replace(/\u00a0/g, " "))) continue;
         parsed.push({
           store: "M268",
           team: (c[2] || "").trim(),
@@ -4570,6 +4598,7 @@
           status: (c[15] || "").trim() || "Proses"
         });
       }
+      if (parsed.length === 0 && (FORM_COLLECT.warranty || []).length > 0) return false;
       FORM_COLLECT.warranty = parsed;
       renderWarrantySection();
       return true;
@@ -4722,7 +4751,7 @@
         m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
         if (m) {
           const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
-          const day = (p1 <= 12 && p2 > 12) ? p2 : (p1 > 12 ? p1 : p1);
+          const day = (p2 === 12) ? p1 : (p1 === 12 ? p2 : (p1 > 12 ? p1 : p2));
           return String(day).padStart(2, "0");
         }
         return null;
@@ -4781,8 +4810,9 @@
           if (!STAFF_DAILY_SPW[st]) STAFF_DAILY_SPW[st] = {};
           Object.keys(parsedDays[st]).forEach((dy) => {
             // Only overwrite day 28+ or days that previously didn't exist (keeps reconciled 01..27 exact)
-            if (!STAFF_DAILY_SPW[st][dy] || parseInt(dy, 10) >= 28) {
-              STAFF_DAILY_SPW[st][dy] = parsedDays[st][dy];
+            const incoming = parsedDays[st][dy];
+            if (incoming && incoming.length > 0 && (!STAFF_DAILY_SPW[st][dy] || parseInt(dy, 10) >= 28)) {
+              STAFF_DAILY_SPW[st][dy] = incoming;
             }
           });
         });
@@ -6118,7 +6148,7 @@
       return n <= 5 ? n * 100 : n;
     }
 
-    function applyCollectDataCsv(csvText, sourceLabel) {
+    function applyCollectDataCsv(csvText, sourceLabel, deferRender = false) {
       const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 18) {
         setSyncBox("Format CSV tidak sesuai (baris terlalu sedikit). Pastikan file berasal dari tab <strong>COLLECT DATA</strong>.", "error");
@@ -6197,9 +6227,9 @@
           const se = rEstHit !== -1 ? parseMaybePct(rows[rEstHit] && rows[rEstHit][sc.idx]) : NaN;
           if (!Number.isNaN(st) && st > 0 && REVENUE_STREAMS[i]) {
             REVENUE_STREAMS[i].target = st;
-            if (!Number.isNaN(sa)) REVENUE_STREAMS[i].actual = sa;
-            if (!Number.isNaN(sh)) REVENUE_STREAMS[i].hit = sh;
-            if (!Number.isNaN(se)) REVENUE_STREAMS[i].est = se;
+            if (!Number.isNaN(sa) && (sa > 0 || REVENUE_STREAMS[i].actual === 0)) REVENUE_STREAMS[i].actual = sa;
+            if (!Number.isNaN(sh) && (sh > 0 || REVENUE_STREAMS[i].hit === 0)) REVENUE_STREAMS[i].hit = sh;
+            if (!Number.isNaN(se) && (se > 0 || REVENUE_STREAMS[i].est === 0)) REVENUE_STREAMS[i].est = se;
           }
         });
         sectionsUpdated.push("KPI Toko & Revenue Stream");
@@ -6289,8 +6319,16 @@
         const ach = parseIdNumber(c[25]) || 0;
         const lObj = lobByName[key] || { mac: 0, ipad: 0, iphone: 0, aw: 0, airpods: 0, units: 0 };
         const vObj = vasByName[key] || { qoalaTarget: 0, qoalaVal: 0, qoalaQty: 0, qoalaAch: 0, qoalaAR: 0, provTarget: 0, provVal: 0, provQty: 0, provAch: 0 };
+        const cid = canonicalStaffId(nm);
+        const prevStaff = (TEAM_DATA || []).find((x) => x.id === cid) || {};
+        const parsedDev = parseIdNumber(c[28]);
+        const parsedAcc = parseIdNumber(c[31]);
+        const parsedVas = parseIdNumber(c[34]);
+        const safeDev = (!Number.isNaN(parsedDev) && parsedDev > 0) ? parsedDev : (ach > 0 && prevStaff.device > 0 ? prevStaff.device : 0);
+        const safeAcc = (!Number.isNaN(parsedAcc) && parsedAcc > 0) ? parsedAcc : (ach > 0 && prevStaff.acc > 0 ? prevStaff.acc : 0);
+        const safeVas = (!Number.isNaN(parsedVas) && parsedVas > 0) ? parsedVas : (ach > 0 && prevStaff.vas > 0 ? prevStaff.vas : 0);
         nextTeam.push({
-          id: canonicalStaffId(nm),
+          id: cid,
           name: nm,
           pctStore: parseMaybePct(c[20]) || 0,
           dailyToTarget: parseIdNumber(c[21]) || 0,
@@ -6298,12 +6336,12 @@
           total: ach,
           varTotal: ach - tgt,
           ach: (ach / tgt) * 100,
-          targetDevice: parseIdNumber(c[27]) || 0,
-          device: parseIdNumber(c[28]) || 0,
-          targetAcc: parseIdNumber(c[30]) || 0,
-          acc: parseIdNumber(c[31]) || 0,
-          targetVas: parseIdNumber(c[33]) || 0,
-          vas: parseIdNumber(c[34]) || 0,
+          targetDevice: parseIdNumber(c[27]) || prevStaff.targetDevice || 0,
+          device: safeDev,
+          targetAcc: parseIdNumber(c[30]) || prevStaff.targetAcc || 0,
+          acc: safeAcc,
+          targetVas: parseIdNumber(c[33]) || prevStaff.targetVas || 0,
+          vas: safeVas,
           ...lObj,
           ...vObj
         });
@@ -6385,10 +6423,12 @@
           tsl_qty: parseIdNumber(c[17]) || 0
         });
       }
-      if (newDaily.length >= 1) {
+      if (newDaily.length >= 1 && newDaily.length >= DAILY_DATA.length) {
         DAILY_DATA.length = 0;
         newDaily.forEach((d) => DAILY_DATA.push(d));
         sectionsUpdated.push(`Tren Harian (${newDaily.length} hari)`);
+      } else if (newDaily.length >= 1) {
+        sectionsUpdated.push(`Tren Harian dipertahankan (${DAILY_DATA.length} hari, feed baru hanya ${newDaily.length} hari)`);
       }
 
       const ts = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -6396,12 +6436,13 @@
       document.getElementById("headerSyncLabel").textContent = `Sync: ${ts}`;
       document.getElementById("modalLastSync").textContent = `${ts} (${sourceLabel})`;
 
-      // Full dashboard refresh!
-      refreshAllDashboard();
-
-      const summary = sectionsUpdated.length ? sectionsUpdated.join(", ") : "seluruh data CSV";
-      setSyncBox(`<strong>Seluruh dashboard diperbarui!</strong> Bagian tersinkron: ${summary} (${sourceLabel}).`, "success");
-      showToast(`Seluruh dashboard di-refresh (${sourceLabel})`);
+      // Defer full render & toast when called inside performLiveSync() so all 11 tabs finish uniformly first
+      if (!deferRender) {
+        refreshAllDashboard();
+        const summary = sectionsUpdated.length ? sectionsUpdated.join(", ") : "seluruh data CSV";
+        setSyncBox(`<strong>Seluruh dashboard diperbarui!</strong> Bagian tersinkron: ${summary} (${sourceLabel}).`, "success");
+        showToast(`Seluruh dashboard di-refresh (${sourceLabel})`);
+      }
       return true;
     }
 
@@ -6417,6 +6458,24 @@
         if (saved) document.getElementById("modalLastSync").textContent = saved;
       } catch (e) {}
 
+      async function fetchFreshCsv(baseUrl, timeoutMs = 15000) {
+        const sep = baseUrl.includes("?") ? "&" : "?";
+        const url = `${baseUrl}${sep}_cb=${Date.now()}`;
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          if (!res.ok) throw new Error(`HTTP_${res.status}`);
+          const text = await res.text();
+          if (!text || text.trim().startsWith("<!DOCTYPE") || text.includes("accounts.google.com")) {
+            throw new Error("PRIVATE_OR_HTML");
+          }
+          return text;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
       async function performLiveSync(fromHeaderBtn = false) {
         if (runBtn) runBtn.disabled = true;
         if (openBtn) openBtn.disabled = true;
@@ -6424,93 +6483,78 @@
         const origOpen = openBtn ? openBtn.innerHTML : "";
         if (runBtn) runBtn.innerHTML = '<span>Menyinkronkan...</span>';
         if (openBtn) openBtn.innerHTML = '<span>Sync...</span>';
-        setSyncBox("Menarik seluruh data terbaru dari Google Sheet...", "info");
-        try {
-          const [cdRes, sohRes, lobRes, bnplRes, warrRes, custRes, rosterRes, loginRes, portalRes, spwRes, spwInvRes] = await Promise.allSettled([
-            fetch(GS_CSV_URL, { cache: "no-store" }),
-            fetch(GS_SOH_CSV_URL, { cache: "no-store" }),
-            fetch(GS_LOB_CSV_URL, { cache: "no-store" }),
-            fetch(GS_FC_BNPL_URL, { cache: "no-store" }),
-            fetch(GS_FC_WARRANTY_URL, { cache: "no-store" }),
-            fetch(GS_FC_CUST_URL, { cache: "no-store" }),
-            fetch(GS_ROSTER_CSV_URL, { cache: "no-store" }),
-            fetch(GS_LOGIN_CSV_URL, { cache: "no-store" }),
-            fetch(GS_PORTAL_CSV_URL, { cache: "no-store" }),
-            fetch(GS_SPW_CSV_URL, { cache: "no-store" }),
-            fetch(GS_SPW_INV_CSV_URL, { cache: "no-store" })
-          ]);
-          if (cdRes.status !== "fulfilled" || !cdRes.value.ok) throw new Error("PRIVATE_OR_BLOCKED");
-          const cdText = await cdRes.value.text();
-          if (cdText.trim().startsWith("<!DOCTYPE") || cdText.includes("accounts.google.com")) {
-            throw new Error("PRIVATE_SHEET");
-          }
-          applyCollectDataCsv(cdText, "Google Sheet Live");
-          if (sohRes.status === "fulfilled" && sohRes.value.ok) {
-            const sohText = await sohRes.value.text();
-            if (!sohText.trim().startsWith("<!DOCTYPE") && !sohText.includes("accounts.google.com")) {
-              applySohCsv(sohText, "Google Sheet Live (SOH)");
-            }
-          }
-          if (lobRes.status === "fulfilled" && lobRes.value.ok) {
-            const lobText = await lobRes.value.text();
-            if (!lobText.trim().startsWith("<!DOCTYPE") && !lobText.includes("accounts.google.com")) {
-              applyLobPerfCsv(lobText, "DATA LOB M268 Live");
-            }
-          }
-          if (bnplRes.status === "fulfilled" && bnplRes.value.ok) {
-            const t = await bnplRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyFormCollectBnplCsv(t);
-          }
-          if (warrRes.status === "fulfilled" && warrRes.value.ok) {
-            const t = await warrRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyFormCollectWarrantyCsv(t);
-          }
-          if (custRes.status === "fulfilled" && custRes.value.ok) {
-            const t = await custRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyFormCollectCustCsv(t);
-          }
-          if (rosterRes.status === "fulfilled" && rosterRes.value.ok) {
-            const t = await rosterRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyRosterCsv(t);
-          }
-          if (loginRes.status === "fulfilled" && loginRes.value.ok) {
-            const t = await loginRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyLoginCsv(t);
-          }
-          if (portalRes.status === "fulfilled" && portalRes.value.ok) {
-            const t = await portalRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) applyPortalCsv(t);
-          }
-          if (spwRes.status === "fulfilled" && spwRes.value.ok) {
-            const t = await spwRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) {
-              applySpwCsv(t);
-              if (typeof renderTeamTable === "function") renderTeamTable();
-              if (typeof renderTeamAllDetails === "function") renderTeamAllDetails();
-            }
-          }
-          if (spwInvRes.status === "fulfilled" && spwInvRes.value.ok) {
-            const t = await spwInvRes.value.text();
-            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) {
-              if (applySpwInvCsv(t)) {
-                const ds = document.getElementById("dsrDaySelect");
-                const di = document.getElementById("dsrCalcInv");
-                const db = document.getElementById("dsrInvAutoBadge");
-                if (ds && di) {
-                  const dk = String(Math.max(1, parseInt(ds.value || (DAILY_DATA ? DAILY_DATA.length : 28), 10))).padStart(2, "0");
-                  if (typeof SPW_INV_COUNTS[dk] === "number") {
-                    di.value = SPW_INV_COUNTS[dk];
-                    if (db) db.textContent = `SPW D:D (${SPW_INV_COUNTS[dk]})`;
-                    di.dispatchEvent(new Event("input", { bubbles: true }));
-                  }
+        setSyncBox("Menarik data terbaru dari semua tab Google Sheet (tanpa cache)...", "info");
+
+        const tasks = [
+          { name: "Sales (COLLECT DATA)", url: GS_CSV_URL, apply: (t) => applyCollectDataCsv(t, "Google Sheet Live", true) },
+          { name: "SOH", url: GS_SOH_CSV_URL, apply: (t) => applySohCsv(t, "Google Sheet Live (SOH)") },
+          { name: "LOB", url: GS_LOB_CSV_URL, apply: (t) => applyLobPerfCsv(t, "DATA LOB M268 Live") },
+          { name: "BNPL", url: GS_FC_BNPL_URL, apply: (t) => applyFormCollectBnplCsv(t) },
+          { name: "Claim Warranty", url: GS_FC_WARRANTY_URL, apply: (t) => applyFormCollectWarrantyCsv(t) },
+          { name: "Customer DB", url: GS_FC_CUST_URL, apply: (t) => applyFormCollectCustCsv(t) },
+          { name: "Roster", url: GS_ROSTER_CSV_URL, apply: (t) => applyRosterCsv(t) },
+          { name: "Data Login", url: GS_LOGIN_CSV_URL, apply: (t) => applyLoginCsv(t) },
+          { name: "Portal Kerja", url: GS_PORTAL_CSV_URL, apply: (t) => applyPortalCsv(t) },
+          { name: "SPW Detail", url: GS_SPW_CSV_URL, apply: (t) => applySpwCsv(t) },
+          { name: "SPW Invoice D:D", url: GS_SPW_INV_CSV_URL, apply: (t) => {
+            const ok = applySpwInvCsv(t);
+            if (ok) {
+              const ds = document.getElementById("dsrDaySelect");
+              const di = document.getElementById("dsrCalcInv");
+              const db = document.getElementById("dsrInvAutoBadge");
+              if (ds && di) {
+                const dk = String(Math.max(1, parseInt(ds.value || (DAILY_DATA ? DAILY_DATA.length : 28), 10))).padStart(2, "0");
+                if (typeof SPW_INV_COUNTS[dk] === "number") {
+                  di.value = SPW_INV_COUNTS[dk];
+                  if (db) db.textContent = `SPW D:D (${SPW_INV_COUNTS[dk]})`;
+                  di.dispatchEvent(new Event("input", { bubbles: true }));
                 }
               }
             }
+            return ok;
+          }}
+        ];
+
+        const okTabs = [];
+        const failTabs = [];
+        try {
+          const results = await Promise.allSettled(
+            tasks.map(async (task) => {
+              const text = await fetchFreshCsv(task.url);
+              const applied = task.apply(text);
+              if (applied === false) throw new Error("EMPTY_OR_FORMAT");
+              return task.name;
+            })
+          );
+          results.forEach((r, idx) => {
+            if (r.status === "fulfilled") okTabs.push(tasks[idx].name);
+            else failTabs.push(tasks[idx].name);
+          });
+
+          // Render EVERYTHING once after all sheets finish updating (keeps all numbers uniform)
+          refreshAllDashboard();
+
+          const ts = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+          const hdrLbl = document.getElementById("headerSyncLabel");
+          const modLbl = document.getElementById("modalLastSync");
+          if (okTabs.length > 0) {
+            try { localStorage.setItem("m268_last_sync", `${ts} (${okTabs.length}/${tasks.length} tab)`); } catch (e) {}
+            if (hdrLbl) hdrLbl.textContent = `Sync: ${ts}`;
+            if (modLbl) modLbl.textContent = `${ts} (${okTabs.length}/${tasks.length} tab berhasil)`;
           }
-        } catch (err) {
-          if (fromHeaderBtn) modal.classList.remove("hidden");
-          setSyncBox("Tidak dapat menarik langsung dari Google Sheet (akses spreadsheet privat atau dibatasi pratinjau). Unggah file <strong>CSV tab COLLECT DATA</strong> di bawah untuk langsung me-refresh seluruh dashboard.", "error");
-          showToast("GS privat — gunakan Upload CSV untuk refresh penuh.", true);
+
+          if (failTabs.length === 0) {
+            setSyncBox(`<strong>Sinkronisasi selesai (${okTabs.length}/${tasks.length} tab berhasil).</strong> Semua data sudah diperbarui seragam tanpa cache.`, "success");
+            showToast(`Sync berhasil (${okTabs.length}/${tasks.length} tab)`);
+          } else if (okTabs.length > 0) {
+            if (fromHeaderBtn) modal.classList.remove("hidden");
+            setSyncBox(`<strong>Sync sebagian (${okTabs.length}/${tasks.length} tab).</strong><br/>Berhasil: ${okTabs.join(", ")}.<br/><span class="text-rose-700">Gagal/kosong: ${failTabs.join(", ")}.</span>`, "error");
+            showToast(`Sync sebagian: ${failTabs.length} tab gagal (${failTabs.slice(0, 2).join(", ")})`, true);
+          } else {
+            if (fromHeaderBtn) modal.classList.remove("hidden");
+            setSyncBox("Tidak dapat menarik langsung dari Google Sheet (akses privat atau koneksi dibatasi). Gunakan <strong>Upload CSV</strong> di bawah untuk refresh manual.", "error");
+            showToast("Sync gagal — cek akses GS atau Upload CSV.", true);
+          }
         } finally {
           if (runBtn) { runBtn.disabled = false; runBtn.innerHTML = origRun; }
           if (openBtn) { openBtn.disabled = false; openBtn.innerHTML = origOpen; }
