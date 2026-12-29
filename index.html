@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-011500" />
+  <meta name="app-build" content="20261230-012500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -481,12 +481,12 @@
             <p class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span id="headerStoreBadge" class="hidden font-semibold text-slate-700"></span>
               <span id="headerStoreSep" class="hidden">&bull;</span>
-              <span>Desember 2026</span>
+              <span id="headerPeriodLabel">Desember 2026</span>
               <span>&bull;</span>
-              <span id="headerSyncLabel">Update: 28 Des 2026</span>
+              <span id="headerSyncLabel">Update: 29 Des 2026</span>
               <span>&bull;</span>
               <span class="inline-flex items-center gap-1 font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
-                <span id="headerTimeGone">Time Gone 81% &middot; Sisa 3 Hari</span>
+                <span id="headerTimeGone">Time Gone 81% &middot; Sisa 2 Hari</span>
               </span>
             </p>
           </div>
@@ -759,7 +759,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="dailyTrendTitle" class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–28 Des 2026)</h2>
+              <h2 id="dailyTrendTitle" class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–29 Des 2026)</h2>
               <button type="button" id="openDsrBtn" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Buka Closing Report (DSR) & Salin ke WhatsApp">
                 <i data-lucide="message-square-text" class="w-3 h-3"></i>
                 <span>DSR</span>
@@ -943,7 +943,7 @@
         <div class="lg:col-span-8 card p-5 sm:p-6">
           <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900">Target vs Pencapaian per Staf</h2>
-            <p class="text-xs text-slate-500">5 staf aktif (MPP 5) pada bulan Desember 2026.</p>
+            <p id="teamMonthSub" class="text-xs text-slate-500">5 staf aktif (MPP 5) pada bulan Desember 2026.</p>
           </div>
           <div class="relative h-72 w-full">
             <canvas id="teamBarChart"></canvas>
@@ -1881,11 +1881,60 @@
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2 text-[11px] text-slate-400 flex flex-wrap justify-between gap-2">
     <span>Sumber data: Google Sheet M268 R Dashboard (COLLECT DATA, SOH, Harga Device &amp; Harga Accesories)</span>
-    <span>Digimap Diana Mall Timika &middot; Desember 2026</span>
+    <span id="footerPeriodLabel">Digimap Diana Mall Timika &middot; Desember 2026</span>
   </footer>
 
   <script>
     // ============== GROUNDED DATASET ==============
+    let ACTIVE_YEAR = 2026;
+    let ACTIVE_MONTH = 12; // 1..12 (auto-updated from COLLECT DATA on Sync GS)
+    const ID_MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const ID_MONTH_LONG = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    function getActiveMonthShort() { return ID_MONTH_SHORT[ACTIVE_MONTH] || "Des"; }
+    function getActiveMonthLong() { return ID_MONTH_LONG[ACTIVE_MONTH] || "Desember"; }
+    function getPrevMonthInfo() {
+      const pm = ACTIVE_MONTH === 1 ? 12 : ACTIVE_MONTH - 1;
+      const py = ACTIVE_MONTH === 1 ? ACTIVE_YEAR - 1 : ACTIVE_YEAR;
+      return { month: pm, year: py, short: ID_MONTH_SHORT[pm], long: ID_MONTH_LONG[pm] };
+    }
+    function getDaysInActiveMonth() {
+      return new Date(ACTIVE_YEAR, ACTIVE_MONTH, 0).getDate();
+    }
+    function parseSheetYearMonth(raw) {
+      if (!raw) return null;
+      const s = String(raw).replace(/\u00a0/g, " ").trim();
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        const yr = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+        if (yr >= 2024 && yr <= 2035 && mo >= 1 && mo <= 12) return { year: yr, month: mo };
+      }
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) {
+        const a = parseInt(m[1], 10), b = parseInt(m[2], 10), yr = parseInt(m[3], 10);
+        if (yr >= 2024 && yr <= 2035) {
+          if (b >= 1 && b <= 12 && a > 12) return { year: yr, month: b };
+          if (a >= 1 && a <= 12 && b > 12) return { year: yr, month: a };
+          if (b >= 1 && b <= 12) return { year: yr, month: b };
+        }
+      }
+      return null;
+    }
+    function syncPeriodLabels() {
+      const mLong = getActiveMonthLong();
+      const mShort = getActiveMonthShort();
+      const pEl = document.getElementById("headerPeriodLabel");
+      if (pEl) pEl.textContent = `${mLong} ${ACTIVE_YEAR}`;
+      const fEl = document.getElementById("footerPeriodLabel");
+      if (fEl) fEl.textContent = `Digimap Diana Mall Timika · ${mLong} ${ACTIVE_YEAR}`;
+      const tEl = document.getElementById("teamMonthSub");
+      if (tEl) tEl.textContent = `${TEAM_DATA.length} staf aktif (MPP ${MPP}) pada bulan ${mLong} ${ACTIVE_YEAR}.`;
+      const tgEl = document.getElementById("headerTimeGone");
+      if (tgEl) tgEl.textContent = `Time Gone ${Math.round(TIME_GONE_PCT)}% · Sisa ${REMAINING_DAYS} Hari`;
+      const dtEl = document.getElementById("dailyTrendTitle");
+      if (dtEl && Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) {
+        dtEl.textContent = `Tren Penjualan Harian (1–${DAILY_DATA.length} ${mShort} ${ACTIVE_YEAR})`;
+      }
+    }
     let STORE_TARGET = 6245000000;
     let STORE_ACH = 6077293320;
     let MPP = 5;
@@ -1965,7 +2014,7 @@
 
     function getStaffStatsForDate(s, dayKey) {
       if (dayKey === "all") return s;
-      const daysInMonth = 31; // Desember 2026
+      const daysInMonth = getDaysInActiveMonth();
       const dMap = getStaffDailyMap(s); const items = dMap[dayKey] || [];
       let dev = 0, acc = 0, vas = 0, qVal = 0, qQty = 0, pVal = 0, pQty = 0, units = 0;
       let mac = 0, ipad = 0, iphone = 0, aw = 0, airpods = 0;
@@ -2023,7 +2072,7 @@
       Object.values(STAFF_DAILY_SPW).forEach((dmap) => Object.keys(dmap).forEach((d) => daySet.add(d)));
       const days = [...daySet].sort();
       const prev = sel.value || teamSelectedDate;
-      sel.innerHTML = `<option value="all">Semua Hari (MTD)</option>` + days.map((d) => `<option value="${d}">${d} Des 2026</option>`).join("");
+      sel.innerHTML = `<option value="all">Semua Hari (MTD)</option>` + days.map((d) => `<option value="${d}">${d} ${getActiveMonthShort()} ${ACTIVE_YEAR}</option>`).join("");
       if (prev && (prev === "all" || daySet.has(prev))) sel.value = prev;
     }
     const charts = {};
@@ -2134,7 +2183,7 @@
     function renderDailyTrend() {
       const dtTitle = document.getElementById("dailyTrendTitle");
       if (dtTitle && Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) {
-        dtTitle.textContent = `Tren Penjualan Harian (1–${DAILY_DATA.length} Des 2026)`;
+        dtTitle.textContent = `Tren Penjualan Harian (1–${DAILY_DATA.length} ${getActiveMonthShort()} ${ACTIVE_YEAR})`;
       }
       const rows = getFilteredDaily();
       const totalRev = rows.reduce((s, r) => s + r.total, 0);
@@ -2262,7 +2311,8 @@
         document.querySelectorAll(".week-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentWeek = btn.dataset.week;
-        renderStoreKpis();
+        syncPeriodLabels();
+      renderStoreKpis();
       renderDailyTrend();
       });
     });
@@ -2920,7 +2970,7 @@
                   <h3 class="text-sm font-bold text-slate-900">${s.name}</h3>
                   <button type="button" data-detail-id="${s.id}" class="staff-detail-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200 transition">detail</button>
                 </div>
-                <div class="text-[11px] text-slate-500 mt-1 tabular-nums">${isDaily ? ('Tanggal ' + teamSelectedDate + ' Des 2026') : ('Porsi Target: ' + s.pctStore + '%')} &middot; ${s.units} item terjual</div>
+                <div class="text-[11px] text-slate-500 mt-1 tabular-nums">${isDaily ? ('Tanggal ' + teamSelectedDate + ' ' + getActiveMonthShort() + ' ' + ACTIVE_YEAR) : ('Porsi Target: ' + s.pctStore + '%')} &middot; ${s.units} item terjual</div>
               </div>
               <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isDaily ? (s.total > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500') : badge} tabular-nums">${isDaily ? (teamSelectedDate + ' Des') : fmtPct(s.ach)}</span>
             </div>
@@ -5125,19 +5175,19 @@
     function parseSpwInvDay(val) {
       const s = String(val || "").replace(/\u00a0/g, " ").trim();
       if (!s) return null;
-      // Match strictly December 2026 so November/other months in SPW never bleed into December!
+      // Match strictly the active month & year from COLLECT DATA so other months in SPW/MSR never bleed in!
       let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (m) {
         const yr = parseInt(m[1], 10), mo = parseInt(m[2], 10), day = parseInt(m[3], 10);
-        if (yr !== 2026 || mo !== 12) return null;
+        if (yr !== ACTIVE_YEAR || mo !== ACTIVE_MONTH) return null;
         return (day >= 1 && day <= 31) ? String(day).padStart(2, "0") : null;
       }
       m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
       if (m) {
         const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10), yr = parseInt(m[3], 10);
-        if (yr !== 2026) return null;
-        if (p2 === 12 && p1 >= 1 && p1 <= 31) return String(p1).padStart(2, "0"); // DD-MM-YYYY
-        if (p1 === 12 && p2 >= 1 && p2 <= 31) return String(p2).padStart(2, "0"); // MM/DD/YYYY (gviz)
+        if (yr !== ACTIVE_YEAR) return null;
+        if (p2 === ACTIVE_MONTH && p1 >= 1 && p1 <= 31) return String(p1).padStart(2, "0"); // DD-MM-YYYY
+        if (p1 === ACTIVE_MONTH && p2 >= 1 && p2 <= 31) return String(p2).padStart(2, "0"); // MM/DD/YYYY (gviz)
         return null;
       }
       return null;
@@ -5453,7 +5503,7 @@
       if (!canvas) return;
       const cmAll = getMsrActiveCmDaily();
       const baseAll = msrGrowthMode === "lm" ? MSR_COMPARE_DATA.lm : MSR_COMPARE_DATA.ly;
-      const baseTitle = msrGrowthMode === "lm" ? "LM (Nov 2026)" : "LY (Des 2025)";
+      const _pm = getPrevMonthInfo(); const baseTitle = msrGrowthMode === "lm" ? `LM (${_pm.short} ${_pm.year})` : `LY (${getActiveMonthShort()} ${ACTIVE_YEAR - 1})`;
       const baseShort = msrGrowthMode === "lm" ? "LM" : "LY";
 
       let lastActiveDay = 0;
@@ -5463,7 +5513,7 @@
       if (lastActiveDay === 0) lastActiveDay = 28;
 
       let startIdx = 0, endIdx = lastActiveDay;
-      let periodText = `MTD 1–${lastActiveDay} Des 2026`;
+      let periodText = `MTD 1–${lastActiveDay} ${getActiveMonthShort()} ${ACTIVE_YEAR}`;
       if (msrGrowthWeek === "w1") { startIdx = 0; endIdx = Math.min(7, lastActiveDay); periodText = `Mgg 1 (1–${endIdx} Des)`; }
       else if (msrGrowthWeek === "w2") { startIdx = 7; endIdx = Math.min(14, lastActiveDay); periodText = `Mgg 2 (8–${endIdx} Des)`; }
       else if (msrGrowthWeek === "w3") { startIdx = 14; endIdx = Math.min(21, lastActiveDay); periodText = `Mgg 3 (15–${endIdx} Des)`; }
@@ -5485,7 +5535,7 @@
       const isUp = gap >= 0;
 
       const subEl = document.getElementById("msrGrowthSub");
-      if (subEl) subEl.textContent = `Perbandingan akumulasi sales CM (Des 2026) vs ${baseTitle} — ${periodText} (tab MSR).`;
+      if (subEl) subEl.textContent = `Perbandingan akumulasi sales CM (${getActiveMonthShort()} ${ACTIVE_YEAR}) vs ${baseTitle} — ${periodText} (tab MSR).`;
       const baseLblEl = document.getElementById("msrBaseLabel");
       if (baseLblEl) baseLblEl.textContent = baseTitle;
       const growthLblEl = document.getElementById("msrGrowthLabel");
@@ -5514,7 +5564,7 @@
           labels: labels.map((d) => `${d} Des`),
           datasets: [
             {
-              label: "CM (Des 2026)",
+              label: `CM (${getActiveMonthShort()} ${ACTIVE_YEAR})`,
               data: cmCum,
               borderColor: "#2563eb",
               backgroundColor: "rgba(37,99,235,0.08)",
@@ -5639,15 +5689,15 @@
       let m = iso.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if (m) {
         const mo = parseInt(m[2], 10), dy = parseInt(m[3], 10);
-        if (mo === 12) return dy;
-        if (dy === 12) return mo;
+        if (mo === ACTIVE_MONTH) return dy;
+        if (dy === ACTIVE_MONTH) return mo;
         return null;
       }
       m = iso.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (m) {
         const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
-        if (p1 === 12 && p2 >= 1 && p2 <= 31) return p2;
-        if (p2 === 12 && p1 >= 1 && p1 <= 31) return p1;
+        if (p1 === ACTIVE_MONTH && p2 >= 1 && p2 <= 31) return p2;
+        if (p2 === ACTIVE_MONTH && p1 >= 1 && p1 <= 31) return p1;
       }
       m = String(row && row.date || "").match(/^(\d{1,2})\s+(Des|Dec)/i);
       if (m) return parseInt(m[1], 10);
@@ -5766,7 +5816,7 @@
       const lobFocus = getDsrLobFocusQty();
 
       const lines = [
-        `*M268 - Closing Report ${dayNum} Des 2026*`,
+        `*M268 - Closing Report ${dayNum} ${getActiveMonthShort()} ${ACTIVE_YEAR}*`,
         ``,
         `Target Store : ${fmtDsrNum(targetStore)} (${fmtDsrSignedPct(storeVarPct, 0)})`,
         `Target SF : ${fmtDsrNum(targetSf)} (${fmtDsrSignedPct(sfVarPct, 0)})`,
@@ -5841,7 +5891,7 @@
         const prev = daySel.value;
         daySel.innerHTML = Array.from({ length: maxD }, (_, i) => {
           const d = i + 1;
-          return `<option value="${d}">${String(d).padStart(2, "0")} Des 2026</option>`;
+          return `<option value="${d}">${String(d).padStart(2, "0")} ${getActiveMonthShort()} ${ACTIVE_YEAR}</option>`;
         }).join("");
         daySel.value = (prev && Number(prev) >= 1 && Number(prev) <= maxD) ? prev : String(maxD);
       };
@@ -6359,7 +6409,7 @@
         day: "2-digit", month: "long", year: "numeric",
         hour: "2-digit", minute: "2-digit"
       });
-      const periodeLabel = `1–${lastDay} Desember 2026`;
+      const periodeLabel = `1–${lastDay} ${getActiveMonthLong()} ${ACTIVE_YEAR}`;
       const fmtSignedRp = (v) => `${v >= 0 ? "+" : "-"}${fmtRpFull(Math.abs(Math.round(v)))}`;
       const fmtSignedPct = (v) => `${v >= 0 ? "+" : ""}${Number(v || 0).toFixed(2).replace(".", ",")}%`;
 
@@ -6466,7 +6516,7 @@
             <thead>
               <tr style="background:#0f172a;color:#ffffff;">
                 <th style="padding:5px 6px;text-align:left;">Perbandingan</th>
-                <th style="padding:5px 6px;text-align:right;">CM (Des 2026)</th>
+                <th style="padding:5px 6px;text-align:right;">CM (${getActiveMonthShort()} ${ACTIVE_YEAR})</th>
                 <th style="padding:5px 6px;text-align:right;">Pembanding</th>
                 <th style="padding:5px 6px;text-align:right;">Selisih Nominal</th>
                 <th style="padding:5px 6px;text-align:right;">Growth %</th>
@@ -6474,7 +6524,7 @@
             </thead>
             <tbody>
               <tr style="border-bottom:1px solid #e2e8f0;">
-                <td style="padding:5px 6px;font-weight:600;">CM vs LM (Nov 2026)</td>
+                <td style="padding:5px 6px;font-weight:600;">CM vs LM (${getPrevMonthInfo().short} ${getPrevMonthInfo().year})</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(cmMtd)}</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(lmMtd)}</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-weight:600;">${fmtSignedRp(lmGap)}</td>
@@ -6670,6 +6720,27 @@
       const rPrDaily = findRowByColB((l) => l === "person daily");
       const rGapId = findRowByColB((l) => l.includes("gap dari ideal"));
 
+      // Auto-detect active month & year from COLLECT DATA (e.g. R3 col B = 2027, R4 col B = 1, or R4 col C date)
+      let nextYear = ACTIVE_YEAR, nextMonth = ACTIVE_MONTH, monthChanged = false;
+      const hdrYr = metaHdrRow !== -1 ? parseInt(String(rows[metaHdrRow]?.[1] || "").replace(/[^\d]/g, ""), 10) : NaN;
+      const metaMo = parseInt(String(rows[metaRow]?.[1] || "").replace(/[^\d]/g, ""), 10);
+      if (hdrYr >= 2024 && hdrYr <= 2035 && metaMo >= 1 && metaMo <= 12) {
+        nextYear = hdrYr; nextMonth = metaMo;
+      } else {
+        const ym = parseSheetYearMonth(rows[metaRow]?.[2]) || (rTgt > 0 ? parseSheetYearMonth(rows[rTgt - 1]?.[1]) : null);
+        if (ym) { nextYear = ym.year; nextMonth = ym.month; }
+      }
+      if (nextYear !== ACTIVE_YEAR || nextMonth !== ACTIVE_MONTH) {
+        ACTIVE_YEAR = nextYear;
+        ACTIVE_MONTH = nextMonth;
+        monthChanged = true;
+        DAILY_DATA.length = 0;
+        SPW_INV_COUNTS = {};
+        if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.cm)) {
+          MSR_COMPARE_DATA.cm = new Array(31).fill(0);
+        }
+        sectionsUpdated.push(`Periode baru: ${getActiveMonthLong()} ${ACTIVE_YEAR}`);
+      }
       const rem = getNum(metaRow, 3), mpp = getNum(metaRow, 4), tg = parseMaybePct(rows[metaRow] && rows[metaRow][8]);
       const tgtTot = rTgt !== -1 ? getNum(rTgt, 2) : getNum(5, 2);
       const achTot = rAch !== -1 ? getNum(rAch, 2) : getNum(6, 2);
@@ -6895,7 +6966,7 @@
         if (Number.isNaN(tot) || tot <= 0) continue;
         const dayNum = String(r - dailyStart + 1).padStart(2, "0");
         newDaily.push({
-          day: `${dayNum} Des`,
+          day: `${dayNum} ${getActiveMonthShort()}`,
           weekday: wd,
           device: parseIdNumber(c[3]) || 0,
           acc: parseIdNumber(c[4]) || 0,
@@ -6913,7 +6984,7 @@
           tsl_qty: parseIdNumber(c[17]) || 0
         });
       }
-      if (newDaily.length >= 1 && newDaily.length >= DAILY_DATA.length) {
+      if (newDaily.length >= 1 && (monthChanged || newDaily.length >= DAILY_DATA.length)) {
         DAILY_DATA.length = 0;
         newDaily.forEach((d) => DAILY_DATA.push(d));
         sectionsUpdated.push(`Tren Harian (${newDaily.length} hari)`);
@@ -7009,8 +7080,20 @@
         const okTabs = [];
         const failTabs = [];
         try {
+          // Step 1: fetch & apply COLLECT DATA first so ACTIVE_YEAR & ACTIVE_MONTH update before MSR/SPW parse!
+          const primaryTask = tasks[0];
+          try {
+            const pText = await fetchFreshCsv(primaryTask.url);
+            if (primaryTask.apply(pText) === false) throw new Error("EMPTY_OR_FORMAT");
+            okTabs.push(primaryTask.name);
+          } catch (pe) {
+            const pReason = pe ? (pe.name === "AbortError" ? "TIMEOUT" : (pe.message || String(pe))) : "ERROR";
+            failTabs.push(`${primaryTask.name} (${pReason})`);
+          }
+          // Step 2: fetch & apply remaining tabs in parallel using the newly detected month/year
+          const restTasks = tasks.slice(1);
           const results = await Promise.allSettled(
-            tasks.map(async (task) => {
+            restTasks.map(async (task) => {
               const text = await fetchFreshCsv(task.url);
               const applied = task.apply(text);
               if (applied === false) throw new Error("EMPTY_OR_FORMAT");
@@ -7019,10 +7102,10 @@
           );
           results.forEach((r, idx) => {
             if (r.status === "fulfilled") {
-              okTabs.push(tasks[idx].name);
+              okTabs.push(restTasks[idx].name);
             } else {
               const reason = r.reason ? (r.reason.name === "AbortError" ? "TIMEOUT" : (r.reason.message || String(r.reason))) : "ERROR";
-              failTabs.push(`${tasks[idx].name} (${reason})`);
+              failTabs.push(`${restTasks[idx].name} (${reason})`);
             }
           });
 
@@ -7059,6 +7142,7 @@
 
       // Clicking the header Sync GS button triggers immediate full refresh (and opens modal if CSV fallback is needed)
       openBtn.addEventListener("click", () => performLiveSync(true));
+      setTimeout(() => { try { performLiveSync(false); } catch (e) {} }, 1200);
       closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
       modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
       runBtn.addEventListener("click", () => performLiveSync(false));
