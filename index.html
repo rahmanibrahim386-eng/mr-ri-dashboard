@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-081500" />
+  <meta name="app-build" content="20261230-082000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1184,22 +1184,22 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="card p-5">
           <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Qoala Revenue</span>
-          <div class="text-lg xl:text-xl font-bold text-emerald-700 mt-1 tabular-nums whitespace-nowrap">Rp98.990.000</div>
-          <p class="text-xs text-slate-500 mt-1 tabular-nums">Target Rp82.286.375 &middot; <strong class="text-emerald-700">120,30%</strong></p>
+          <div id="vasQoalaRev" class="text-lg xl:text-xl font-bold text-emerald-700 mt-1 tabular-nums whitespace-nowrap">Rp111.130.000</div>
+          <p id="vasQoalaSub" class="text-xs text-slate-500 mt-1 tabular-nums">Target Rp82.286.375 &middot; <strong class="text-emerald-700">135,05%</strong></p>
         </div>
         <div class="card p-5">
           <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Qoala Attach Rate</span>
-          <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">29,03%</div>
-          <p class="text-xs text-slate-500 mt-1 tabular-nums">63 unit Qoala dari 217 device</p>
+          <div id="vasQoalaAr" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">30,99%</div>
+          <p id="vasQoalaArSub" class="text-xs text-slate-500 mt-1 tabular-nums">75 unit Qoala dari 242 device</p>
         </div>
         <div class="card p-5">
           <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Provider Revenue</span>
-          <div class="text-lg xl:text-xl font-bold text-amber-700 mt-1 tabular-nums whitespace-nowrap">Rp9.668.100</div>
-          <p class="text-xs text-slate-500 mt-1 tabular-nums">Target Rp14.521.125 &middot; <strong class="text-amber-700">66,58%</strong></p>
+          <div id="vasProvRev" class="text-lg xl:text-xl font-bold text-amber-700 mt-1 tabular-nums whitespace-nowrap">Rp9.668.100</div>
+          <p id="vasProvSub" class="text-xs text-slate-500 mt-1 tabular-nums">Target Rp14.521.125 &middot; <strong class="text-amber-700">66,58%</strong></p>
         </div>
         <div class="card p-5">
           <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Stok Device (SOH)</span>
-          <div class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">283 unit</div>
+          <div id="vasSohDeviceUnits" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">248 unit</div>
           <p id="lobUpdateSub" class="text-xs text-slate-500 mt-1 tabular-nums">Update 29/12/2026</p>
         </div>
       </div>
@@ -1208,7 +1208,7 @@
         <div class="lg:col-span-7 card p-5 sm:p-6">
           <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900">Attach Rate (AR%) Qoala per Staf</h2>
-            <p class="text-xs text-slate-500">Jonathan Jeremy memimpin AR tertinggi (40,38%) dengan 21 polis Qoala.</p>
+            <p id="vasQoalaLeadSub" class="text-xs text-slate-500">Data live dari Google Sheet.</p>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="qoalaStaffChart"></canvas>
@@ -1218,8 +1218,8 @@
         <div class="lg:col-span-5 card p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <h2 class="text-base font-bold text-slate-900 mb-1">Breakdown Provider</h2>
-            <p class="text-xs text-slate-500 mb-4">Seluruh aktivasi bulan ini berasal dari Telkomsel.</p>
-            <div class="space-y-3">
+            <p id="vasProvLeadSub" class="text-xs text-slate-500 mb-4">Seluruh aktivasi bulan ini berasal dari Telkomsel.</p>
+            <div id="vasProvBreakdown" class="space-y-3">
               <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100 flex items-center justify-between">
                 <div>
                   <div class="text-sm font-semibold text-slate-900">Telkomsel</div>
@@ -2817,6 +2817,80 @@
     }
 
     function renderVasAndSoh() {
+      // Live Qoala, Provider & SOH KPI cards
+      const qStream = (REVENUE_STREAMS || [])[3] || { target: 0, actual: 0, hit: 0 };
+      const pStream = (REVENUE_STREAMS || [])[4] || { target: 0, actual: 0, hit: 0 };
+      const qUnits = (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP.Qoala && UNIT_SELLOUT_MAP.Qoala.qty > 0)
+        ? UNIT_SELLOUT_MAP.Qoala.qty
+        : (TEAM_DATA || []).reduce((a, s) => a + Number(s.qoalaQty || 0), 0);
+      const devUnits = (TEAM_DATA || []).reduce((a, s) => a + Number(s.mac || 0) + Number(s.ipad || 0) + Number(s.iphone || 0) + Number(s.aw || 0), 0);
+      const avgQoalaAR = devUnits > 0 ? (qUnits / devUnits) * 100 : 0;
+
+      const elQRev = document.getElementById("vasQoalaRev");
+      const elQSub = document.getElementById("vasQoalaSub");
+      if (elQRev) elQRev.textContent = fmtRpFull(qStream.actual || 0);
+      if (elQSub) {
+        const qPct = qStream.target > 0 ? (qStream.actual / qStream.target) * 100 : (qStream.hit || 0);
+        const qCls = qPct >= 100 ? "text-emerald-700" : "text-amber-700";
+        elQSub.innerHTML = `Target ${fmtRpFull(qStream.target || 0)} &middot; <strong class="${qCls}">${qPct.toFixed(2).replace(".", ",")}%</strong>`;
+      }
+      const elQAr = document.getElementById("vasQoalaAr");
+      const elQArSub = document.getElementById("vasQoalaArSub");
+      if (elQAr) elQAr.textContent = avgQoalaAR.toFixed(2).replace(".", ",") + "%";
+      if (elQArSub) elQArSub.textContent = `${qUnits} unit Qoala dari ${devUnits} device`;
+
+      const elPRev = document.getElementById("vasProvRev");
+      const elPSub = document.getElementById("vasProvSub");
+      if (elPRev) elPRev.textContent = fmtRpFull(pStream.actual || 0);
+      if (elPSub) {
+        const pPct = pStream.target > 0 ? (pStream.actual / pStream.target) * 100 : (pStream.hit || 0);
+        const pCls = pPct >= 100 ? "text-emerald-700" : "text-amber-700";
+        elPSub.innerHTML = `Target ${fmtRpFull(pStream.target || 0)} &middot; <strong class="${pCls}">${pPct.toFixed(2).replace(".", ",")}%</strong>`;
+      }
+
+      const devCatsTop = STOCK_CATEGORIES.filter((c) => c.group === "Device");
+      const sohDevQty = devCatsTop.reduce((a, c) => a + getCatStats(c.key).qty, 0);
+      const elSohDev = document.getElementById("vasSohDeviceUnits");
+      if (elSohDev) elSohDev.textContent = `${sohDevQty.toLocaleString("id-ID")} unit`;
+
+      // Dynamic leader subtitle for Qoala AR chart
+      const elQLead = document.getElementById("vasQoalaLeadSub");
+      if (elQLead && TEAM_DATA.length > 0) {
+        const leader = TEAM_DATA.slice().sort((a, b) => Number(b.qoalaAR || 0) - Number(a.qoalaAR || 0))[0];
+        if (leader) {
+          elQLead.textContent = `${leader.name} memimpin AR tertinggi (${Number(leader.qoalaAR || 0).toFixed(2).replace(".", ",")}%) dengan ${leader.qoalaQty || 0} polis Qoala.`;
+        }
+      }
+
+      // Dynamic Breakdown Provider cards
+      const elProvBox = document.getElementById("vasProvBreakdown");
+      if (elProvBox && typeof getMadingProviderStats === "function") {
+        const ps = getMadingProviderStats();
+        const eachTgt = Math.round(Number(pStream.target || 0) / 3);
+        const items = [
+          { label: "Telkomsel", stat: ps.TSEL, activeCls: "bg-rose-50/70 border-rose-100", valCls: "text-rose-700" },
+          { label: "Indosat", stat: ps.INDOSAT, activeCls: "bg-amber-50/70 border-amber-100", valCls: "text-amber-700" },
+          { label: "XL", stat: ps.XL, activeCls: "bg-blue-50/70 border-blue-100", valCls: "text-blue-700" }
+        ];
+        elProvBox.innerHTML = items.map((it) => {
+          const val = Number((it.stat && it.stat.val) || 0);
+          const qty = Number((it.stat && it.stat.qty) || 0);
+          const pct = eachTgt > 0 ? ((val / eachTgt) * 100).toFixed(1).replace(".", ",") : "0";
+          const isAct = val > 0 || qty > 0;
+          return `
+              <div class="p-3.5 rounded-xl border ${isAct ? it.activeCls : 'bg-slate-50 border-slate-100'} flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold ${isAct ? 'text-slate-900' : 'text-slate-700'}">${it.label}</div>
+                  <div class="text-xs text-slate-500 tabular-nums">Target ${fmtRpFull(eachTgt)}</div>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm font-bold ${isAct ? it.valCls : 'text-slate-400'}">${fmtRpFull(val)}</div>
+                  <div class="text-xs ${isAct ? 'text-slate-600' : 'text-slate-400'}">${qty} unit (${pct}%)</div>
+                </div>
+              </div>`;
+        }).join("");
+      }
+
       const ctxQ = document.getElementById("qoalaStaffChart").getContext("2d");
       charts.qoala = new Chart(ctxQ, {
         type: "bar",
@@ -2826,13 +2900,13 @@
             {
               label: "Attach Rate Qoala (%)",
               data: TEAM_DATA.map((s) => s.qoalaAR),
-              backgroundColor: TEAM_DATA.map((s) => s.qoalaAR >= 29 ? "#10b981" : "#64748b"),
+              backgroundColor: TEAM_DATA.map((s) => s.qoalaAR >= avgQoalaAR ? "#10b981" : "#64748b"),
               borderRadius: 6
             },
             {
               type: "line",
-              label: "Rata-rata Toko (29,03%)",
-              data: TEAM_DATA.map(() => 29.03),
+              label: `Rata-rata Toko (${avgQoalaAR.toFixed(2).replace(".", ",")}%)`,
+              data: TEAM_DATA.map(() => Number(avgQoalaAR.toFixed(2))),
               borderColor: "#2563eb",
               borderDash: [5, 4],
               borderWidth: 2,
