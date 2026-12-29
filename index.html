@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-075000" />
+  <meta name="app-build" content="20261230-081500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -6258,11 +6258,14 @@
 
       const lobRowsHtml = lobDefs.map((d) => {
         const val = getMadingLobValue(d.key);
+        const soldQty = (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP[d.key] && UNIT_SELLOUT_MAP[d.key].qty > 0)
+          ? UNIT_SELLOUT_MAP[d.key].qty
+          : Number(d.obj.sold || 0);
         return `
           <tr style="font-variant-numeric:tabular-nums;">
             <td style="padding:3px 4px;font-weight:700;color:#0f172a;">${d.label}</td>
             <td style="padding:3px 4px;font-weight:700;color:#0f172a;border-right:1.5px solid #334155;">: &nbsp;${d.obj.target}</td>
-            <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${d.obj.sold} - ${fmtMadingRp(val)}</td>
+            <td style="padding:3px 6px;font-weight:700;color:#1d4ed8;white-space:nowrap;">${soldQty} - ${fmtMadingRp(val)}</td>
           </tr>
         `;
       }).join("");
@@ -7066,7 +7069,7 @@
         const soldFromTeam = nextTeam.length > 0 ? nextTeam.reduce((a, t) => a + Number(t[lc.teamKey] || 0), 0) : NaN;
         const tgt = lobTgtIdx !== -1 ? getNum(lobTgtIdx, lc.idx) : NaN;
         const sold = (!Number.isNaN(soldFromRow) && soldFromRow >= 0) ? Math.round(soldFromRow) : (!Number.isNaN(soldFromTeam) ? Math.round(soldFromTeam) : NaN);
-        if (!Number.isNaN(sold)) item.sold = sold;
+        if (!Number.isNaN(sold) && (sold > 0 || item.sold === 0)) item.sold = sold;
         if (!Number.isNaN(tgt) && tgt > 0) item.target = Math.round(tgt);
         if (item.target > 0) item.ach = (item.sold / item.target) * 100;
         if (!Number.isNaN(sold) || (!Number.isNaN(tgt) && tgt > 0)) lobOk++;
@@ -7120,8 +7123,16 @@
             };
             const mk = keyMap[sellType];
             if (mk) {
-              UNIT_SELLOUT_MAP[mk] = { qty: !Number.isNaN(sellQty) ? Math.round(sellQty) : 0, val: Math.round(sellVal) };
+              const sq = !Number.isNaN(sellQty) ? Math.round(sellQty) : 0;
+              UNIT_SELLOUT_MAP[mk] = { qty: sq, val: Math.round(sellVal) };
               if (mk === "iPhone" && sellVal > 0) nextPhoneRev = Math.round(sellVal);
+              if (sq > 0) {
+                const li = (LOB_DATA || []).find((x) => x.name === mk);
+                if (li) {
+                  li.sold = sq;
+                  if (li.target > 0) li.ach = (sq / li.target) * 100;
+                }
+              }
             }
           }
         }
