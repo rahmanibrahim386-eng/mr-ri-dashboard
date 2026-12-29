@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-165200" />
+  <meta name="app-build" content="20261229-171200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -4370,7 +4370,9 @@
           `;
         }).join("");
         finGrid.querySelectorAll("[data-bnpl-detail]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             const fObj = finMap[btn.dataset.bnplDetail];
             if (!fObj) return;
             openBnplDetailModal(fObj, storeAch);
@@ -4566,10 +4568,28 @@
           iStore = sIdx;
           const dIdx = hdr.findIndex((h) => h.includes("tanggal") || h.includes("date") || h.includes("tgl"));
           const tIdx = hdr.findIndex((h) => h.includes("tipe") || h.includes("type") || h.includes("produk") || h.includes("jenis") || h.includes("financing") || h.includes("bnpl"));
-          const pIdx = hdr.findIndex((h) => h.includes("promotor") || h.includes("sales") || h.includes("nama"));
-          const aIdx = hdr.findIndex((h) => h.includes("nominal") || h.includes("amount") || h.includes("harga") || h.includes("nilai") || h.includes("total") || h.includes("rupiah"));
-          const qIdx = hdr.findIndex((h) => h.includes("qty") || h.includes("jumlah") || h.includes("unit"));
-          const trIdx = hdr.findIndex((h) => h.includes("tier") || h.includes("tenor"));
+          const findFirst = (preds) => {
+            for (const fn of preds) {
+              const idx = hdr.findIndex(fn);
+              if (idx !== -1) return idx;
+            }
+            return -1;
+          };
+          const pIdx = findFirst([
+            (h) => h.includes("promotor") || h.includes("promoter"),
+            (h) => h.includes("nama sales") || h === "sales" || h.includes("staff") || h.includes("pic"),
+            (h) => h.includes("nama") && !h.includes("store") && !h.includes("toko") && !h.includes("cabang") && !h.includes("cust")
+          ]);
+          const aIdx = findFirst([
+            (h) => h.includes("nominal") || h.includes("amount"),
+            (h) => h.includes("harga") || h.includes("nilai") || h.includes("total") || h.includes("rupiah")
+          ]);
+          const qIdx = findFirst([
+            (h) => h.includes("qty") || h.includes("jumlah") || h.includes("unit")
+          ]);
+          const trIdx = findFirst([
+            (h) => h.includes("tier") || h.includes("tenor")
+          ]);
           if (dIdx !== -1) iDate = dIdx;
           if (tIdx !== -1) iType = tIdx;
           if (pIdx !== -1) iProm = pIdx;
@@ -4749,23 +4769,27 @@
     const GS_SHEET_ID = "1lsezYCNYvMgLtgn2o1EJ6e_xe0MpIQfb2jic5ay0yUk";
     const GS_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=COLLECT%20DATA`;
     const GS_SOH_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SOH`;
-    const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=AC1:AE5000`;
+    const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:I5000`;
     const GS_SPW_INV_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:D5000`;
     let SPW_INV_COUNTS = {"01":12,"02":3,"03":8,"04":12,"05":19,"06":12,"07":16,"08":8,"09":11,"10":16,"11":26,"12":19,"13":12,"14":12,"15":13,"16":15,"17":13,"18":10,"19":23,"20":17,"21":15,"22":16,"23":13,"24":17,"25":14,"26":10,"27":26,"28":20};
 
     function parseSpwInvDay(val) {
       const s = String(val || "").replace(/\u00a0/g, " ").trim();
       if (!s) return null;
+      // Match strictly December 2026 so November/other months in SPW never bleed into December!
       let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (m) {
-        const day = parseInt(m[3], 10);
+        const yr = parseInt(m[1], 10), mo = parseInt(m[2], 10), day = parseInt(m[3], 10);
+        if (yr !== 2026 || mo !== 12) return null;
         return (day >= 1 && day <= 31) ? String(day).padStart(2, "0") : null;
       }
       m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
       if (m) {
-        const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
-        const day = (p2 === 12) ? p1 : (p1 === 12 ? p2 : (p1 > 12 ? p1 : p2));
-        return (day >= 1 && day <= 31) ? String(day).padStart(2, "0") : null;
+        const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10), yr = parseInt(m[3], 10);
+        if (yr !== 2026) return null;
+        if (p2 === 12 && p1 >= 1 && p1 <= 31) return String(p1).padStart(2, "0"); // DD-MM-YYYY
+        if (p1 === 12 && p2 >= 1 && p2 <= 31) return String(p2).padStart(2, "0"); // MM/DD/YYYY (gviz)
+        return null;
       }
       return null;
     }
@@ -4794,12 +4818,21 @@
     const GS_LOB_SHEET_ID = "1McSL6lpZ8qARiE-tQ5RBQuoAd6NY-lGrNp8OQINBVJc";
     const GS_LOB_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_LOB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=LOB`;
 
-    function classifySpwItem(desc, sku) {
+    function classifySpwItem(desc, sku, prodKat) {
       const d = String(desc || "").toUpperCase();
       const k = String(sku || "").toUpperCase();
-      if (d.includes("PROTEKSI") || d.includes("QOALA") || d.includes("KOALA") || k.startsWith("KLA")) return ["VAS", "QOALA"];
+      const pk = String(prodKat || "").trim().toUpperCase();
+      // VAS rule: Qoala/Koala + Telkomsel + Indosat + XL/XXL
+      if (pk === "PROTECTION" || d.includes("PROTEKSI") || d.includes("QOALA") || d.includes("KOALA") || k.startsWith("KLA")) return ["VAS", "QOALA"];
       if (d.includes("TELKOMSEL") || d.includes("TSEL") || d.includes("INDOSAT") || d.includes("IM3") || d.includes("SIMPATI") || d.includes("KARTU") || d.includes("PERDANA") || d.includes("XL ") || d.includes("XXL") || k.includes("TSL") || k.includes("IND") || k.includes("XLP")) return ["VAS", "PROVIDER"];
-      if (d.startsWith("AIRPODS")) return ["Accessories", "AirPods"];
+      // Primary classification directly from SPW col G (Product Kategori 1) — immune to truncated/missing descriptions
+      if (pk === "PHONE") return ["Device", "iPhone"];
+      if (pk === "TABLETS") return ["Device", "iPad"];
+      if (pk === "LAPTOPS") return ["Device", "Mac"];
+      if (pk === "WATCH") return ["Device", "Apple Watch"];
+      if (pk === "EARPHONES" || d.startsWith("AIRPODS")) return ["Accessories", d.startsWith("AIRPODS") ? "AirPods" : "Accessories"];
+      if (pk === "CASE") return ["Accessories", "CASE"];
+      // Keyword fallback when col G is blank (e.g. legacy rows)
       if (/(?:\bCASE\b|\bCOVER\b|\bGLASS\b|TEMPERED|\bLENS\b|PROTECTOR|\bSTRAP\b|\bBAND\b|\bLOOP\b|\bCABLE\b|CHARGER|ADAPTER|SLEEVE|\bFOLIO\b|KEYBOARD|PENCIL|\bMOUSE\b|TRACKPAD|SHOPPING BAG)/.test(d)) return ["Accessories", d.includes("CASE") ? "CASE" : "Accessories"];
       if (d.startsWith("IPHONE") || d.startsWith("IP ")) return ["Device", "iPhone"];
       if (d.startsWith("IPAD")) return ["Device", "iPad"];
@@ -4809,78 +4842,54 @@
     }
 
     function applySpwCsv(csvText) {
-      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 20) return false;
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 5) return false;
       const rows = lines.map(parseCsvLine);
       const parsedDays = {}; // { staffKey: { "28": [...] } }
-      const parseSpwDateDay = (val) => {
-        const s = String(val || "").replace(/\u00a0/g, " ").trim();
-        let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        if (m) return String(parseInt(m[3], 10)).padStart(2, "0");
-        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-        if (m) {
-          const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
-          const day = (p2 === 12) ? p1 : (p1 === 12 ? p2 : (p1 > 12 ? p1 : p2));
-          return String(day).padStart(2, "0");
-        }
-        return null;
-      };
-      let curDay = null, curStaff = null, curDesc = "", curSku = "";
-      let daysSeen = new Set();
+      const invByDay = {};   // { "28": Set(invoices) }
       let itemCount = 0;
 
-      for (let r = 0; r < rows.length; r++) {
+      // Support flat structured SPW!A1:I5000: Date | Sales ID | Sales Name | Invoice | SAP Article | SAP Description | Product Kategori 1 | Qty | LocalAmount
+      for (let r = 1; r < rows.length; r++) {
         const c = rows[r];
-        if (!c) continue;
-        const a = String(c[0] || "").replace(/\u00a0/g, " ").trim();
-        const b = String(c[1] || "").replace(/\u00a0/g, " ").trim();
-        const dCol = String(c[2] || "").replace(/\u00a0/g, " ").trim();
-        if (!a && !b && !dCol) continue;
-
-        const dayCandidate = parseSpwDateDay(a);
-        if (dayCandidate && !b && !dCol) {
-          curDay = dayCandidate;
-          daysSeen.add(curDay);
-          curStaff = null;
-          continue;
+        if (!c || c.length < 9) continue;
+        const dayKey = parseSpwInvDay(c[0]);
+        if (!dayKey) continue;
+        const inv = String(c[3] || "").replace(/\u00a0/g, " ").trim();
+        if (inv && inv.toLowerCase() !== "invoice" && inv.toLowerCase() !== "none") {
+          if (!invByDay[dayKey]) invByDay[dayKey] = new Set();
+          invByDay[dayKey].add(inv);
         }
-        if (a.startsWith("Total For") || a.startsWith("Grand Total")) {
-          curStaff = null;
-          continue;
-        }
-        if (/^\d{6,}\s*\//.test(a)) {
-          const cid = canonicalStaffId(a);
-          curStaff = cid && STAFF_DAILY_SPW[cid] ? cid : null;
-          curDesc = "";
-          curSku = "";
-          continue;
-        }
-        if (!curDay || !curStaff) continue;
-
-        const numA = parseIdNumber(a);
-        const numC = parseIdNumber(dCol);
-        if (Number.isNaN(numA) && a && !dCol) {
-          curDesc = a;
-          curSku = b;
-          continue;
-        }
-        if (!Number.isNaN(numA) && !Number.isNaN(numC) && numC !== 0) {
-          const qty = numA > 0 ? Math.max(1, Math.round(numC / numA)) : 1;
-          const [cat, sub] = classifySpwItem(curDesc, curSku);
-          if (!parsedDays[curStaff]) parsedDays[curStaff] = {};
-          if (!parsedDays[curStaff][curDay]) parsedDays[curStaff][curDay] = [];
-          parsedDays[curStaff][curDay].push([curDesc, qty, Math.round(numC), cat, sub]);
-          itemCount++;
-        }
+        const salesIdRaw = String(c[1] || "").trim();
+        const salesNameRaw = String(c[2] || "").trim();
+        const cid = canonicalStaffId(salesIdRaw + " " + salesNameRaw);
+        if (!cid) continue;
+        const sku = String(c[4] || "").replace(/\u00a0/g, " ").trim();
+        const desc = String(c[5] || "").replace(/\u00a0/g, " ").trim() || sku || "Item";
+        const prodKat = String(c[6] || "").replace(/\u00a0/g, " ").trim();
+        const qtyRaw = parseIdNumber(c[7]);
+        const amtRaw = parseIdNumber(c[8]);
+        if (Number.isNaN(amtRaw) || amtRaw === 0) continue;
+        const qty = (!Number.isNaN(qtyRaw) && qtyRaw > 0) ? Math.round(qtyRaw) : 1;
+        const [cat, sub] = classifySpwItem(desc, sku, prodKat);
+        if (!parsedDays[cid]) parsedDays[cid] = {};
+        if (!parsedDays[cid][dayKey]) parsedDays[cid][dayKey] = [];
+        parsedDays[cid][dayKey].push([desc, qty, Math.round(amtRaw), cat, sub]);
+        itemCount++;
       }
-      if (itemCount > 0 && daysSeen.size > 0) {
-        // Update days present in the live SPW feed (preserve earlier verified days if a partial slice)
+
+      if (Object.keys(invByDay).length > 0) {
+        const nextInv = {};
+        Object.keys(invByDay).forEach((k) => { nextInv[k] = invByDay[k].size; });
+        SPW_INV_COUNTS = nextInv;
+      }
+
+      if (itemCount > 0) {
         Object.keys(parsedDays).forEach((st) => {
           if (!STAFF_DAILY_SPW[st]) STAFF_DAILY_SPW[st] = {};
           Object.keys(parsedDays[st]).forEach((dy) => {
-            // Only overwrite day 28+ or days that previously didn't exist (keeps reconciled 01..27 exact)
             const incoming = parsedDays[st][dy];
-            if (incoming && incoming.length > 0 && (!STAFF_DAILY_SPW[st][dy] || parseInt(dy, 10) >= 28)) {
+            if (incoming && incoming.length > 0) {
               STAFF_DAILY_SPW[st][dy] = incoming;
             }
           });
@@ -5335,12 +5344,29 @@
 
     function getDsrLobFocusQty() {
       let p17 = 0, p18 = 0;
-      if (typeof LOB_PERF_DATA !== "undefined" && LOB_PERF_DATA && Array.isArray(LOB_PERF_DATA.rows)) {
+      if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
+        Object.values(STAFF_DAILY_SPW).forEach((dayMap) => {
+          if (!dayMap || typeof dayMap !== "object") return;
+          Object.values(dayMap).forEach((items) => {
+            if (!Array.isArray(items)) return;
+            items.forEach((it) => {
+              const desc = String(it[0] || "").toUpperCase();
+              const qty = Number(it[1] || 0);
+              const cat = String(it[3] || "");
+              if (cat !== "Device" || qty <= 0) return;
+              if (/17\s*(?:PRO|PM)/.test(desc)) p17 += qty;
+              if (/18\s*(?:PRO|PM)/.test(desc)) p18 += qty;
+            });
+          });
+        });
+      }
+      // Fallback to LOB_PERF_DATA only if SPW happens to be empty
+      if (p17 === 0 && p18 === 0 && typeof LOB_PERF_DATA !== "undefined" && LOB_PERF_DATA && Array.isArray(LOB_PERF_DATA.rows)) {
         LOB_PERF_DATA.rows.forEach((r) => {
-          const nm = String(r.name || "").toLowerCase();
+          const nm = String(r.name || "").toLowerCase().replace(/\s+/g, " ").trim();
           const qty = Number(r.metrics && r.metrics.store && r.metrics.store.twQty || 0);
-          if (nm === "iphone 17 pro" || nm === "iphone 17 promax") p17 += qty;
-          if (nm === "iphone 18 pro" || nm === "iphone 18 promax") p18 += qty;
+          if (/iphone\s*17\s*pro/.test(nm)) p17 += qty;
+          if (/iphone\s*18\s*pro/.test(nm)) p18 += qty;
         });
       }
       return { p17, p18 };
