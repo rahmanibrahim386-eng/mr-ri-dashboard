@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-024631" />
+  <meta name="app-build" content="20261229-031600" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -440,7 +440,13 @@
       <div class="card p-5 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–28 Des 2026)</h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–28 Des 2026)</h2>
+              <button type="button" id="openDsrBtn" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Buka Closing Report (DSR) & Salin ke WhatsApp">
+                <i data-lucide="message-square-text" class="w-3 h-3"></i>
+                <span>DSR</span>
+              </button>
+            </div>
             <p class="text-xs text-slate-500 mt-0.5">Pilih periode minggu dan metrik untuk mengeksplorasi performa harian toko.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -4641,6 +4647,47 @@
     const GS_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=COLLECT%20DATA`;
     const GS_SOH_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SOH`;
     const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=AC1:AE5000`;
+    const GS_SPW_INV_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:D5000`;
+    let SPW_INV_COUNTS = {"01":12,"02":3,"03":8,"04":12,"05":19,"06":12,"07":16,"08":8,"09":11,"10":16,"11":26,"12":19,"13":12,"14":12,"15":13,"16":15,"17":13,"18":10,"19":23,"20":17,"21":15,"22":16,"23":13,"24":17,"25":14,"26":10,"27":26,"28":20};
+
+    function parseSpwInvDay(val) {
+      const s = String(val || "").replace(/\u00a0/g, " ").trim();
+      if (!s) return null;
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        const day = parseInt(m[3], 10);
+        return (day >= 1 && day <= 31) ? String(day).padStart(2, "0") : null;
+      }
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) {
+        const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
+        const day = (p2 === 12) ? p1 : (p1 === 12 ? p2 : (p1 > 12 ? p1 : p2));
+        return (day >= 1 && day <= 31) ? String(day).padStart(2, "0") : null;
+      }
+      return null;
+    }
+
+    function applySpwInvCsv(csvText) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return false;
+      const byDay = {};
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        if (!cols || cols.length < 4) continue;
+        const dayKey = parseSpwInvDay(cols[0]);
+        const inv = String(cols[3] || "").replace(/\u00a0/g, " ").trim();
+        if (!dayKey || !inv || inv.toLowerCase() === "invoice" || inv.toLowerCase() === "none") continue;
+        if (!byDay[dayKey]) byDay[dayKey] = new Set();
+        byDay[dayKey].add(inv);
+      }
+      const next = {};
+      Object.keys(byDay).forEach((k) => { next[k] = byDay[k].size; });
+      if (Object.keys(next).length > 0) {
+        SPW_INV_COUNTS = next;
+        return true;
+      }
+      return false;
+    }
     const GS_LOB_SHEET_ID = "1McSL6lpZ8qARiE-tQ5RBQuoAd6NY-lGrNp8OQINBVJc";
     const GS_LOB_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_LOB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=LOB`;
 
@@ -5046,6 +5093,327 @@
           renderMsrGrowthCard();
         });
       });
+    }
+
+    // ============== DSR CLOSING REPORT MODAL (MSR R:R + COPY WA) ==============
+    const DSR_STORE_KEY = "mrri_dsr_manual_v1";
+    function loadDsrState() {
+      try {
+        const raw = localStorage.getItem(DSR_STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        targetSf: 187350000,
+        cvr: 5.0,
+        calcTraffic: 165,
+        calcInv: 1,
+        rc1: "", rc2: "", rc3: "",
+        ap1: "", ap2: "", ap3: ""
+      };
+    }
+    function saveDsrState(st) {
+      try { localStorage.setItem(DSR_STORE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function fmtDsrNum(v) {
+      const n = Math.round(Number(v || 0));
+      return (n < 0 ? "-" : "") + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function fmtDsrPct(v, dec = 1) {
+      return Number(v || 0).toFixed(dec).replace(".", ",") + "%";
+    }
+    function fmtDsrSignedPct(v, dec = 0) {
+      return `${Number(v || 0).toFixed(dec).replace(".", ",")}%`;
+    }
+
+    function parseBnplRowDayDec2026(row) {
+      const iso = String((row && (row.dateIso || row.date)) || "").trim();
+      let m = iso.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) {
+        const mo = parseInt(m[2], 10), dy = parseInt(m[3], 10);
+        if (mo === 12) return dy;
+        if (dy === 12) return mo;
+        return null;
+      }
+      m = iso.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) {
+        const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10);
+        if (p1 === 12 && p2 >= 1 && p2 <= 31) return p2;
+        if (p2 === 12 && p1 >= 1 && p1 <= 31) return p1;
+      }
+      m = String(row && row.date || "").match(/^(\d{1,2})\s+(Des|Dec)/i);
+      if (m) return parseInt(m[1], 10);
+      return null;
+    }
+
+    function getDsrAttachForDay(dayNum) {
+      let trdAmt = 0, trdQty = 0, finAmt = 0, finQty = 0;
+      const rows = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
+      rows.forEach((r) => {
+        const d = parseBnplRowDayDec2026(r);
+        if (d !== dayNum) return;
+        const amt = Number(r.amount || 0);
+        const qty = Number(r.qty || 1);
+        const isTrd = typeof isTradeInType === "function" ? isTradeInType(r.type) : /laku\s*6|trade/i.test(String(r.type || ""));
+        if (isTrd) { trdAmt += amt; trdQty += qty; }
+        else { finAmt += amt; finQty += qty; }
+      });
+      return { trdAmt, trdQty, finAmt, finQty };
+    }
+
+    function getDsrVasForDay(dayKey) {
+      const vas = { qoalaVal: 0, qoalaQty: 0, tselVal: 0, tselQty: 0, indVal: 0, indQty: 0, xlVal: 0, xlQty: 0 };
+      if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
+        Object.values(STAFF_DAILY_SPW).forEach((dmap) => {
+          (dmap && dmap[dayKey] ? dmap[dayKey] : []).forEach(([desc, qty, amt, bucket, brand]) => {
+            if (bucket !== "VAS") return;
+            const du = String(desc || "").toUpperCase();
+            const bu = String(brand || "").toUpperCase();
+            if (bu === "QOALA" || bu === "KOALA" || du.includes("PROTEKSI") || du.includes("QOALA") || du.includes("KOALA")) {
+              vas.qoalaVal += amt; vas.qoalaQty += qty;
+            } else if (du.includes("INDOSAT") || du.includes("IM3")) {
+              vas.indVal += amt; vas.indQty += qty;
+            } else if (du.includes("XL ") || du.includes("XXL") || du.includes("XL/")) {
+              vas.xlVal += amt; vas.xlQty += qty;
+            } else {
+              vas.tselVal += amt; vas.tselQty += qty;
+            }
+          });
+        });
+      }
+      return vas;
+    }
+
+    function getDsrLobFocusQty() {
+      let p17 = 0, p18 = 0;
+      if (typeof LOB_PERF_DATA !== "undefined" && LOB_PERF_DATA && Array.isArray(LOB_PERF_DATA.rows)) {
+        LOB_PERF_DATA.rows.forEach((r) => {
+          const nm = String(r.name || "").toLowerCase();
+          const qty = Number(r.metrics && r.metrics.store && r.metrics.store.twQty || 0);
+          if (nm === "iphone 17 pro" || nm === "iphone 17 promax") p17 += qty;
+          if (nm === "iphone 18 pro" || nm === "iphone 18 promax") p18 += qty;
+        });
+      }
+      return { p17, p18 };
+    }
+
+    function buildDsrWaText() {
+      const sel = document.getElementById("dsrDaySelect");
+      const dayNum = Math.max(1, parseInt((sel && sel.value) || (DAILY_DATA ? DAILY_DATA.length : 28), 10));
+      const dayKey = String(dayNum).padStart(2, "0");
+      const st = loadDsrState();
+
+      const dObj = (Array.isArray(DAILY_DATA) && DAILY_DATA[dayNum - 1]) ? DAILY_DATA[dayNum - 1] : {};
+      const daySales = Number(dObj.total != null ? dObj.total : ((dObj.device || 0) + (dObj.acc || 0) + (dObj.vas || 0)));
+      const dayDev = Number(dObj.device || 0);
+      const dayAcc = Number(dObj.acc || 0);
+      const targetStore = Number(STORE_DAILY || 0);
+      const targetSf = Number(st.targetSf || 0);
+      const cvrVal = Number(st.cvr || 0);
+
+      const pctVs = (val, base) => base > 0 ? ((val - base) / base) * 100 : 0;
+      const storeVarPct = pctVs(daySales, targetStore);
+      const sfVarPct = pctVs(daySales, targetSf);
+
+      const att = getDsrAttachForDay(dayNum);
+      const trdPct = daySales > 0 ? (att.trdAmt / daySales) * 100 : 0;
+      const finPct = daySales > 0 ? (att.finAmt / daySales) * 100 : 0;
+
+      const infoEl = document.getElementById("dsrAutoAttachInfo");
+      if (infoEl) {
+        infoEl.textContent = `Otomatis ${dayKey} Des — Trade-in: Rp${fmtDsrNum(att.trdAmt)} (${att.trdQty} kontr.) · Finance: Rp${fmtDsrNum(att.finAmt)} (${att.finQty} kontr.)`;
+      }
+
+      const vas = getDsrVasForDay(dayKey);
+      const mtdHitPct = STORE_TARGET > 0 ? Math.round((STORE_ACH / STORE_TARGET) * 100) : 0;
+
+      const lwObj = (dayNum > 7 && Array.isArray(DAILY_DATA) && DAILY_DATA[dayNum - 8]) ? DAILY_DATA[dayNum - 8] : null;
+      const salesLw = lwObj ? Number(lwObj.total || ((lwObj.device || 0) + (lwObj.acc || 0) + (lwObj.vas || 0))) : 0;
+      const salesLm = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.lm) ? Number(MSR_COMPARE_DATA.lm[dayNum - 1] || 0) : 0;
+      const salesLy = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.ly) ? Number(MSR_COMPARE_DATA.ly[dayNum - 1] || 0) : 0;
+
+      const staffLines = (TEAM_DATA || []).map((s) => {
+        const dMap = typeof getStaffDailyMap === "function" ? getStaffDailyMap(s) : {};
+        const tot = (dMap[dayKey] || []).reduce((acc, it) => acc + Number(it[2] || 0), 0);
+        return { name: s.name, tot };
+      }).sort((a, b) => b.tot - a.tot).map((x) => `${x.name} : ${fmtDsrNum(x.tot)}`);
+
+      const lobFocus = getDsrLobFocusQty();
+
+      const lines = [
+        `*M268 - Closing Report ${dayNum} Des 2026*`,
+        ``,
+        `Target Store : ${fmtDsrNum(targetStore)} (${fmtDsrSignedPct(storeVarPct, 0)})`,
+        `Target SF : ${fmtDsrNum(targetSf)} (${fmtDsrSignedPct(sfVarPct, 0)})`,
+        `Total Sales : ${fmtDsrNum(daySales)}`,
+        `Total Product : ${fmtDsrNum(dayDev)}`,
+        `Total Accessories : ${fmtDsrNum(dayAcc)}`,
+        `CVR : ${fmtDsrPct(cvrVal, 1)}`,
+        `Trade-in Attach : ${fmtDsrNum(att.trdAmt)} (${fmtDsrPct(trdPct, 1)})( ${att.trdQty})`,
+        `Finance Attach : ${fmtDsrNum(att.finAmt)} (${fmtDsrPct(finPct, 1)})( ${att.finQty})`,
+        ``,
+        `Total Mac : ${Number(dObj.mac || 0)}`,
+        `Total iPad : ${Number(dObj.ipad || 0)}`,
+        `Total iPhone : ${Number(dObj.iphone || 0)}`,
+        `Total Apple Watch : ${Number(dObj.aw || 0)}`,
+        `Total AirPods : ${Number(dObj.airpods || 0)}`,
+        `Total Qoala : ${fmtDsrNum(vas.qoalaVal)} (${vas.qoalaQty})`,
+        `Total Telkomsel : ${fmtDsrNum(vas.tselVal)} (${vas.tselQty})`,
+        `Total Indosat : ${fmtDsrNum(vas.indVal)} (${vas.indQty})`,
+        `Total XL : ${fmtDsrNum(vas.xlVal)} (${vas.xlQty})`,
+        ``,
+        `MTD Sales : ${fmtDsrNum(STORE_ACH)} (${mtdHitPct}%)`,
+        `Sales LW : ${fmtDsrNum(salesLw)} (${fmtDsrSignedPct(pctVs(daySales, salesLw), 0)})`,
+        `Sales LM : ${fmtDsrNum(salesLm)} (${fmtDsrSignedPct(pctVs(daySales, salesLm), 0)})`,
+        `Sales LY : ${fmtDsrNum(salesLy)} (${fmtDsrSignedPct(pctVs(daySales, salesLy), 0)})`,
+        ``,
+        `*Top - Buttom Sales*`,
+        ...staffLines,
+        ``,
+        `*MTD LOB FOKUS*`,
+        `Iphone 17 Pro Series : 37/${lobFocus.p17}`,
+        `Iphone 18 Pro Series : 183/${lobFocus.p18}`,
+        ``,
+        `*ROOT CAUSE*`,
+        `1. Kendala Utama : ${st.rc1 || ""}`,
+        `2. Faktor Penyebab : ${st.rc2 || ""}`,
+        `3. Dampak Terhadap Sales : ${st.rc3 || ""}`,
+        ``,
+        `*ACTION PLAN*`,
+        `1. Langkah Perbaikan : ${st.ap1 || ""}`,
+        `2. Fokus Penjualan Berikutnya : ${st.ap2 || ""}`,
+        `3. Support Yang di Butuhkan : ${st.ap3 || ""}`
+      ];
+      return lines.join("\n");
+    }
+
+    function refreshDsrPreview() {
+      const pre = document.getElementById("dsrWaPreview");
+      if (!pre) return;
+      pre.textContent = buildDsrWaText();
+    }
+
+    function initDsrModal() {
+      const openBtn = document.getElementById("openDsrBtn");
+      const modal = document.getElementById("dsrModal");
+      const closeBtn = document.getElementById("closeDsrBtn");
+      const copyBtn = document.getElementById("copyDsrWaBtn");
+      const copyLbl = document.getElementById("copyDsrWaLabel");
+      const daySel = document.getElementById("dsrDaySelect");
+      const tgtSfEl = document.getElementById("dsrTargetSf");
+      const cvrEl = document.getElementById("dsrCvrInput");
+      const trfEl = document.getElementById("dsrCalcTraffic");
+      const invEl = document.getElementById("dsrCalcInv");
+      const resEl = document.getElementById("dsrCalcResult");
+      const applyBtn = document.getElementById("dsrApplyCalcCvrBtn");
+      const rcIds = ["dsrRc1", "dsrRc2", "dsrRc3", "dsrAp1", "dsrAp2", "dsrAp3"];
+
+      if (!openBtn || !modal) return;
+
+      const populateDays = () => {
+        if (!daySel) return;
+        const maxD = Array.isArray(DAILY_DATA) && DAILY_DATA.length ? DAILY_DATA.length : 28;
+        const prev = daySel.value;
+        daySel.innerHTML = Array.from({ length: maxD }, (_, i) => {
+          const d = i + 1;
+          return `<option value="${d}">${String(d).padStart(2, "0")} Des 2026</option>`;
+        }).join("");
+        daySel.value = (prev && Number(prev) >= 1 && Number(prev) <= maxD) ? prev : String(maxD);
+      };
+
+      const updateCalc = () => {
+        const t = Number((trfEl && trfEl.value) || 0);
+        const q = Number((invEl && invEl.value) || 0);
+        const pct = t > 0 ? (q / t) * 100 : 0;
+        if (resEl) resEl.textContent = fmtDsrPct(pct, 1);
+        return pct;
+      };
+
+      const syncInputsToState = () => {
+        const st = loadDsrState();
+        if (tgtSfEl) st.targetSf = Number(tgtSfEl.value || 0);
+        if (cvrEl) st.cvr = Number(cvrEl.value || 0);
+        if (trfEl) st.calcTraffic = Number(trfEl.value || 0);
+        if (invEl) st.calcInv = Number(invEl.value || 0);
+        rcIds.forEach((id) => {
+          const el = document.getElementById(id);
+          const key = id.replace("dsr", "").replace(/^./, (c) => c.toLowerCase());
+          if (el) st[key] = el.value;
+        });
+        saveDsrState(st);
+        updateCalc();
+        refreshDsrPreview();
+      };
+
+      openBtn.addEventListener("click", () => {
+        populateDays();
+        const st = loadDsrState();
+        if (tgtSfEl) tgtSfEl.value = st.targetSf;
+        if (cvrEl) cvrEl.value = st.cvr;
+        if (trfEl) trfEl.value = st.calcTraffic;
+        const openDayKey = String(Math.max(1, parseInt((daySel && daySel.value) || (DAILY_DATA ? DAILY_DATA.length : 28), 10))).padStart(2, "0");
+        const autoInv = (SPW_INV_COUNTS && typeof SPW_INV_COUNTS[openDayKey] === "number") ? SPW_INV_COUNTS[openDayKey] : st.calcInv;
+        if (invEl) invEl.value = autoInv;
+        const invBadge = document.getElementById("dsrInvAutoBadge");
+        if (invBadge) {
+          invBadge.textContent = (SPW_INV_COUNTS && typeof SPW_INV_COUNTS[openDayKey] === "number")
+            ? `SPW D:D (${autoInv})`
+            : "Manual";
+        }
+        rcIds.forEach((id) => {
+          const el = document.getElementById(id);
+          const key = id.replace("dsr", "").replace(/^./, (c) => c.toLowerCase());
+          if (el) el.value = st[key] || "";
+        });
+        updateCalc();
+        refreshDsrPreview();
+        modal.classList.remove("hidden");
+        if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      if (daySel) daySel.addEventListener("change", () => {
+        const dayKey = String(Math.max(1, parseInt(daySel.value || (DAILY_DATA ? DAILY_DATA.length : 28), 10))).padStart(2, "0");
+        const invBadge = document.getElementById("dsrInvAutoBadge");
+        if (SPW_INV_COUNTS && typeof SPW_INV_COUNTS[dayKey] === "number") {
+          if (invEl) invEl.value = SPW_INV_COUNTS[dayKey];
+          if (invBadge) invBadge.textContent = `SPW D:D (${SPW_INV_COUNTS[dayKey]})`;
+        } else {
+          if (invBadge) invBadge.textContent = "Manual";
+        }
+        updateCalc();
+        refreshDsrPreview();
+      });
+      [tgtSfEl, cvrEl, trfEl, invEl, ...rcIds.map((id) => document.getElementById(id))].forEach((el) => {
+        if (el) el.addEventListener("input", syncInputsToState);
+      });
+      if (applyBtn) {
+        applyBtn.addEventListener("click", () => {
+          const pct = updateCalc();
+          if (cvrEl) cvrEl.value = pct.toFixed(1);
+          syncInputsToState();
+        });
+      }
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const txt = buildDsrWaText();
+          try {
+            await navigator.clipboard.writeText(txt);
+          } catch (e) {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          if (copyLbl) {
+            copyLbl.textContent = "Tersalin!";
+            setTimeout(() => { copyLbl.textContent = "Salin untuk WA"; }, 2000);
+          }
+        });
+      }
     }
 
     // ============== MADING WHITEBOARD MODAL (TEMPLATE LIVE UPDATE) ==============
@@ -5717,6 +6085,7 @@
       renderDailyTrend();
       if (typeof renderMsrGrowthCard === 'function') renderMsrGrowthCard();
       if (typeof renderMadingBoard === 'function' && !document.getElementById('madingModal')?.classList.contains('hidden')) renderMadingBoard();
+      if (typeof refreshDsrPreview === 'function' && !document.getElementById('dsrModal')?.classList.contains('hidden')) refreshDsrPreview();
       renderStreams();
       updateSimulator();
       renderTeamChart();
@@ -6052,7 +6421,7 @@
         if (openBtn) openBtn.innerHTML = '<span>Sync...</span>';
         setSyncBox("Menarik seluruh data terbaru dari Google Sheet...", "info");
         try {
-          const [cdRes, sohRes, lobRes, bnplRes, warrRes, custRes, rosterRes, loginRes, portalRes, spwRes] = await Promise.allSettled([
+          const [cdRes, sohRes, lobRes, bnplRes, warrRes, custRes, rosterRes, loginRes, portalRes, spwRes, spwInvRes] = await Promise.allSettled([
             fetch(GS_CSV_URL, { cache: "no-store" }),
             fetch(GS_SOH_CSV_URL, { cache: "no-store" }),
             fetch(GS_LOB_CSV_URL, { cache: "no-store" }),
@@ -6062,7 +6431,8 @@
             fetch(GS_ROSTER_CSV_URL, { cache: "no-store" }),
             fetch(GS_LOGIN_CSV_URL, { cache: "no-store" }),
             fetch(GS_PORTAL_CSV_URL, { cache: "no-store" }),
-            fetch(GS_SPW_CSV_URL, { cache: "no-store" })
+            fetch(GS_SPW_CSV_URL, { cache: "no-store" }),
+            fetch(GS_SPW_INV_CSV_URL, { cache: "no-store" })
           ]);
           if (cdRes.status !== "fulfilled" || !cdRes.value.ok) throw new Error("PRIVATE_OR_BLOCKED");
           const cdText = await cdRes.value.text();
@@ -6112,6 +6482,24 @@
               applySpwCsv(t);
               if (typeof renderTeamTable === "function") renderTeamTable();
               if (typeof renderTeamAllDetails === "function") renderTeamAllDetails();
+            }
+          }
+          if (spwInvRes.status === "fulfilled" && spwInvRes.value.ok) {
+            const t = await spwInvRes.value.text();
+            if (!t.trim().startsWith("<!DOCTYPE") && !t.includes("accounts.google.com")) {
+              if (applySpwInvCsv(t)) {
+                const ds = document.getElementById("dsrDaySelect");
+                const di = document.getElementById("dsrCalcInv");
+                const db = document.getElementById("dsrInvAutoBadge");
+                if (ds && di) {
+                  const dk = String(Math.max(1, parseInt(ds.value || (DAILY_DATA ? DAILY_DATA.length : 28), 10))).padStart(2, "0");
+                  if (typeof SPW_INV_COUNTS[dk] === "number") {
+                    di.value = SPW_INV_COUNTS[dk];
+                    if (db) db.textContent = `SPW D:D (${SPW_INV_COUNTS[dk]})`;
+                    di.dispatchEvent(new Event("input", { bubbles: true }));
+                  }
+                }
+              }
             }
           }
         } catch (err) {
@@ -6615,6 +7003,7 @@
       if (typeof initMsrGrowthControls === 'function') initMsrGrowthControls();
       if (typeof initPdfExportButton === 'function') initPdfExportButton();
       if (typeof initMadingModal === 'function') initMadingModal();
+      if (typeof initDsrModal === 'function') initDsrModal();
       if (typeof checkForLatestAppBuild === 'function') { checkForLatestAppBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForLatestAppBuild(); }); }
       if (typeof renderMsrGrowthCard === 'function') renderMsrGrowthCard();
       renderStreams();
@@ -6696,6 +7085,97 @@
       <div class="flex items-center justify-end gap-2">
         <button type="button" id="portalConfirmCancelBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
         <button type="button" id="portalConfirmOkBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DSR Closing Report Modal (MSR R:R + Copy WA) -->
+  <div id="dsrModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 truncate">DSR — Closing Report (M268)</h3>
+            <p class="text-[10px] text-slate-500 truncate">Finance &amp; Trade-In Attach otomatis dari data dashboard hari yang sama.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="copyDsrWaBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyDsrWaLabel">Salin untuk WA</span>
+          </button>
+          <button type="button" id="closeDsrBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition" aria-label="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Input Manual</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label for="dsrDaySelect" class="block text-[10px] font-semibold text-slate-600 mb-1">Tanggal Report</label>
+                <select id="dsrDaySelect" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              </div>
+              <div>
+                <label for="dsrTargetSf" class="block text-[10px] font-semibold text-slate-600 mb-1">Target SF (Rp)</label>
+                <input id="dsrTargetSf" type="number" step="1000" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="187350000" />
+              </div>
+              <div>
+                <label for="dsrCvrInput" class="block text-[10px] font-semibold text-slate-600 mb-1">CVR by SF (%)</label>
+                <input id="dsrCvrInput" type="number" step="0.1" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="5.0" />
+              </div>
+            </div>
+            <div id="dsrAutoAttachInfo" class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 tabular-nums"></div>
+          </div>
+
+          <div class="md:col-span-5 bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold text-amber-900 uppercase tracking-wide">Kalkulator CVR Manual</div>
+              <span class="text-[10px] text-amber-700">Jika SF error</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="dsrCalcTraffic" class="block text-[10px] font-semibold text-amber-800 mb-1">Traffic</label>
+                <input id="dsrCalcTraffic" type="number" min="0" class="w-full text-xs border border-amber-300 rounded-lg px-2 py-1.5 bg-white font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="165" />
+              </div>
+              <div>
+                <label for="dsrCalcInv" class="flex items-center justify-between gap-1 text-[10px] font-semibold text-amber-800 mb-1"><span>Qty Inv</span><span id="dsrInvAutoBadge" class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">SPW D:D</span></label>
+                <input id="dsrCalcInv" type="number" min="0" class="w-full text-xs border border-amber-300 rounded-lg px-2 py-1.5 bg-white font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="1" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="text-xs font-bold text-amber-900 tabular-nums">Hasil CVR: <span id="dsrCalcResult">0,0%</span></div>
+              <button type="button" id="dsrApplyCalcCvrBtn" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-600 hover:bg-amber-700 text-white transition">Pakai ke CVR</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Root Cause (Opsional)</div>
+            <input id="dsrRc1" type="text" placeholder="1. Kendala Utama" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+            <input id="dsrRc2" type="text" placeholder="2. Faktor Penyebab" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+            <input id="dsrRc3" type="text" placeholder="3. Dampak Terhadap Sales" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Action Plan (Opsional)</div>
+            <input id="dsrAp1" type="text" placeholder="1. Langkah Perbaikan" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+            <input id="dsrAp2" type="text" placeholder="2. Fokus Penjualan Berikutnya" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+            <input id="dsrAp3" type="text" placeholder="3. Support Yang di Butuhkan" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-800">Preview Closing Report (Format WhatsApp — sesuai MSR kolom R:R)</span>
+            <span class="text-[10px] text-slate-500">Siap salin &amp; paste ke WA</span>
+          </div>
+          <pre id="dsrWaPreview" class="bg-emerald-50/40 border border-emerald-200 rounded-xl p-4 text-xs text-slate-800 font-mono whitespace-pre-wrap leading-relaxed select-all overflow-x-auto"></pre>
+        </div>
       </div>
     </div>
   </div>
