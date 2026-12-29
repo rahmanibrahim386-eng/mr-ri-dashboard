@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-015000" />
+  <meta name="app-build" content="20261230-075000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1997,6 +1997,17 @@
     }
 
     const LOB_DATA = [{"name": "Mac", "target": 11, "sold": 20, "ach": 181.82, "color": "#10b981"}, {"name": "iPad", "target": 42, "sold": 25, "ach": 59.52, "color": "#3b82f6"}, {"name": "iPhone", "target": 370, "sold": 190, "ach": 51.35, "color": "#6366f1"}, {"name": "AirPods", "target": 50, "sold": 25, "ach": 50.0, "color": "#f59e0b"}, {"name": "Apple Watch", "target": 26, "sold": 7, "ach": 26.92, "color": "#ef4444"}];
+    let UNIT_SELLOUT_MAP = {
+      "iPhone": { qty: 190, val: 4909899000 },
+      "iPad": { qty: 25, val: 283375000 },
+      "Mac": { qty: 20, val: 390980000 },
+      "Apple Watch": { qty: 7, val: 49093000 },
+      "AirPods": { qty: 25, val: 66165000 },
+      "Qoala": { qty: 75, val: 111130000 },
+      "Telkomsel": { qty: 10, val: 9668100 },
+      "Indosat": { qty: 0, val: 0 },
+      "XL": { qty: 0, val: 0 }
+    };
     let LOB_FOCUS_DATA = {
       items: [
         { name: "iPhone 17 Pro", target: 37, sold: 24, ach: 64.86, point: 16.22 },
@@ -6117,6 +6128,9 @@
     }
 
     function getMadingLobValue(lobKey) {
+      if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP[lobKey] && UNIT_SELLOUT_MAP[lobKey].val > 0) {
+        return Number(UNIT_SELLOUT_MAP[lobKey].val || 0);
+      }
       if (typeof LOB_TYPE_DETAILS === "undefined" || !LOB_TYPE_DETAILS) return 0;
       const arr = LOB_TYPE_DETAILS[lobKey] || [];
       return arr.reduce((sum, r) => sum + Number(r[2] || 0), 0);
@@ -6138,6 +6152,17 @@
             });
           });
         });
+      }
+      if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
+        if (UNIT_SELLOUT_MAP.Telkomsel && UNIT_SELLOUT_MAP.Telkomsel.val >= 0 && (UNIT_SELLOUT_MAP.Telkomsel.qty > 0 || UNIT_SELLOUT_MAP.Telkomsel.val > 0)) {
+          stats.TSEL = { qty: UNIT_SELLOUT_MAP.Telkomsel.qty, val: UNIT_SELLOUT_MAP.Telkomsel.val };
+        }
+        if (UNIT_SELLOUT_MAP.Indosat && UNIT_SELLOUT_MAP.Indosat.val > 0) {
+          stats.INDOSAT = { qty: UNIT_SELLOUT_MAP.Indosat.qty, val: UNIT_SELLOUT_MAP.Indosat.val };
+        }
+        if (UNIT_SELLOUT_MAP.XL && UNIT_SELLOUT_MAP.XL.val > 0) {
+          stats.XL = { qty: UNIT_SELLOUT_MAP.XL.qty, val: UNIT_SELLOUT_MAP.XL.val };
+        }
       }
       return stats;
     }
@@ -6202,7 +6227,7 @@
         { label: "AIRPODS", key: "AirPods", obj: getLob("AirPods") }
       ];
 
-      const qoalaQtyTotal = (TEAM_DATA || []).reduce((a, s) => a + Number(s.qoalaQty || 0), 0);
+      const qoalaQtyTotal = (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP.Qoala && UNIT_SELLOUT_MAP.Qoala.qty > 0) ? UNIT_SELLOUT_MAP.Qoala.qty : (TEAM_DATA || []).reduce((a, s) => a + Number(s.qoalaQty || 0), 0);
       const provStats = getMadingProviderStats();
       const provTgtTotal = Number(provS.target || 0);
       const tselTgt = Math.round(provTgtTotal * 0.55);
@@ -6268,7 +6293,7 @@
             <div class="lg:col-span-8 space-y-3 min-w-0">
               <!-- Top 4-Col KPI Matrix -->
               <div class="overflow-x-auto">
-                <table style="width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;">
+                <div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px;"><table style="width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;">
                   <thead>
                     <tr style="font-weight:700;color:#0f172a;">
                       <th style="padding:3px 4px;text-align:left;width:13%;"></th>
@@ -6288,10 +6313,10 @@
                     </tr>
                     <tr>
                       <td style="padding:6px 4px;font-weight:800;vertical-align:top;">ACV</td>
-                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(STORE_ACH)}<div style="font-size:13px;margin-top:2px;">${storeHit}%</div></td>
-                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(devS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(devS.hit)}%</div></td>
-                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(accS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(accS.hit)}%</div></td>
-                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(vasS.actual)}<div style="font-size:13px;margin-top:2px;">${Math.round(vasS.hit)}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(STORE_ACH)}<div style="font-size:11px;margin-top:2px;">${storeHit}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(devS.actual)}<div style="font-size:11px;margin-top:2px;">${Math.round(devS.hit)}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(accS.actual)}<div style="font-size:11px;margin-top:2px;">${Math.round(accS.hit)}%</div></td>
+                      <td style="padding:6px 4px;text-align:center;color:#1d4ed8;font-weight:800;">${fmtMadingRp(vasS.actual)}<div style="font-size:11px;margin-top:2px;">${Math.round(vasS.hit)}%</div></td>
                     </tr>
                     <tr>
                       <td style="padding:4px 4px;font-weight:800;">VAR</td>
@@ -6301,7 +6326,7 @@
                       <td style="padding:4px 4px;text-align:center;font-weight:800;color:${vasS.actual - vasS.target >= 0 ? '#047857' : '#1d4ed8'};">${fmtMadingRp(vasS.actual - vasS.target)}</td>
                     </tr>
                   </tbody>
-                </table>
+                </table></div>
               </div>
 
               <!-- Sub 2-Column: LOB + SCHEDULE -->
@@ -7018,37 +7043,35 @@
         sectionsUpdated.push(`Tim Sales (${nextTeam.length} staf)`);
       }
 
-      // 3) LOB Summary — locate by label in col K ("Total" & "Target LOB") so row shifts from CSV export never misalign
-      const findLobRowIdx = (labelFn, fallback) => {
-        for (let r = 0; r < Math.min(rows.length, 30); r++) {
-          const lbl = ((rows[r] && rows[r][10]) || "").trim().toLowerCase();
-          if (labelFn(lbl)) return r;
-        }
-        return fallback;
-      };
-      const lobSoldIdx = findLobRowIdx((l) => l === "total", 14);
-      const lobTgtIdx = findLobRowIdx((l) => l === "target lob" || l.startsWith("target lob"), 15);
-      if (rows.length > Math.max(lobSoldIdx, lobTgtIdx)) {
-        const lobCols = [
-          { idx: 11, name: "Mac" },
-          { idx: 12, name: "iPad" },
-          { idx: 13, name: "iPhone" },
-          { idx: 14, name: "Apple Watch" },
-          { idx: 15, name: "AirPods" }
-        ];
-        let lobOk = 0;
-        lobCols.forEach((lc) => {
-          const sold = getNum(lobSoldIdx, lc.idx), tgt = getNum(lobTgtIdx, lc.idx);
-          const item = LOB_DATA.find((x) => x.name === lc.name);
-          if (item && !Number.isNaN(sold) && !Number.isNaN(tgt) && tgt > 0) {
-            item.sold = sold;
-            item.target = tgt;
-            item.ach = (sold / tgt) * 100;
-            lobOk++;
-          }
-        });
-        if (lobOk > 0) sectionsUpdated.push("LOB Performance");
+      // 3) LOB Summary — locate strictly by label ("Total" & "Target LOB") in col K so gviz row shifts NEVER swap sold/target/Acv%
+      let lobSoldIdx = -1, lobTgtIdx = -1;
+      for (let r = 0; r < Math.min(rows.length, 30); r++) {
+        const lbl = normLbl(rows[r] && rows[r][10]);
+        if (lbl === "total" && lobSoldIdx === -1) lobSoldIdx = r;
+        if ((lbl === "target lob" || lbl.startsWith("target lob")) && lobTgtIdx === -1) lobTgtIdx = r;
       }
+      // Fallback: compute sold units from live TEAM_DATA if "Total" row missing/stripped
+      const lobCols = [
+        { idx: 11, name: "Mac", teamKey: "mac" },
+        { idx: 12, name: "iPad", teamKey: "ipad" },
+        { idx: 13, name: "iPhone", teamKey: "iphone" },
+        { idx: 14, name: "Apple Watch", teamKey: "aw" },
+        { idx: 15, name: "AirPods", teamKey: "airpods" }
+      ];
+      let lobOk = 0;
+      lobCols.forEach((lc) => {
+        const item = LOB_DATA.find((x) => x.name === lc.name);
+        if (!item) return;
+        const soldFromRow = lobSoldIdx !== -1 ? getNum(lobSoldIdx, lc.idx) : NaN;
+        const soldFromTeam = nextTeam.length > 0 ? nextTeam.reduce((a, t) => a + Number(t[lc.teamKey] || 0), 0) : NaN;
+        const tgt = lobTgtIdx !== -1 ? getNum(lobTgtIdx, lc.idx) : NaN;
+        const sold = (!Number.isNaN(soldFromRow) && soldFromRow >= 0) ? Math.round(soldFromRow) : (!Number.isNaN(soldFromTeam) ? Math.round(soldFromTeam) : NaN);
+        if (!Number.isNaN(sold)) item.sold = sold;
+        if (!Number.isNaN(tgt) && tgt > 0) item.target = Math.round(tgt);
+        if (item.target > 0) item.ach = (item.sold / item.target) * 100;
+        if (!Number.isNaN(sold) || (!Number.isNaN(tgt) && tgt > 0)) lobOk++;
+      });
+      if (lobOk > 0) sectionsUpdated.push("LOB Performance");
 
       // 3b) LOB Focus & Revenue Sellout Phone (locate "LOB FOCUS" header dynamically in col W / idx 22)
       let lfHdrRow = -1;
@@ -7081,11 +7104,25 @@
               point: !Number.isNaN(pt) ? pt : 0
             });
           }
-          // UNIT SELLOUT -> Phone (cols AD..AG / idx 29..32)
+          // UNIT SELLOUT -> all LOB & VAS (cols AD..AG / idx 29..32)
           const sellType = normLbl(c[29]);
-          if (sellType === "phone" || sellType === "iphone") {
-            const pRev = parseIdNumber(c[32]);
-            if (!Number.isNaN(pRev) && pRev > 0) nextPhoneRev = Math.round(pRev);
+          const sellQty = parseIdNumber(c[31]);
+          const sellVal = parseIdNumber(c[32]);
+          if (sellType && !Number.isNaN(sellVal) && sellVal >= 0 && typeof UNIT_SELLOUT_MAP === "object") {
+            const keyMap = {
+              "phone": "iPhone", "iphone": "iPhone",
+              "ipad": "iPad", "mac": "Mac",
+              "apple watch": "Apple Watch", "watch": "Apple Watch",
+              "airpods": "AirPods", "qoala": "Qoala", "koala": "Qoala",
+              "telkomsel": "Telkomsel", "tsel": "Telkomsel",
+              "indosat": "Indosat", "im3": "Indosat",
+              "xl": "XL", "xxl": "XL"
+            };
+            const mk = keyMap[sellType];
+            if (mk) {
+              UNIT_SELLOUT_MAP[mk] = { qty: !Number.isNaN(sellQty) ? Math.round(sellQty) : 0, val: Math.round(sellVal) };
+              if (mk === "iPhone" && sellVal > 0) nextPhoneRev = Math.round(sellVal);
+            }
           }
         }
         if (nextItems.length > 0) {
