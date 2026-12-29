@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-build" content="20261229-024631" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Mr.Ri Executive Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -5408,6 +5412,28 @@
       }
     }
 
+    // ============== AUTO-UPDATE CHECK (HOME SCREEN / PWA) ==============
+    async function checkForLatestAppBuild() {
+      try {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const curMeta = document.querySelector('meta[name="app-build"]');
+        const curBuild = curMeta ? curMeta.getAttribute("content") : "";
+        if (!curBuild) return;
+        const guardKey = "mrri_last_auto_reload";
+        const lastReload = Number(sessionStorage.getItem(guardKey) || 0);
+        if (Date.now() - lastReload < 15000) return;
+        const res = await fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const html = await res.text();
+        const m = html.match(/<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i);
+        const liveBuild = m ? m[1] : "";
+        if (liveBuild && liveBuild !== curBuild) {
+          sessionStorage.setItem(guardKey, String(Date.now()));
+          location.replace(location.pathname + "?v=" + encodeURIComponent(liveBuild));
+        }
+      } catch (e) {}
+    }
+
     // ============== MONTHLY PDF SUMMARY EXPORT ==============
     function buildMonthlyPdfReport() {
       const container = document.getElementById("pdfMonthlyReport");
@@ -6589,6 +6615,7 @@
       if (typeof initMsrGrowthControls === 'function') initMsrGrowthControls();
       if (typeof initPdfExportButton === 'function') initPdfExportButton();
       if (typeof initMadingModal === 'function') initMadingModal();
+      if (typeof checkForLatestAppBuild === 'function') { checkForLatestAppBuild(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForLatestAppBuild(); }); }
       if (typeof renderMsrGrowthCard === 'function') renderMsrGrowthCard();
       renderStreams();
       updateSimulator();
