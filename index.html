@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-171200" />
+  <meta name="app-build" content="20261229-221700" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -128,6 +128,297 @@
       }
       .pdf-page-break { page-break-before: always; break-before: page; }
       .pdf-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    }
+
+    /* ============== PAKET WARNA / TEMA DASHBOARD ============== */
+    :root {
+      --mr-bg: #f8fafc;
+      --mr-surface: #ffffff;
+      --mr-surface-soft: #f8fafc;
+      --mr-surface-muted: #f1f5f9;
+      --mr-border: #e2e8f0;
+      --mr-border-soft: #f1f5f9;
+      --mr-text: #0f172a;
+      --mr-text-2: #1e293b;
+      --mr-text-3: #334155;
+      --mr-text-4: #475569;
+      --mr-text-muted: #64748b;
+    }
+
+    html[data-theme="ocean"] {
+      --mr-bg: #e9f2fc;
+      --mr-surface: #ffffff;
+      --mr-surface-soft: #f2f7fd;
+      --mr-surface-muted: #dfecfa;
+      --mr-border: #c5dbf3;
+      --mr-border-soft: #dceafb;
+      --mr-text: #0b223d;
+      --mr-text-2: #163252;
+      --mr-text-3: #28466a;
+      --mr-text-4: #3e5e82;
+      --mr-text-muted: #547496;
+    }
+
+    html[data-theme="emerald"] {
+      --mr-bg: #eaf6f1;
+      --mr-surface: #ffffff;
+      --mr-surface-soft: #f2faf6;
+      --mr-surface-muted: #ddf0e7;
+      --mr-border: #bce0cf;
+      --mr-border-soft: #d7eee3;
+      --mr-text: #0b2b20;
+      --mr-text-2: #133b2d;
+      --mr-text-3: #225140;
+      --mr-text-4: #356754;
+      --mr-text-muted: #4b7d6a;
+    }
+
+    html[data-theme="warm"] {
+      --mr-bg: #f8f1e6;
+      --mr-surface: #fffdf9;
+      --mr-surface-soft: #fbf5ec;
+      --mr-surface-muted: #efe5d5;
+      --mr-border: #e1d0b8;
+      --mr-border-soft: #ede1ce;
+      --mr-text: #2a1e12;
+      --mr-text-2: #3b2a1a;
+      --mr-text-3: #513b26;
+      --mr-text-4: #6a5036;
+      --mr-text-muted: #82674c;
+    }
+
+    html[data-theme="lavender"] {
+      --mr-bg: #f2eefb;
+      --mr-surface: #ffffff;
+      --mr-surface-soft: #f7f4fd;
+      --mr-surface-muted: #e6dff6;
+      --mr-border: #d1c4ed;
+      --mr-border-soft: #e3daf5;
+      --mr-text: #1f1438;
+      --mr-text-2: #2d1e4f;
+      --mr-text-3: #422f6c;
+      --mr-text-4: #5a4685;
+      --mr-text-muted: #725e9b;
+    }
+
+    html[data-theme="dark"] {
+      --mr-bg: #0b1220;
+      --mr-surface: #111b2e;
+      --mr-surface-soft: #162238;
+      --mr-surface-muted: #1e2d47;
+      --mr-border: #263854;
+      --mr-border-soft: #1f2f48;
+      --mr-text: #f1f5f9;
+      --mr-text-2: #e2e8f0;
+      --mr-text-3: #cbd5e1;
+      --mr-text-4: #b0c0d4;
+      --mr-text-muted: #94a3b8;
+      color-scheme: dark;
+    }
+
+    @media screen {
+      html[data-theme] body {
+        background-color: var(--mr-bg) !important;
+        color: var(--mr-text) !important;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+      html[data-theme]:not([data-theme="light"]) header {
+        background-color: var(--mr-surface) !important;
+        border-color: var(--mr-border) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .bg-white:not(#madingPrintArea):not(#madingPrintArea *) {
+        background-color: var(--mr-surface) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .bg-slate-50:not(#madingPrintArea *),
+      html[data-theme]:not([data-theme="light"]) .bg-slate-50\/70:not(#madingPrintArea *),
+      html[data-theme]:not([data-theme="light"]) .bg-slate-50\/60:not(#madingPrintArea *),
+      html[data-theme]:not([data-theme="light"]) .bg-slate-50\/50:not(#madingPrintArea *) {
+        background-color: var(--mr-surface-soft) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .bg-slate-100:not(#madingPrintArea *) {
+        background-color: var(--mr-surface-muted) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .border-slate-200:not(#madingPrintArea *),
+      html[data-theme]:not([data-theme="light"]) .border-slate-200\/80:not(#madingPrintArea *),
+      html[data-theme]:not([data-theme="light"]) .border-slate-300:not(#madingPrintArea *) {
+        border-color: var(--mr-border) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .border-slate-100:not(#madingPrintArea *) {
+        border-color: var(--mr-border-soft) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: var(--mr-border-soft) !important;
+      }
+      html[data-theme]:not([data-theme="light"]) .text-slate-900:not(#madingPrintArea *) { color: var(--mr-text) !important; }
+      html[data-theme]:not([data-theme="light"]) .text-slate-800:not(#madingPrintArea *) { color: var(--mr-text-2) !important; }
+      html[data-theme]:not([data-theme="light"]) .text-slate-700:not(#madingPrintArea *) { color: var(--mr-text-3) !important; }
+      html[data-theme]:not([data-theme="light"]) .text-slate-600:not(#madingPrintArea *) { color: var(--mr-text-4) !important; }
+      html[data-theme]:not([data-theme="light"]) .text-slate-500:not(#madingPrintArea *) { color: var(--mr-text-muted) !important; }
+
+      html[data-theme="dark"] .text-slate-400:not(#madingPrintArea *) { color: #8da2be !important; }
+      html[data-theme="dark"] .hover\:bg-slate-50:hover:not(#madingPrintArea *),
+      html[data-theme="dark"] .hover\:bg-slate-100:hover:not(#madingPrintArea *) {
+        background-color: var(--mr-surface-muted) !important;
+      }
+      html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not(#madingPrintArea *),
+      html[data-theme="dark"] select:not(#madingPrintArea *),
+      html[data-theme="dark"] textarea:not(#madingPrintArea *) {
+        background-color: #0f172a !important;
+        color: #f1f5f9 !important;
+        border-color: #334155 !important;
+      }
+      html[data-theme="dark"] #dsrWaPreview {
+        background-color: #0f1d2e !important;
+        border-color: #1e3a5f !important;
+        color: #e2e8f0 !important;
+      }
+      html[data-theme="dark"] .bg-emerald-50\/40 { background-color: #0f2421 !important; }
+      html[data-theme="dark"] .bg-amber-50\/60 { background-color: #29200e !important; }
+      html[data-theme="dark"] .text-amber-900,
+      html[data-theme="dark"] .text-amber-800 { color: #fde68a !important; }
+      html[data-theme="dark"] .text-blue-900 { color: #bfdbfe !important; }
+      html[data-theme="dark"] .bg-blue-50 { background-color: #132542 !important; }
+      html[data-theme="dark"] .bg-emerald-50 { background-color: #0d2b24 !important; }
+      html[data-theme="dark"] .text-emerald-700,
+      html[data-theme="dark"] .text-emerald-800 { color: #6ee7b7 !important; }
+      html[data-theme="dark"] .bg-purple-50 { background-color: #24193d !important; }
+      html[data-theme="dark"] .text-purple-700 { color: #d8b4fe !important; }
+      html[data-theme="dark"] .bg-rose-50 { background-color: #33161d !important; }
+      html[data-theme="dark"] .text-rose-700,
+      html[data-theme="dark"] .text-rose-600 { color: #fda4af !important; }
+      html[data-theme="dark"] .bg-sky-50 { background-color: #102a3d !important; }
+      html[data-theme="dark"] .text-sky-700 { color: #7dd3fc !important; }
+      html[data-theme="dark"] .bg-indigo-50 { background-color: #1b1f40 !important; }
+      html[data-theme="dark"] .text-indigo-700 { color: #c7d2fe !important; }
+      html[data-theme="dark"] #madingPrintArea {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .theme-swatch-btn.active {
+        box-shadow: 0 0 0 2px #2563eb, 0 0 0 4px rgba(37, 99, 235, 0.25);
+        transform: scale(1.06);
+      }
+    }
+
+    @media print {
+      html[data-theme] body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+
+    /* ============== iOS LIQUID GLASS UI ============== */
+    @media screen {
+      html[data-glass="on"] {
+        --glass-bg: rgba(255, 255, 255, 0.66);
+        --glass-bg-soft: rgba(248, 250, 252, 0.52);
+        --glass-header: rgba(255, 255, 255, 0.68);
+        --glass-border: rgba(255, 255, 255, 0.72);
+        --glass-edge: rgba(15, 23, 42, 0.08);
+        --glass-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 8% -5%, rgba(56, 189, 248, 0.22), transparent 55%),
+          radial-gradient(50rem 36rem at 92% 4%, rgba(167, 139, 250, 0.20), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 98%, rgba(52, 211, 153, 0.16), transparent 60%);
+      }
+      html[data-theme="ocean"][data-glass="on"] {
+        --glass-bg: rgba(255, 255, 255, 0.64);
+        --glass-header: rgba(242, 247, 253, 0.68);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 10% -5%, rgba(14, 165, 233, 0.30), transparent 55%),
+          radial-gradient(50rem 36rem at 90% 8%, rgba(59, 130, 246, 0.24), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 95%, rgba(45, 212, 191, 0.18), transparent 60%);
+      }
+      html[data-theme="emerald"][data-glass="on"] {
+        --glass-bg: rgba(255, 255, 255, 0.66);
+        --glass-header: rgba(242, 250, 246, 0.68);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 12% -5%, rgba(16, 185, 129, 0.26), transparent 55%),
+          radial-gradient(50rem 36rem at 88% 8%, rgba(45, 212, 191, 0.22), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 96%, rgba(132, 204, 22, 0.14), transparent 60%);
+      }
+      html[data-theme="warm"][data-glass="on"] {
+        --glass-bg: rgba(255, 252, 246, 0.68);
+        --glass-header: rgba(255, 250, 242, 0.72);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 10% -5%, rgba(251, 146, 60, 0.22), transparent 55%),
+          radial-gradient(50rem 36rem at 90% 6%, rgba(244, 114, 182, 0.16), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 96%, rgba(250, 204, 21, 0.18), transparent 60%);
+      }
+      html[data-theme="lavender"][data-glass="on"] {
+        --glass-bg: rgba(255, 255, 255, 0.65);
+        --glass-header: rgba(247, 244, 253, 0.68);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 10% -5%, rgba(168, 85, 247, 0.24), transparent 55%),
+          radial-gradient(50rem 36rem at 90% 6%, rgba(236, 72, 153, 0.18), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 96%, rgba(99, 102, 241, 0.18), transparent 60%);
+      }
+      html[data-theme="dark"][data-glass="on"] {
+        --glass-bg: rgba(17, 27, 46, 0.62);
+        --glass-bg-soft: rgba(22, 34, 56, 0.50);
+        --glass-header: rgba(15, 23, 42, 0.66);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-edge: rgba(255, 255, 255, 0.08);
+        --glass-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+        --glass-aurora:
+          radial-gradient(60rem 40rem at 8% -5%, rgba(56, 189, 248, 0.22), transparent 55%),
+          radial-gradient(50rem 36rem at 92% 4%, rgba(139, 92, 246, 0.22), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 98%, rgba(16, 185, 129, 0.16), transparent 60%);
+      }
+
+      html[data-glass="on"] body {
+        background-image: var(--glass-aurora) !important;
+        background-attachment: fixed !important;
+      }
+
+      html[data-glass="on"] header {
+        background-color: var(--glass-header) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        border-bottom: 1px solid var(--glass-border) !important;
+        box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.16), inset 0 -1px 0 var(--glass-edge) !important;
+      }
+
+      html[data-glass="on"] .bg-white.rounded-2xl:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] .bg-white.rounded-3xl:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] #menuDropdownPanel {
+        background-color: var(--glass-bg) !important;
+        backdrop-filter: blur(18px) saturate(170%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+        border-color: var(--glass-border) !important;
+        box-shadow: var(--glass-shadow) !important;
+      }
+
+      html[data-glass="on"] button.bg-blue-600,
+      html[data-glass="on"] button.bg-emerald-600,
+      html[data-glass="on"] button.bg-rose-600 {
+        box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      html[data-glass="on"] #madingPrintArea,
+      html[data-glass="on"] #madingPrintArea * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html[data-glass="on"] #madingPrintArea {
+        background-color: #ffffff !important;
+      }
+
+      .glass-toggle-btn.active {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        border-color: #2563eb !important;
+      }
+    }
+    @media print {
+      html[data-glass="on"] body { background-image: none !important; }
+      html[data-glass="on"] header,
+      html[data-glass="on"] .rounded-2xl,
+      html[data-glass="on"] .rounded-3xl {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
     }
   </style>
 </head>
@@ -330,6 +621,27 @@
                     <span class="block text-[10px] text-emerald-600 truncate">Perbarui data dari GS / CSV</span>
                   </span>
                 </button>
+                <div class="mt-2 pt-2 border-t border-slate-100 px-2 pb-1">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Paket Warna</span>
+                    <span id="activeThemeLabel" class="text-[10px] font-semibold text-blue-600">Terang</span>
+                  </div>
+                  <div class="grid grid-cols-6 gap-1.5" id="themeSwatchGroup">
+                    <button type="button" data-set-theme="light" title="Terang (Default)" class="theme-swatch-btn h-7 rounded-lg border border-slate-300 bg-[#f8fafc] transition" aria-label="Tema Terang"></button>
+                    <button type="button" data-set-theme="dark" title="Malam (Gelap)" class="theme-swatch-btn h-7 rounded-lg border border-slate-600 bg-[#0b1220] transition" aria-label="Tema Malam"></button>
+                    <button type="button" data-set-theme="ocean" title="Samudra (Biru Lembut)" class="theme-swatch-btn h-7 rounded-lg border border-blue-300 bg-[#dcebfa] transition" aria-label="Tema Samudra"></button>
+                    <button type="button" data-set-theme="emerald" title="Zamrud (Hijau Tenang)" class="theme-swatch-btn h-7 rounded-lg border border-emerald-300 bg-[#d7f0e4] transition" aria-label="Tema Zamrud"></button>
+                    <button type="button" data-set-theme="warm" title="Senja (Krem Hangat)" class="theme-swatch-btn h-7 rounded-lg border border-amber-300 bg-[#f5e7d2] transition" aria-label="Tema Senja"></button>
+                    <button type="button" data-set-theme="lavender" title="Ungu Elegan" class="theme-swatch-btn h-7 rounded-lg border border-purple-300 bg-[#e6dcf8] transition" aria-label="Tema Ungu"></button>
+                  </div>
+                  <div class="mt-2 flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-semibold text-slate-500">Efek Tampilan</span>
+                    <div class="inline-flex rounded-lg overflow-hidden border border-slate-200">
+                      <button type="button" data-set-glass="on" class="glass-toggle-btn px-2 py-0.5 text-[10px] font-semibold bg-white text-slate-700 transition">Liquid Glass</button>
+                      <button type="button" data-set-glass="off" class="glass-toggle-btn px-2 py-0.5 text-[10px] font-semibold bg-white text-slate-700 border-l border-slate-200 transition">Solid</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -4771,6 +5083,38 @@
     const GS_SOH_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SOH`;
     const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:I5000`;
     const GS_SPW_INV_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:D5000`;
+    const GS_MSR_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MSR&range=W1:AE5000`;
+
+    function applyMsrCsv(csvText) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return false;
+      const rows = lines.map(parseCsvLine);
+      const nextCm = new Array(31).fill(0);
+      let rowCount = 0;
+      for (let r = 0; r < rows.length; r++) {
+        const c = rows[r];
+        if (!c || c.length < 9) continue;
+        const brand = String(c[0] || "").replace(/\u00a0/g, " ").trim().toLowerCase();
+        if (!brand || brand.startsWith("total") || brand.startsWith("grand total")) continue;
+        const dayKey = parseSpwInvDay(c[4]); // col AA (date) inside W:AE slice
+        if (!dayKey) continue;
+        const dayIdx = parseInt(dayKey, 10) - 1;
+        if (dayIdx < 0 || dayIdx >= 31) continue;
+        const amt = parseIdNumber(c[8]); // col AE (amount) inside W:AE slice
+        if (Number.isNaN(amt) || amt === 0) continue;
+        nextCm[dayIdx] += amt;
+        rowCount++;
+      }
+      if (rowCount === 0) return false;
+      const total = nextCm.reduce((a, b) => a + b, 0);
+      if (total <= 0) return false;
+      if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.cm)) {
+        for (let i = 0; i < 31; i++) {
+          if (nextCm[i] > 0) MSR_COMPARE_DATA.cm[i] = Math.round(nextCm[i]);
+        }
+      }
+      return true;
+    }
     let SPW_INV_COUNTS = {"01":12,"02":3,"03":8,"04":12,"05":19,"06":12,"07":16,"08":8,"09":11,"10":16,"11":26,"12":19,"13":12,"14":12,"15":13,"16":15,"17":13,"18":10,"19":23,"20":17,"21":15,"22":16,"23":13,"24":17,"25":14,"26":10,"27":26,"28":20};
 
     function parseSpwInvDay(val) {
@@ -5092,7 +5436,8 @@
         for (let i = 0; i < DAILY_DATA.length && i < 31; i++) {
           const d = DAILY_DATA[i];
           const val = Number(d && (d.total != null ? d.total : ((d.device || 0) + (d.acc || 0) + (d.vas || 0))));
-          if (Number.isFinite(val) && val > 0) arr[i] = val;
+          // Prefer whichever is newer/non-zero (if MSR tab already has 29 Des, keep it!)
+          if (Number.isFinite(val) && val > 0 && val >= (arr[i] || 0)) arr[i] = val;
         }
       }
       return arr;
@@ -6636,6 +6981,7 @@
           { name: "Data Login", url: GS_LOGIN_CSV_URL, apply: (t) => applyLoginCsv(t) },
           { name: "Portal Kerja", url: GS_PORTAL_CSV_URL, apply: (t) => applyPortalCsv(t) },
           { name: "SPW Detail", url: GS_SPW_CSV_URL, apply: (t) => applySpwCsv(t) },
+          { name: "MSR (CM Live)", url: GS_MSR_CSV_URL, apply: (t) => applyMsrCsv(t) },
           { name: "SPW Invoice D:D", url: GS_SPW_INV_CSV_URL, apply: (t) => {
             const ok = applySpwInvCsv(t);
             if (ok) {
@@ -7405,6 +7751,60 @@
         }).catch(() => {});
       });
     }
+  </script>
+  <script>
+    (function () {
+      const THEME_KEY = "mrri_theme_v1";
+      const META = {
+        light:    { label: "Terang",  color: "#f8fafc" },
+        dark:     { label: "Malam",   color: "#0b1220" },
+        ocean:    { label: "Samudra", color: "#e9f2fc" },
+        emerald:  { label: "Zamrud",  color: "#eaf6f1" },
+        warm:     { label: "Senja",   color: "#f8f1e6" },
+        lavender: { label: "Ungu",    color: "#f2eefb" }
+      };
+      function applyTheme(id, save) {
+        const key = META[id] ? id : "light";
+        document.documentElement.setAttribute("data-theme", key);
+        const lbl = document.getElementById("activeThemeLabel");
+        if (lbl) lbl.textContent = META[key].label;
+        const metaTc = document.querySelector('meta[name="theme-color"]');
+        if (metaTc) metaTc.setAttribute("content", META[key].color);
+        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-theme") === key);
+        });
+        if (save) {
+          try { localStorage.setItem(THEME_KEY, key); } catch (e) {}
+        }
+      }
+      let initial = "light";
+      try { initial = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initial, false);
+      document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("[data-set-theme]") : null;
+        if (!btn) return;
+        applyTheme(btn.getAttribute("data-set-theme"), true);
+      });
+      const GLASS_KEY = "mrri_glass_v1";
+      function applyGlass(mode, save) {
+        const val = mode === "off" ? "off" : "on";
+        document.documentElement.setAttribute("data-glass", val);
+        document.querySelectorAll("[data-set-glass]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-glass") === val);
+        });
+        if (save) {
+          try { localStorage.setItem(GLASS_KEY, val); } catch (e) {}
+        }
+      }
+      let initGlass = "on";
+      try { initGlass = localStorage.getItem(GLASS_KEY) || "on"; } catch (e) {}
+      applyGlass(initGlass, false);
+      document.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("[data-set-glass]") : null;
+        if (!btn) return;
+        applyGlass(btn.getAttribute("data-set-glass"), true);
+      });
+    })();
   </script>
 </body>
 </html>
