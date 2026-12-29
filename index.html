@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-221700" />
+  <meta name="app-build" content="20261230-005500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -381,6 +381,7 @@
 
       html[data-glass="on"] .bg-white.rounded-2xl:not(#madingPrintArea):not(#madingPrintArea *),
       html[data-glass="on"] .bg-white.rounded-3xl:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] .card:not(#madingPrintArea):not(#madingPrintArea *),
       html[data-glass="on"] #menuDropdownPanel {
         background-color: var(--glass-bg) !important;
         backdrop-filter: blur(18px) saturate(170%) !important;
@@ -673,7 +674,7 @@
         <div class="card p-5">
           <div class="flex items-center justify-between mb-2 gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide truncate">Total Revenue (MTD)</span>
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide whitespace-nowrap">Total Revenue (MTD)</span>
               <button type="button" id="openMadingBtn" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" title="Buka tampilan Mading toko">
                 <i data-lucide="clipboard-list" class="w-3 h-3"></i>
                 <span>Mading</span>
@@ -689,7 +690,7 @@
             <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
               <div id="kpiHitBar" class="h-full bg-blue-600 rounded-full" style="width: 77.36%"></div>
             </div>
-            <span id="kpiHitPct" class="text-xs font-bold text-blue-700 tabular-nums">77,36%</span>
+            <span id="kpiHitPct" class="shrink-0 whitespace-nowrap text-xs font-bold text-blue-700 tabular-nums">77,36%</span>
           </div>
           <p id="kpiTotalVar" class="text-[11px] text-rose-600 mt-1.5 font-medium tabular-nums">Selisih: -Rp1.413.864.380</p>
         </div>
@@ -707,7 +708,7 @@
             <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
               <div id="kpiEstBar" class="h-full bg-emerald-500 rounded-full" style="width: 85.65%"></div>
             </div>
-            <span id="kpiEstPct" class="text-xs font-bold text-emerald-700 tabular-nums">85,65%</span>
+            <span id="kpiEstPct" class="shrink-0 whitespace-nowrap text-xs font-bold text-emerald-700 tabular-nums">85,65%</span>
           </div>
           <p id="kpiGapIdeal" class="text-[11px] text-slate-500 mt-1.5 tabular-nums">GAP dari Ideal MTD: <span class="text-rose-600 font-medium">-Rp608,1 jt</span></p>
         </div>
@@ -758,7 +759,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–28 Des 2026)</h2>
+              <h2 id="dailyTrendTitle" class="text-base font-bold text-slate-900">Tren Penjualan Harian (1–28 Des 2026)</h2>
               <button type="button" id="openDsrBtn" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" title="Buka Closing Report (DSR) & Salin ke WhatsApp">
                 <i data-lucide="message-square-text" class="w-3 h-3"></i>
                 <span>DSR</span>
@@ -2131,6 +2132,10 @@
 
     // ============== TAB 1: DAILY TREND ==============
     function renderDailyTrend() {
+      const dtTitle = document.getElementById("dailyTrendTitle");
+      if (dtTitle && Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) {
+        dtTitle.textContent = `Tren Penjualan Harian (1–${DAILY_DATA.length} Des 2026)`;
+      }
       const rows = getFilteredDaily();
       const totalRev = rows.reduce((s, r) => s + r.total, 0);
       const totalUnits = rows.reduce((s, r) => s + r.units, 0);
