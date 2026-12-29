@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261229-154500" />
+  <meta name="app-build" content="20261229-165200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -3951,60 +3951,93 @@
       const shortToIdx = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
       const norm = (v) => String(v || "").replace(/\u00a0/g, " ").trim().toLowerCase();
 
-      let hdrRow = -1;
-      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+      let hdrRow = -1, colNama = 2, colNik = 3, colPos = 4;
+      for (let r = 0; r < Math.min(rows.length, 25); r++) {
         const c = rows[r];
-        if (c && norm(c[2]) === "nama" && norm(c[3]) === "nik") { hdrRow = r; break; }
+        if (!c) continue;
+        const nIdx = c.findIndex((x) => norm(x) === "nama" || norm(x) === "name");
+        const kIdx = c.findIndex((x) => norm(x) === "nik" || norm(x) === "id");
+        if (nIdx !== -1 && kIdx !== -1) {
+          hdrRow = r;
+          colNama = nIdx;
+          colNik = kIdx;
+          colPos = kIdx + 1;
+          break;
+        }
       }
       if (hdrRow === -1) return false;
       const dateRow = rows[hdrRow];
       const wdRow = rows[hdrRow + 1] || [];
 
+      const parseRosterDateCell = (raw, cIdx) => {
+        const cell = String(raw || "").replace(/\u00a0/g, " ").trim();
+        if (!cell) return null;
+        // Format: 1-Des, 01-Dec-2026, 1 Des
+        let m = cell.match(/^(\d{1,2})[\s\-]+([A-Za-z]{3})[a-z]*(?:[\s\-]+(\d{2,4}))?/i);
+        if (m) {
+          const day = parseInt(m[1], 10);
+          const mIdx = shortToIdx[m[2].toLowerCase()];
+          if (!mIdx || day < 1 || day > 31) return null;
+          let yr = m[3] ? parseInt(m[3], 10) : (mIdx >= 11 ? 2026 : 2027);
+          if (yr < 100) yr += 2000;
+          return { day, mIdx, yr };
+        }
+        // Format: YYYY-MM-DD
+        m = cell.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) {
+          const yr = parseInt(m[1], 10), mIdx = parseInt(m[2], 10), day = parseInt(m[3], 10);
+          if (mIdx >= 1 && mIdx <= 12 && day >= 1 && day <= 31) return { day, mIdx, yr };
+        }
+        // Format: MM/DD/YYYY or DD/MM/YYYY
+        m = cell.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (m) {
+          const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10), yr = parseInt(m[3], 10);
+          const isMdY = p1 <= 12 && (p2 > 12 || p1 === 12 || p1 === 1);
+          const mIdx = isMdY ? p1 : p2;
+          const day = isMdY ? p2 : p1;
+          if (mIdx >= 1 && mIdx <= 12 && day >= 1 && day <= 31) return { day, mIdx, yr };
+        }
+        return null;
+      };
+
       const yearMap = {};
-      for (let c = 0; c < dateRow.length; c++) {
-        const cell = String(dateRow[c] || "").trim();
-        const m = cell.match(/^(\d{1,2})-([A-Za-z]{3})/i);
-        if (!m) continue;
-        const mIdx = shortToIdx[m[2].toLowerCase()];
-        if (!mIdx) continue;
-        if (!yearMap[mIdx]) {
-          let yr = mIdx >= 11 ? 2026 : 2027;
+      for (let c = colPos + 1; c < dateRow.length; c++) {
+        const pd = parseRosterDateCell(dateRow[c], c);
+        if (!pd) continue;
+        if (!yearMap[pd.mIdx]) {
+          let yr = pd.yr;
           for (let r = Math.max(0, hdrRow - 4); r < hdrRow; r++) {
             for (let cc = Math.max(0, c - 4); cc <= Math.min((rows[r] || []).length - 1, c + 4); cc++) {
               const val = String((rows[r] || [])[cc] || "").trim();
               if (/^20\d{2}$/.test(val)) { yr = parseInt(val, 10); break; }
             }
           }
-          yearMap[mIdx] = yr;
+          yearMap[pd.mIdx] = yr;
         }
       }
 
       const monthsMap = {};
       const dateCols = [];
-      for (let c = 5; c < dateRow.length; c++) {
-        const cell = String(dateRow[c] || "").trim();
-        const m = cell.match(/^(\d{1,2})-([A-Za-z]{3})/i);
-        if (!m) continue;
-        const day = parseInt(m[1], 10);
-        const mIdx = shortToIdx[m[2].toLowerCase()];
-        if (!mIdx || day < 1 || day > 31) continue;
-        const yr = yearMap[mIdx] || (mIdx >= 11 ? 2026 : 2027);
-        const ym = `${yr}-${String(mIdx).padStart(2, "0")}`;
-        const iso = `${ym}-${String(day).padStart(2, "0")}`;
-        if (!monthsMap[ym]) monthsMap[ym] = { key: ym, label: `${monthNamesId[mIdx]} ${yr}`, days: [] };
-        monthsMap[ym].days.push({ date: iso, day, weekday: String(wdRow[c] || "").trim() });
+      for (let c = colPos + 1; c < dateRow.length; c++) {
+        const pd = parseRosterDateCell(dateRow[c], c);
+        if (!pd) continue;
+        const yr = yearMap[pd.mIdx] || pd.yr;
+        const ym = `${yr}-${String(pd.mIdx).padStart(2, "0")}`;
+        const iso = `${ym}-${String(pd.day).padStart(2, "0")}`;
+        if (!monthsMap[ym]) monthsMap[ym] = { key: ym, label: `${monthNamesId[pd.mIdx]} ${yr}`, days: [] };
+        monthsMap[ym].days.push({ date: iso, day: pd.day, weekday: String(wdRow[c] || "").trim() });
         dateCols.push([c, iso]);
       }
       if (dateCols.length === 0) return false;
 
       const staff = [];
-      for (let r = hdrRow + 2; r < Math.min(rows.length, hdrRow + 20); r++) {
+      for (let r = hdrRow + 2; r < Math.min(rows.length, hdrRow + 25); r++) {
         const c = rows[r];
         if (!c) continue;
-        const nm = String(c[2] || "").replace(/\u00a0/g, " ").trim();
+        const nm = String(c[colNama] || "").replace(/\u00a0/g, " ").trim();
         if (!nm || norm(nm).includes("special st")) break;
-        const nik = String(c[3] || "").trim();
-        const pos = String(c[4] || "").trim();
+        const nik = String(c[colNik] || "").trim();
+        const pos = String(c[colPos] || "").trim();
         const shifts = {};
         dateCols.forEach(([ci, iso]) => {
           const sv = String(c[ci] || "").trim();
@@ -4605,19 +4638,55 @@
     }
 
     function applyFormCollectCustCsv(csvText) {
-      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 2) return false;
-      const rows = lines.map(parseCsvLine);
-      const parsed = [];
-      for (let i = 1; i < rows.length; i++) {
-        const c = rows[i];
-        if (!c || (c[1] || "").trim().toUpperCase() !== "M268") continue;
-        const nama = (c[2] || "").trim();
-        if (!nama) continue;
-        parsed.push({ ts: (c[0] || "").trim(), store: "M268", nama, hp: (c[3] || "").trim(), device: (c[4] || "").trim(), tipe: (c[5] || "").trim() });
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length === 0) return false;
+      if (lines.length < 2) {
+        // Sheet exists and returned header only (no customer entries yet) -> valid sync, not an error
+        return true;
       }
-      FORM_COLLECT.cust = parsed;
-      renderCustSection();
+      const rows = lines.map(parseCsvLine);
+      const normH = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+      let hdrIdx = 0;
+      let iTs = 0, iStore = 1, iNama = 2, iHp = 3, iDev = 4, iTipe = 5;
+      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+        const hdr = rows[r].map(normH);
+        const sIdx = hdr.findIndex((h) => h.includes("store") || h.includes("toko") || h.includes("cabang"));
+        if (sIdx !== -1) {
+          hdrIdx = r;
+          iStore = sIdx;
+          const tsIdx = hdr.findIndex((h) => h.includes("timestamp") || h.includes("tanggal") || h.includes("waktu"));
+          const nIdx = hdr.findIndex((h) => h.includes("nama") || h.includes("customer") || h.includes("name"));
+          const hpIdx = hdr.findIndex((h) => h.includes("hp") || h.includes("wa") || h.includes("telp") || h.includes("phone") || h.includes("nomor"));
+          const dIdx = hdr.findIndex((h) => h.includes("device") || h.includes("produk") || h.includes("unit") || h.includes("barang"));
+          const tIdx = hdr.findIndex((h) => h.includes("tipe") || h.includes("type") || h.includes("jenis") || h.includes("kategori"));
+          if (tsIdx !== -1) iTs = tsIdx;
+          if (nIdx !== -1) iNama = nIdx;
+          if (hpIdx !== -1) iHp = hpIdx;
+          if (dIdx !== -1) iDev = dIdx;
+          if (tIdx !== -1) iTipe = tIdx;
+          break;
+        }
+      }
+      const isM268 = (val) => /\bM\s*-?\s*268\b/i.test(String(val || "").replace(/\u00a0/g, " "));
+      const parsed = [];
+      for (let i = hdrIdx + 1; i < rows.length; i++) {
+        const c = rows[i];
+        if (!c || !isM268(c[iStore])) continue;
+        const nama = String(c[iNama] || "").replace(/\u00a0/g, " ").trim();
+        if (!nama) continue;
+        parsed.push({
+          ts: String(c[iTs] || "").replace(/\u00a0/g, " ").trim(),
+          store: "M268",
+          nama,
+          hp: String(c[iHp] || "").replace(/\u00a0/g, " ").trim(),
+          device: String(c[iDev] || "").replace(/\u00a0/g, " ").trim(),
+          tipe: String(c[iTipe] || "").replace(/\u00a0/g, " ").trim()
+        });
+      }
+      if (parsed.length > 0) {
+        FORM_COLLECT.cust = parsed;
+        renderCustSection();
+      }
       return true;
     }
 
@@ -4822,37 +4891,82 @@
       return false;
     }
 
-    function applySohCsv(csvText, sourceLabel) {
-      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    function applySohCsv(csvText, sourceLabel, deferRender = false) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 10) return false;
       const rows = lines.map(parseCsvLine);
-      const readBlock = (ca, cd, cq, cp, rStart, rEnd) => {
+      const norm = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+
+      // Locate section header row dynamically (no hardcoded row 5..89 / 93..125!)
+      const findHeaderRow = (colIdx, matchFn, startR = 0) => {
+        for (let r = startR; r < rows.length; r++) {
+          const val = norm(rows[r] && rows[r][colIdx]);
+          if (val && matchFn(val)) return r;
+        }
+        return -1;
+      };
+
+      const readDynamicBlock = (ca, cd, cq, cp, sectionMatcher, startR = 0, stopMatcher = null) => {
+        const secRow = findHeaderRow(ca, sectionMatcher, startR);
+        if (secRow === -1) return { items: [], headerRow: -1 };
+        // Advance past "Article" and "Grand Total" rows right below the section title
+        let dataStart = secRow + 1;
+        for (let r = secRow; r < Math.min(rows.length, secRow + 6); r++) {
+          const v = norm(rows[r] && rows[r][ca]);
+          if (v === "grand total" || v === "total") {
+            dataStart = r + 1;
+            break;
+          }
+          if (v === "article") {
+            dataStart = r + 1;
+          }
+        }
         const out = [];
-        for (let r = rStart; r < Math.min(rows.length, rEnd); r++) {
+        for (let r = dataStart; r < rows.length; r++) {
           const c = rows[r];
           if (!c) continue;
-          const art = (c[ca] || "").trim();
-          const desc = (c[cd] || "").trim();
+          const art = String(c[ca] || "").replace(/\u00a0/g, " ").trim();
+          const desc = String(c[cd] || "").replace(/\u00a0/g, " ").trim();
+          const low = norm(art);
+          // Stop cleanly when hitting the next section (e.g. Stock Updated / STOCK L002)
+          if (low && (low === "stock updated" || low.includes("stock l002") || (stopMatcher && stopMatcher(low)))) {
+            break;
+          }
           if (!art && !desc) continue;
-          const low = art.toLowerCase();
-          if (low === "grand total" || low === "total" || low === "article" || low === "stock updated" || low === "stock l002") continue;
-          const qty = Math.round(parseIdNumber(c[cq]) || 0);
+          if (low === "grand total" || low === "total" || low === "article") continue;
+          const qtyRaw = parseIdNumber(c[cq]);
+          const qty = Number.isNaN(qtyRaw) ? 0 : Math.round(qtyRaw);
           if (qty <= 0) continue;
-          const price = Math.round(parseIdNumber(c[cp]) || 0);
+          const priceRaw = parseIdNumber(c[cp]);
+          const price = Number.isNaN(priceRaw) ? 0 : Math.round(priceRaw);
           out.push({ article: art, desc, qty, price, normal: price, promo: 0 });
         }
-        return out;
+        return { items: out, headerRow: secRow };
       };
-      STOCK_DETAIL.iphone = readBlock(1, 2, 3, 4, 5, 89);
-      STOCK_DETAIL.ipad = readBlock(6, 7, 8, 9, 5, rows.length);
-      STOCK_DETAIL.mac = readBlock(11, 12, 13, 14, 5, rows.length);
-      STOCK_DETAIL.aw = readBlock(16, 17, 18, 19, 5, rows.length);
-      STOCK_DETAIL.acc_apple = readBlock(21, 22, 23, 24, 5, rows.length);
-      STOCK_DETAIL.acc_3pp = readBlock(26, 27, 28, 29, 5, rows.length);
-      STOCK_DETAIL.l002 = readBlock(1, 2, 3, 4, 93, 125);
-      refreshAllDashboard();
-      setSyncBox(`<strong>Stok (SOH &amp; L002) diperbarui!</strong> Sumber: ${sourceLabel}.`, "success");
-      showToast(`Stok SOH diperbarui (${sourceLabel})`);
+
+      const bIphone = readDynamicBlock(1, 2, 3, 4, (v) => v.includes("iphone") && v.includes("stock"), 0, (v) => v.includes("l002"));
+      const bIpad   = readDynamicBlock(6, 7, 8, 9, (v) => v.includes("ipad") && v.includes("stock"), 0);
+      const bMac    = readDynamicBlock(11, 12, 13, 14, (v) => v.includes("mac") && v.includes("stock"), 0);
+      const bAw     = readDynamicBlock(16, 17, 18, 19, (v) => (v.includes("watch") || v.includes("aw")) && v.includes("stock"), 0);
+      const bAccApp = readDynamicBlock(21, 22, 23, 24, (v) => v.includes("acces") || v.includes("apple"), 0);
+      const bAcc3pp = readDynamicBlock(26, 27, 28, 29, (v) => v.includes("acces") || v.includes("3pp"), 0);
+      const bL002   = readDynamicBlock(1, 2, 3, 4, (v) => v.includes("l002"), bIphone.headerRow >= 0 ? bIphone.headerRow + 1 : 0);
+
+      let updatedAny = false;
+      if (bIphone.headerRow !== -1 && bIphone.items.length > 0) { STOCK_DETAIL.iphone = bIphone.items; updatedAny = true; }
+      if (bIpad.headerRow   !== -1) { STOCK_DETAIL.ipad = bIpad.items; updatedAny = true; }
+      if (bMac.headerRow    !== -1) { STOCK_DETAIL.mac = bMac.items; updatedAny = true; }
+      if (bAw.headerRow     !== -1) { STOCK_DETAIL.aw = bAw.items; updatedAny = true; }
+      if (bAccApp.headerRow !== -1 && bAccApp.items.length > 0) { STOCK_DETAIL.acc_apple = bAccApp.items; updatedAny = true; }
+      if (bAcc3pp.headerRow !== -1 && bAcc3pp.items.length > 0) { STOCK_DETAIL.acc_3pp = bAcc3pp.items; updatedAny = true; }
+      if (bL002.headerRow   !== -1) { STOCK_DETAIL.l002 = bL002.items; updatedAny = true; }
+
+      if (!updatedAny) return false;
+      if (!deferRender) {
+        refreshAllDashboard();
+        setSyncBox(`<strong>Stok (SOH &amp; L002) diperbarui!</strong> Sumber: ${sourceLabel}.`, "success");
+        showToast(`Stok SOH diperbarui (${sourceLabel})`);
+      }
       return true;
     }
 
@@ -6487,7 +6601,7 @@
 
         const tasks = [
           { name: "Sales (COLLECT DATA)", url: GS_CSV_URL, apply: (t) => applyCollectDataCsv(t, "Google Sheet Live", true) },
-          { name: "SOH", url: GS_SOH_CSV_URL, apply: (t) => applySohCsv(t, "Google Sheet Live (SOH)") },
+          { name: "SOH", url: GS_SOH_CSV_URL, apply: (t) => applySohCsv(t, "Google Sheet Live (SOH)", true) },
           { name: "LOB", url: GS_LOB_CSV_URL, apply: (t) => applyLobPerfCsv(t, "DATA LOB M268 Live") },
           { name: "BNPL", url: GS_FC_BNPL_URL, apply: (t) => applyFormCollectBnplCsv(t) },
           { name: "Claim Warranty", url: GS_FC_WARRANTY_URL, apply: (t) => applyFormCollectWarrantyCsv(t) },
