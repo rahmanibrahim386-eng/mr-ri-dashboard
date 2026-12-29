@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-014000" />
+  <meta name="app-build" content="20261230-015000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1045,41 +1045,39 @@
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="font-semibold text-slate-900 text-sm">iPhone 17 Pro</span>
-                <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full tabular-nums">56,76%</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full tabular-nums">64,86%</span>
               </div>
               <div class="flex items-baseline justify-between text-xs text-slate-500 mb-2 tabular-nums">
-                <span>Terjual: <strong class="text-slate-800">21 unit</strong></span>
-                <span>Target: <strong class="text-slate-800">37 unit</strong></span>
+                <span>Terjual: <strong class="text-slate-900">24 unit</strong></span>
+                <span>Target: <strong class="text-slate-900">37 unit</strong></span>
               </div>
-              <div class="h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-500 rounded-full" style="width: 56.76%"></div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: 64.86%"></div>
               </div>
-              <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">Point: 14,19 &middot; Sisa 16 unit lagi</div>
+              <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">Point: 16,22 &middot; Sisa 13 unit lagi</div>
             </div>
-
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="font-semibold text-slate-900 text-sm">iPhone 18 Pro</span>
-                <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full tabular-nums">44,26%</span>
+                <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full tabular-nums">58,47%</span>
               </div>
               <div class="flex items-baseline justify-between text-xs text-slate-500 mb-2 tabular-nums">
-                <span>Terjual: <strong class="text-slate-800">81 unit</strong></span>
-                <span>Target: <strong class="text-slate-800">183 unit</strong></span>
+                <span>Terjual: <strong class="text-slate-900">107 unit</strong></span>
+                <span>Target: <strong class="text-slate-900">183 unit</strong></span>
               </div>
-              <div class="h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-600 rounded-full" style="width: 44.26%"></div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full" style="width: 58.47%"></div>
               </div>
-              <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">Point: 11,07 &middot; Sisa 102 unit lagi</div>
+              <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">Point: 14,62 &middot; Sisa 76 unit lagi</div>
             </div>
-
             <div class="p-4 rounded-xl bg-slate-900 text-white flex items-center justify-between">
               <div>
                 <div class="text-xs text-slate-300">Total Point LOB Focus</div>
-                <div class="text-xl font-bold tabular-nums mt-0.5">25,25</div>
+                <div class="text-xl font-bold tabular-nums mt-0.5">30,83</div>
               </div>
               <div class="text-right text-xs text-slate-300 tabular-nums">
                 <div>Revenue Sellout Phone</div>
-                <div class="font-semibold text-white">Rp5.210.462.000</div>
+                <div class="font-semibold text-white">Rp4.909.899.000</div>
               </div>
             </div>
           </div>
@@ -1999,6 +1997,57 @@
     }
 
     const LOB_DATA = [{"name": "Mac", "target": 11, "sold": 20, "ach": 181.82, "color": "#10b981"}, {"name": "iPad", "target": 42, "sold": 25, "ach": 59.52, "color": "#3b82f6"}, {"name": "iPhone", "target": 370, "sold": 190, "ach": 51.35, "color": "#6366f1"}, {"name": "AirPods", "target": 50, "sold": 25, "ach": 50.0, "color": "#f59e0b"}, {"name": "Apple Watch", "target": 26, "sold": 7, "ach": 26.92, "color": "#ef4444"}];
+    let LOB_FOCUS_DATA = {
+      items: [
+        { name: "iPhone 17 Pro", target: 37, sold: 24, ach: 64.86, point: 16.22 },
+        { name: "iPhone 18 Pro", target: 183, sold: 107, ach: 58.47, point: 14.62 }
+      ],
+      totalPoint: 30.83,
+      phoneRev: 4909899000
+    };
+    function renderLobFocusCard() {
+      const container = document.getElementById("lobFocusCards");
+      if (!container || !LOB_FOCUS_DATA || !Array.isArray(LOB_FOCUS_DATA.items)) return;
+      const cardsHtml = LOB_FOCUS_DATA.items.map((it, idx) => {
+        const ach = it.target > 0 ? (it.sold / it.target) * 100 : (it.ach || 0);
+        const rem = Math.max(0, it.target - it.sold);
+        const isFirst = idx === 0;
+        const badgeCls = ach >= 100 ? "text-emerald-700 bg-emerald-100" : (isFirst ? "text-amber-700 bg-amber-100" : "text-blue-700 bg-blue-100");
+        const barCls = ach >= 100 ? "bg-emerald-500" : (isFirst ? "bg-amber-500" : "bg-blue-600");
+        const pctStr = ach.toFixed(2).replace(".", ",") + "%";
+        const ptStr = Number(it.point || 0).toFixed(2).replace(".", ",");
+        const remTxt = rem > 0 ? `Sisa ${rem} unit lagi` : "Target tercapai!";
+        return `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-semibold text-slate-900 text-sm">${it.name}</span>
+                <span class="text-xs font-bold ${badgeCls} px-2 py-0.5 rounded-full tabular-nums">${pctStr}</span>
+              </div>
+              <div class="flex items-baseline justify-between text-xs text-slate-500 mb-2 tabular-nums">
+                <span>Terjual: <strong class="text-slate-900">${it.sold} unit</strong></span>
+                <span>Target: <strong class="text-slate-900">${it.target} unit</strong></span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barCls} rounded-full" style="width: ${Math.min(100, Math.max(0, ach)).toFixed(2)}%"></div>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">Point: ${ptStr} &middot; ${remTxt}</div>
+            </div>`;
+      }).join("");
+      const totPtStr = Number(LOB_FOCUS_DATA.totalPoint || 0).toFixed(2).replace(".", ",");
+      const phoneRevStr = fmtRpFull(LOB_FOCUS_DATA.phoneRev || 0);
+      container.innerHTML = cardsHtml + `
+            <div class="p-4 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-300">Total Point LOB Focus</div>
+                <div class="text-xl font-bold tabular-nums mt-0.5">${totPtStr}</div>
+              </div>
+              <div class="text-right text-xs text-slate-300 tabular-nums">
+                <div>Revenue Sellout Phone</div>
+                <div class="font-semibold text-white">${phoneRevStr}</div>
+              </div>
+            </div>`;
+    }
+
 
     const LOB_TYPE_DETAILS = {"Mac":[["MBA 13.6 SLV/M5/8C GPU/16GB/51",9,209691000],["MBN 13 BLS/8GB/256GB-IND",3,38397000],["MBA 13.6 MDN/M5/8C GPU/16GB/51",2,46598000],["MBN 13 BLS/8GB/512GB-IND",2,30098000],["MBA 13.6 STL/M5/8C GPU/16GB/51",1,23299000],["MBN 13 IND/8GB/512GB-IND",1,15049000],["MBN 13 SLV/8GB/512GB-IND",1,15049000]],"iPad":[["IPAD 11TH WI-FI 128GB PINK",8,70792000],["IPAD 11TH WI-FI 128GB BLUE",5,43795000],["IPAD AIR 11 WIFI 128GB SPG M4",3,41997000],["IPAD 11TH WI-FI 128GB SILVER",3,26697000],["IPAD PRO 11-INCH M5 WI-FI 512",1,28999000],["IPAD PRO 11-INCH M5 WI-FI 256",1,24999000],["IPAD AIR 11 WIFI 128GB STL M4",1,13999000],["IPAD 11TH WI-FI 256GB BLUE",1,10699000]],"iPhone":[["IPHONE 18 PRO MAX 256GB BURGUN",33,1001225000],["IPHONE 18 PRO 256GB BURGUNDY",11,303991000],["IPHONE 18 PRO MAX 512GB BURGUN",9,317744000],["IPHONE 18 PRO 256GB GLACIER",9,246696000],["IPHONE 15 128GB BLACK",9,135991000],["IPHONE 18 PRO MAX 256GB GLACIE",6,179949000],["IPHONE 18 PRO 256GB BLACK",6,160696000],["IPHONE 17 PRO MAX 256GB DEEP B",6,149994000],["IPHONE 18 PRO 512GB BURGUNDY",5,164396000],["IPHONE 18 PRO MAX 256GB SILVER",5,148149000],["IPHONE 17 PRO MAX 256GB COSMIC",5,124995000],["IPHONE 15 128GB BLUE",5,72995000],["IPHONE 18 PRO 256GB SILVER",4,106848000],["IPHONE 17 256GB BLACK",4,80496000],["IPHONE 17 256GB LAVENDER",4,79996000],["IPHONE 15 256GB BLACK",4,62496000],["IPHONE 15 256GB PINK",4,61996000],["IPHONE 15 128GB PINK",4,58996000],["IPHONE 17 PRO MAX 512GB COSMIC",3,88497000],["IPHONE 17 256GB MIST BLUE",3,59997000],["IPHONE 16 128GB BLACK",3,55497000],["IPHONE 16 128GB PINK",3,55497000],["IPHONE 16 128GB ULTRAMARINE",3,54997000],["IPHONE 18 PRO MAX 512GB BLACK",2,68399000],["IPHONE 17 PRO MAX 512GB DEEP B",2,58998000],["IPHONE 18 PRO MAX 256GB BLACK",2,58399000],["IPHONE 17 512GB LAVENDER",2,48498000],["IPHONE 17 256GB SAGE",2,39998000],["IPHONE 18 PRO MAX 2TB BURGUNDY",1,58400000],["IPHONE 18 PRO 1TB BURGUNDY",1,42499000],["IPHONE 18 PRO MAX 512GB GLACIE",1,35499000],["IPHONE 17 PRO MAX 1TB DEEP BLU",1,34249000],["IPHONE 18 PRO MAX 512GB SILVER",1,33900000],["IPHONE 17 PRO 1TB DEEP BLUE",1,32249000],["IPHONE 18 PRO 512GB BLACK",1,31999000],["IPHONE 17 PRO MAX 512GB SILVER",1,29499000],["IPHONE 17 PRO 256GB COSMIC ORA",1,22999000],["IPHONE 17 PRO 256GB DEEP BLUE",1,22999000],["IPHONE 16 PLUS 512GB BLACK",1,19999000],["IPHONE 16 PLUS 512GB TEAL",1,19999000],["IPHONE 16 PLUS 512GB WHITE",1,19999000],["IPHONE 17 256GB WHITE",1,19999000],["IPHONE AIR 256GB SKY BLUE",1,16999000],["IPHONE AIR 256GB SPACE BLACK",1,16999000],["IPHONE 17E 256GB SOFT PINK",1,16499000]],"AirPods":[["AIRPODS 4",9,16241000],["AIRPODS 5 (WC)",6,18254000],["AIRPODS 5",5,13395000],["AIRPODS PRO 3",4,15596000]],"Apple Watch":[["APPLE WATCH SE 3 40 M AL N SB",2,8798000],["APPLE WATCH ULTRA3 49 BK TI BC",1,13499000],["APPLE WATCH 12 46 SG AL NB SB",1,8199000],["APPLE WATCH 12 42 BK AL BK SB",1,7199000],["APPLE WATCH 12 42 DB AL OL SB",1,7199000],["APPLE WATCH SE 3 40 S AL S SB",1,4199000]]};
 
@@ -6723,6 +6772,7 @@
       renderTeamTable();
       renderTeamAllDetails();
       renderLobSection();
+      if (typeof renderLobFocusCard === "function") renderLobFocusCard();
       initLobPerfControls();
       renderLobPerf();
       renderVasAndSoh();
@@ -6998,6 +7048,54 @@
           }
         });
         if (lobOk > 0) sectionsUpdated.push("LOB Performance");
+      }
+
+      // 3b) LOB Focus & Revenue Sellout Phone (locate "LOB FOCUS" header dynamically in col W / idx 22)
+      let lfHdrRow = -1;
+      for (let r = 25; r < rows.length; r++) {
+        const c = rows[r];
+        if (c && normLbl(c[22]) === "lob focus") { lfHdrRow = r; break; }
+      }
+      if (lfHdrRow !== -1) {
+        const dataStart = lfHdrRow + 2; // skip "Tipe | Target | Unit..." header row
+        const nextItems = [];
+        let nextTotalPt = NaN;
+        let nextPhoneRev = NaN;
+        for (let r = dataStart; r < Math.min(rows.length, dataStart + 10); r++) {
+          const c = rows[r];
+          if (!c) continue;
+          const tipe = String(c[22] || "").replace(/\u00a0/g, " ").trim();
+          const tgt = parseIdNumber(c[24]);
+          const sold = parseIdNumber(c[25]);
+          const ach = parseMaybePct(c[26]);
+          const pt = parseIdNumber(c[27]);
+          const totPt = parseIdNumber(c[28]);
+          if (!Number.isNaN(totPt) && totPt > 0 && Number.isNaN(nextTotalPt)) nextTotalPt = totPt;
+          if (tipe && !Number.isNaN(tgt) && tgt > 0 && !Number.isNaN(sold)) {
+            const cleanName = tipe.replace(/\biphone\b/i, "iPhone");
+            nextItems.push({
+              name: cleanName,
+              target: Math.round(tgt),
+              sold: Math.round(sold),
+              ach: !Number.isNaN(ach) ? ach : (sold / tgt) * 100,
+              point: !Number.isNaN(pt) ? pt : 0
+            });
+          }
+          // UNIT SELLOUT -> Phone (cols AD..AG / idx 29..32)
+          const sellType = normLbl(c[29]);
+          if (sellType === "phone" || sellType === "iphone") {
+            const pRev = parseIdNumber(c[32]);
+            if (!Number.isNaN(pRev) && pRev > 0) nextPhoneRev = Math.round(pRev);
+          }
+        }
+        if (nextItems.length > 0) {
+          LOB_FOCUS_DATA.items = nextItems;
+          LOB_FOCUS_DATA.totalPoint = !Number.isNaN(nextTotalPt)
+            ? nextTotalPt
+            : nextItems.reduce((s, it) => s + (it.point || 0), 0);
+          if (!Number.isNaN(nextPhoneRev)) LOB_FOCUS_DATA.phoneRev = nextPhoneRev;
+          sectionsUpdated.push(`LOB Focus (${nextItems.length} model)`);
+        }
       }
 
       // 4) Update Daily Sales Trend dynamically by locating "DETAIL SALES MSR" header row (immune to gviz blank-row shifts)
