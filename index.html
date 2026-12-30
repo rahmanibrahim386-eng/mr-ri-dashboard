@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-235500" />
+  <meta name="app-build" content="20261231-000800" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -6347,10 +6347,20 @@
       const daySales = Number(dObj.total != null ? dObj.total : ((dObj.device || 0) + (dObj.acc || 0) + (dObj.vas || 0)));
       const dayDev = Number(dObj.device || 0);
       const dayAcc = Number(dObj.acc || 0);
-      // Real Target Store for DSR: do NOT subtract today's sales so closing report matches morning target
-      const remDaysForDsr = Math.max(1, Number(REMAINING_DAYS || 1));
+      // Real Target Store for DSR: derived from selected report date (midnight-proof) & MTD before that day
+      const daysInMonthDsr = (typeof getDaysInActiveMonth === "function") ? getDaysInActiveMonth() : 31;
+      const remDaysForDsr = Math.max(1, daysInMonthDsr - dayNum + 1);
+      let mtdBeforeDay = Number(STORE_ACH || 0) - daySales;
+      if (Array.isArray(DAILY_DATA) && dayNum >= 1 && dayNum <= DAILY_DATA.length) {
+        let sumBefore = 0;
+        for (let i = 0; i < dayNum - 1; i++) {
+          const row = DAILY_DATA[i];
+          if (row) sumBefore += Number(row.total != null ? row.total : ((row.device || 0) + (row.acc || 0) + (row.vas || 0)));
+        }
+        if (sumBefore > 0 || dayNum === 1) mtdBeforeDay = sumBefore;
+      }
       const targetStore = (Number(STORE_TARGET || 0) > 0)
-        ? Math.max(0, (Number(STORE_TARGET) - (Number(STORE_ACH || 0) - daySales)) / remDaysForDsr)
+        ? Math.max(0, (Number(STORE_TARGET) - mtdBeforeDay) / remDaysForDsr)
         : Number(STORE_DAILY || 0);
       const targetSf = Number(st.targetSf || 0);
       const cvrVal = Number(st.cvr || 0);

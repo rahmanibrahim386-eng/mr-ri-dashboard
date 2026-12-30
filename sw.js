@@ -1,4 +1,4 @@
-const CACHE_NAME = "mrri-dash-v20261230-235500";
+const CACHE_NAME = "mrri-dash-v20261231-000800";
 const APP_SHELL = [
   "./",
   "./index.html",
