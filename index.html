@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-234500" />
+  <meta name="app-build" content="20261230-235500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -6347,7 +6347,11 @@
       const daySales = Number(dObj.total != null ? dObj.total : ((dObj.device || 0) + (dObj.acc || 0) + (dObj.vas || 0)));
       const dayDev = Number(dObj.device || 0);
       const dayAcc = Number(dObj.acc || 0);
-      const targetStore = Number(STORE_DAILY || 0);
+      // Real Target Store for DSR: do NOT subtract today's sales so closing report matches morning target
+      const remDaysForDsr = Math.max(1, Number(REMAINING_DAYS || 1));
+      const targetStore = (Number(STORE_TARGET || 0) > 0)
+        ? Math.max(0, (Number(STORE_TARGET) - (Number(STORE_ACH || 0) - daySales)) / remDaysForDsr)
+        : Number(STORE_DAILY || 0);
       const targetSf = Number(st.targetSf || 0);
       const cvrVal = Number(st.cvr || 0);
 
