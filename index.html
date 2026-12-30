@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-105500" />
+  <meta name="app-build" content="20261230-120000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1552,7 +1552,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Stok Tersedia &amp; Harga Terbaru</h2>
-          <p id="sohBannerSub" class="text-xs text-slate-500">Posisi stok terbaru (Des 2026) &middot; Harga per unit mengacu Price List terbaru.</p>
+          <p id="sohBannerSub" class="text-xs text-slate-500"><span class="inline-flex flex-wrap items-center gap-1.5 mt-1"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-200/70">Stock Update: 29 Des 2026</span><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200/70">Harga Device: 27 Des 2026</span><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold text-[11px] border border-amber-200/70">Harga Accessories: 27 Des 2026</span></span></p>
         </div>
         <div class="inline-flex items-center gap-2 text-xs bg-blue-50 text-blue-800 border border-blue-100 px-3 py-1.5 rounded-lg self-start sm:self-auto tabular-nums">
           <span>Total SOH Toko:</span>
@@ -2237,6 +2237,7 @@
       if (ldmSub) ldmSub.textContent = `Diurutkan dari unit terbanyak hingga paling sedikit (1–${lastD} ${mShort} ${ACTIVE_YEAR}).`;
       const ldmAll = document.getElementById("ldmAllDayOpt");
       if (ldmAll) ldmAll.textContent = `Semua Hari (1–${lastD} ${mShort})`;
+      if (typeof renderSohMetaBadges === "function") renderSohMetaBadges();
     }
     let STORE_TARGET = 6245000000;
     let STORE_ACH = 6077293320;
@@ -3148,6 +3149,7 @@
       const sohDevQty = devCatsTop.reduce((a, c) => a + getCatStats(c.key).qty, 0);
       const elSohDev = document.getElementById("vasSohDeviceUnits");
       if (elSohDev) elSohDev.textContent = `${sohDevQty.toLocaleString("id-ID")} unit`;
+      if (typeof renderSohMetaBadges === "function") renderSohMetaBadges();
 
       // Dynamic leader subtitle for Qoala AR chart
       const elQLead = document.getElementById("vasQoalaLeadSub");
@@ -5620,6 +5622,67 @@
     const GS_SHEET_ID = "1lsezYCNYvMgLtgn2o1EJ6e_xe0MpIQfb2jic5ay0yUk";
     const GS_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=COLLECT%20DATA`;
     const GS_SOH_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SOH`;
+    const GS_DEV_PRICE_DATE_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("Harga Device")}&range=A1:C5`;
+    const GS_ACC_PRICE_DATE_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("Harga Accesories")}&range=A1:C5`;
+    let SOH_META = { stockDate: "29 Des 2026", devPriceDate: "27 Des 2026", accPriceDate: "27 Des 2026" };
+    function formatHumanSheetDate(raw) {
+      const s = String(raw || "").replace(/\u00a0/g, " ").replace(/^["']|["']$/g, "").trim();
+      if (!s) return "";
+      let m = s.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+      if (m) {
+        const moMap = { januari:"Jan",january:"Jan",februari:"Feb",february:"Feb",maret:"Mar",march:"Mar",april:"Apr",mei:"Mei",may:"Mei",juni:"Jun",june:"Jun",juli:"Jul",july:"Jul",agustus:"Agu",august:"Agu",september:"Sep",oktober:"Okt",october:"Okt",november:"Nov",desember:"Des",december:"Des" };
+        const ms = moMap[m[2].toLowerCase()] || m[2].slice(0, 3);
+        return `${parseInt(m[1], 10)} ${ms} ${m[3]}`;
+      }
+      m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        const mo = parseInt(m[2], 10);
+        return `${parseInt(m[3], 10)} ${ID_MONTH_SHORT[mo] || m[2]} ${m[1]}`;
+      }
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) {
+        const p1 = parseInt(m[1], 10), p2 = parseInt(m[2], 10), yr = m[3];
+        if (p1 > 12) return `${p1} ${ID_MONTH_SHORT[p2] || p2} ${yr}`;
+        if (p2 > 12) return `${p2} ${ID_MONTH_SHORT[p1] || p1} ${yr}`;
+        return `${p1} ${ID_MONTH_SHORT[p2] || p2} ${yr}`;
+      }
+      return s.replace(/^(DIGIMAP\s+PRICE\s+LIST|Update|Digimap\s*\/\s*Digiplus\s+Price)\s*/i, "").trim();
+    }
+    function renderSohMetaBadges() {
+      const el = document.getElementById("sohBannerSub");
+      if (el) {
+        el.innerHTML =
+          `<span class="inline-flex flex-wrap items-center gap-1.5 mt-1">` +
+          `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-200/70">Stock Update: ${SOH_META.stockDate}</span>` +
+          `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200/70">Harga Device: ${SOH_META.devPriceDate}</span>` +
+          `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold text-[11px] border border-amber-200/70">Harga Accessories: ${SOH_META.accPriceDate}</span>` +
+          `</span>`;
+      }
+      const l002Sub = document.getElementById("sohL002Sub");
+      if (l002Sub) {
+        l002Sub.textContent = `Total unit dan nilai dihitung otomatis dari Harga Device (${SOH_META.devPriceDate}) & Accessories (${SOH_META.accPriceDate}) — L002 terpisah dari stok reguler.`;
+      }
+      const lobUpd = document.getElementById("lobUpdateSub");
+      if (lobUpd && SOH_META.stockDate) {
+        lobUpd.textContent = `Update ${SOH_META.stockDate}`;
+      }
+    }
+    function applyPriceDateCsv(csvText, key) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      for (let i = 0; i < Math.min(lines.length, 6); i++) {
+        const cols = parseCsvLine(lines[i]);
+        const joined = cols.join(" ");
+        if (/price\s+list|update|\d{4}/i.test(joined) && /\d{1,2}\s+\w+\s+\d{4}|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4}/i.test(joined)) {
+          const dt = formatHumanSheetDate(cols.find((v) => /\d{4}/.test(String(v || ""))) || joined);
+          if (dt) {
+            SOH_META[key] = dt;
+            renderSohMetaBadges();
+            return true;
+          }
+        }
+      }
+      return false;
+    }
     const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:I5000`;
     const GS_SPW_INV_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:D5000`;
     const GS_MSR_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MSR&range=W1:AE5000`;
@@ -5787,6 +5850,23 @@
       const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 10) return false;
       const rows = lines.map(parseCsvLine);
+      // Extract live "Stock Updated" and "Price Device" dates from SOH header rows
+      for (let r = 0; r < Math.min(rows.length, 6); r++) {
+        const c = rows[r] || [];
+        for (let col = 0; col < Math.min(c.length, 15); col++) {
+          const lbl = String(c[col] || "").trim().toLowerCase();
+          if (lbl.includes("stock updated") && c[col + 1]) {
+            const d = formatHumanSheetDate(c[col + 1]);
+            if (d) SOH_META.stockDate = d;
+          }
+          if (lbl === "price device" && c[col + 1]) {
+            const d = formatHumanSheetDate(c[col + 1]);
+            if (d) SOH_META.devPriceDate = d;
+          }
+        }
+      }
+      renderSohMetaBadges();
+
       const norm = (v) => String(v || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 
       // Locate section header row dynamically (no hardcoded row 5..89 / 93..125!)
@@ -7632,6 +7712,8 @@
         const tasks = [
           { name: "Sales (COLLECT DATA)", url: GS_CSV_URL, apply: (t) => applyCollectDataCsv(t, "Google Sheet Live", true) },
           { name: "SOH", url: GS_SOH_CSV_URL, apply: (t) => applySohCsv(t, "Google Sheet Live (SOH)", true) },
+          { name: "Tgl Harga Device", url: GS_DEV_PRICE_DATE_URL, apply: (t) => applyPriceDateCsv(t, "devPriceDate") },
+          { name: "Tgl Harga Accessories", url: GS_ACC_PRICE_DATE_URL, apply: (t) => applyPriceDateCsv(t, "accPriceDate") },
           { name: "LOB", url: GS_LOB_CSV_URL, apply: (t) => applyLobPerfCsv(t, "DATA LOB M268 Live") },
           { name: "BNPL", url: GS_FC_BNPL_URL, apply: (t) => applyFormCollectBnplCsv(t) },
           { name: "Claim Warranty", url: GS_FC_WARRANTY_URL, apply: (t) => applyFormCollectWarrantyCsv(t) },
