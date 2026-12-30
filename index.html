@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-225500" />
+  <meta name="app-build" content="20261230-234500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -5620,6 +5620,7 @@
 
     // ============== SYNC GOOGLE SHEET LOGIC ==============
     const GS_SHEET_ID = "1lsezYCNYvMgLtgn2o1EJ6e_xe0MpIQfb2jic5ay0yUk";
+    const GS_LIVE_API_URL = "https://script.google.com/macros/s/AKfycbzgpybJt7eqQeVpVd3FNTMe9SubY4KwVuvkh5B3o_OOym_dpp7FT-SQIAd68XLZ0row/exec";
     const GS_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=COLLECT%20DATA`;
     const GS_SOH_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SOH`;
     const GS_DEV_PRICE_DATE_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("Harga Device")}&range=A1:C5`;
@@ -7752,7 +7753,81 @@
         const okTabs = [];
         const failTabs = [];
         try {
-          // Step 1: fetch & apply COLLECT DATA first so ACTIVE_YEAR & ACTIVE_MONTH update before MSR/SPW parse!
+          // Step 0 (PRIMARY — Real-Time 0s cache): Google Apps Script Web App API (1 request for all tabs + Smart-Chip Portal Links)
+          let apiSucceeded = false;
+          if (typeof GS_LIVE_API_URL === "string" && GS_LIVE_API_URL.startsWith("https://script.google.com/")) {
+            const apiUrl = `${GS_LIVE_API_URL}?_cb=${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            for (let attempt = 0; attempt < 2 && !apiSucceeded; attempt++) {
+              const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+              const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+              try {
+                const res = await fetch(apiUrl + (attempt > 0 ? "&_r=" + attempt : ""), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+                if (!res.ok) throw new Error(`API_HTTP_${res.status}`);
+                const data = await res.json();
+                if (!data || !data.ok || !data.tabs) throw new Error("API_BAD_JSON");
+                const t = data.tabs;
+                const apiSteps = [
+                  ["Sales (COLLECT DATA)", t.collect, (v) => applyCollectDataCsv(v, "Live API", true)],
+                  ["SOH", t.soh, (v) => applySohCsv(v, "Live API (SOH)", true)],
+                  ["Tgl Harga Device", t.devPrice, (v) => applyPriceDateCsv(v, "devPriceDate")],
+                  ["Tgl Harga Accessories", t.accPrice, (v) => applyPriceDateCsv(v, "accPriceDate")],
+                  ["LOB", t.lob, (v) => applyLobPerfCsv(v, "DATA LOB M268 Live")],
+                  ["BNPL", t.bnpl, (v) => applyFormCollectBnplCsv(v)],
+                  ["Claim Warranty", t.warranty, (v) => applyFormCollectWarrantyCsv(v)],
+                  ["Customer DB", t.cust, (v) => applyFormCollectCustCsv(v)],
+                  ["Roster", t.roster, (v) => applyRosterCsv(v)],
+                  ["Data Login", t.login, (v) => applyLoginCsv(v)],
+                  ["SPW Detail", t.spw, (v) => applySpwCsv(v)],
+                  ["MSR (CM Live)", t.msr, (v) => applyMsrCsv(v)],
+                  ["SPW Invoice D:D", t.spwInv, (v) => {
+                    const ok = applySpwInvCsv(v);
+                    if (ok) {
+                      const ds = document.getElementById("dsrDaySelect");
+                      const di = document.getElementById("dsrCalcInv");
+                      const db = document.getElementById("dsrInvAutoBadge");
+                      if (ds && di) {
+                        const dk = String(Math.max(1, parseInt(ds.value || (DAILY_DATA ? DAILY_DATA.length : 30), 10))).padStart(2, "0");
+                        if (typeof SPW_INV_COUNTS[dk] === "number") {
+                          di.value = SPW_INV_COUNTS[dk];
+                          if (db) db.textContent = `SPW D:D (${SPW_INV_COUNTS[dk]})`;
+                          di.dispatchEvent(new Event("input", { bubbles: true }));
+                        }
+                      }
+                    }
+                    return ok;
+                  }]
+                ];
+                // Apply COLLECT DATA first so ACTIVE_YEAR & ACTIVE_MONTH update before MSR/SPW parse
+                for (let i = 0; i < apiSteps.length; i++) {
+                  const [label, csvVal, fn] = apiSteps[i];
+                  if (typeof csvVal === "string" && csvVal.trim().length > 0) {
+                    try {
+                      if (fn(csvVal) === false) failTabs.push(`${label} (EMPTY_OR_FORMAT)`);
+                      else okTabs.push(label);
+                    } catch (e) {
+                      failTabs.push(`${label} (${e && e.message ? e.message : "PARSE_ERR"})`);
+                    }
+                  } else {
+                    failTabs.push(`${label} (EMPTY)`);
+                  }
+                }
+                if (Array.isArray(data.portalLinks) && data.portalLinks.length > 0) {
+                  if (applyPortalLinksFromApi(data.portalLinks)) okTabs.push("Portal Kerja");
+                  else failTabs.push("Portal Kerja (EMPTY)");
+                }
+                apiSucceeded = okTabs.length > 0;
+              } catch (apiErr) {
+                if (attempt === 0) await new Promise((r) => setTimeout(r, 700));
+              } finally {
+                if (timer) clearTimeout(timer);
+              }
+            }
+          }
+
+          if (!apiSucceeded) {
+            okTabs.length = 0;
+            failTabs.length = 0;
+          // Fallback Step 1: fetch & apply COLLECT DATA first so ACTIVE_YEAR & ACTIVE_MONTH update before MSR/SPW parse!
           const primaryTask = tasks[0];
           try {
             const pText = await fetchFreshCsv(primaryTask.url);
@@ -7780,6 +7855,8 @@
               failTabs.push(`${restTasks[idx].name} (${reason})`);
             }
           });
+
+          } // end fallback if (!apiSucceeded)
 
           // Render EVERYTHING once after all sheets finish updating (keeps all numbers uniform)
           refreshAllDashboard();
@@ -8244,6 +8321,46 @@
 
     function savePortalLinks() {
       try { localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(portalLinks)); } catch (e) {}
+    }
+
+    function applyPortalLinksFromApi(apiLinks) {
+      if (!Array.isArray(apiLinks) || apiLinks.length === 0) return false;
+      const norm = (v) => String(v || "").replace(/\u00a0/g, " ").trim().toLowerCase();
+      const knownByTitle = new Map();
+      const knownById = new Map();
+      (DEFAULT_PORTAL_LINKS || []).concat(portalLinks || []).forEach((it) => {
+        if (it && it.url && /^https?:\/\//i.test(it.url)) {
+          if (it.title) knownByTitle.set(norm(it.title), it.url);
+          if (it.id) knownById.set(norm(it.id), it.url);
+        }
+      });
+      const mapped = [];
+      for (let i = 0; i < apiLinks.length; i++) {
+        const raw = apiLinks[i];
+        if (!raw) continue;
+        const title = String(raw.title || "").trim();
+        if (!title) continue;
+        const id = String(raw.id || ("pk_" + norm(title).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""))).trim();
+        let url = String(raw.url || "").trim();
+        if (!/^https?:\/\//i.test(url)) {
+          url = knownById.get(norm(id)) || knownByTitle.get(norm(title)) || "";
+        }
+        const rawRule = norm(raw.access || raw.rule || "bebas");
+        const rule = rawRule.includes("rahman") ? "Hanya Rahman" : (rawRule.includes("digimap") ? "Hanya Digimap" : "Bebas");
+        mapped.push({
+          id: id,
+          title: title,
+          url: url,
+          category: String(raw.category || "Daily").trim() || "Daily",
+          desc: String(raw.desc || "").trim(),
+          rule: rule
+        });
+      }
+      if (mapped.length === 0) return false;
+      portalLinks = mapped;
+      savePortalLinks();
+      if (typeof renderPortalLinks === "function") renderPortalLinks();
+      return true;
     }
 
     function applyPortalCsv(csvText) {
