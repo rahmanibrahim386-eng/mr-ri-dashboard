@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-083000" />
+  <meta name="app-build" content="20261230-105500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -310,10 +310,10 @@
     /* ============== iOS LIQUID GLASS UI ============== */
     @media screen {
       html[data-glass="on"] {
-        --glass-bg: rgba(255, 255, 255, 0.66);
-        --glass-bg-soft: rgba(248, 250, 252, 0.52);
-        --glass-header: rgba(255, 255, 255, 0.68);
-        --glass-border: rgba(255, 255, 255, 0.72);
+        --glass-bg: rgba(255, 255, 255, 0.36);
+        --glass-bg-soft: rgba(248, 250, 252, 0.24);
+        --glass-header: rgba(255, 255, 255, 0.38);
+        --glass-border: rgba(255, 255, 255, 0.58);
         --glass-edge: rgba(15, 23, 42, 0.08);
         --glass-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
         --glass-aurora:
@@ -322,41 +322,41 @@
           radial-gradient(55rem 42rem at 50% 98%, rgba(52, 211, 153, 0.16), transparent 60%);
       }
       html[data-theme="ocean"][data-glass="on"] {
-        --glass-bg: rgba(255, 255, 255, 0.64);
-        --glass-header: rgba(242, 247, 253, 0.68);
+        --glass-bg: rgba(255, 255, 255, 0.34);
+        --glass-header: rgba(242, 247, 253, 0.38);
         --glass-aurora:
           radial-gradient(60rem 40rem at 10% -5%, rgba(14, 165, 233, 0.30), transparent 55%),
           radial-gradient(50rem 36rem at 90% 8%, rgba(59, 130, 246, 0.24), transparent 55%),
           radial-gradient(55rem 42rem at 50% 95%, rgba(45, 212, 191, 0.18), transparent 60%);
       }
       html[data-theme="emerald"][data-glass="on"] {
-        --glass-bg: rgba(255, 255, 255, 0.66);
-        --glass-header: rgba(242, 250, 246, 0.68);
+        --glass-bg: rgba(255, 255, 255, 0.36);
+        --glass-header: rgba(242, 250, 246, 0.38);
         --glass-aurora:
           radial-gradient(60rem 40rem at 12% -5%, rgba(16, 185, 129, 0.26), transparent 55%),
           radial-gradient(50rem 36rem at 88% 8%, rgba(45, 212, 191, 0.22), transparent 55%),
           radial-gradient(55rem 42rem at 50% 96%, rgba(132, 204, 22, 0.14), transparent 60%);
       }
       html[data-theme="warm"][data-glass="on"] {
-        --glass-bg: rgba(255, 252, 246, 0.68);
-        --glass-header: rgba(255, 250, 242, 0.72);
+        --glass-bg: rgba(255, 252, 246, 0.38);
+        --glass-header: rgba(255, 250, 242, 0.40);
         --glass-aurora:
           radial-gradient(60rem 40rem at 10% -5%, rgba(251, 146, 60, 0.22), transparent 55%),
           radial-gradient(50rem 36rem at 90% 6%, rgba(244, 114, 182, 0.16), transparent 55%),
           radial-gradient(55rem 42rem at 50% 96%, rgba(250, 204, 21, 0.18), transparent 60%);
       }
       html[data-theme="lavender"][data-glass="on"] {
-        --glass-bg: rgba(255, 255, 255, 0.65);
-        --glass-header: rgba(247, 244, 253, 0.68);
+        --glass-bg: rgba(255, 255, 255, 0.35);
+        --glass-header: rgba(247, 244, 253, 0.38);
         --glass-aurora:
           radial-gradient(60rem 40rem at 10% -5%, rgba(168, 85, 247, 0.24), transparent 55%),
           radial-gradient(50rem 36rem at 90% 6%, rgba(236, 72, 153, 0.18), transparent 55%),
           radial-gradient(55rem 42rem at 50% 96%, rgba(99, 102, 241, 0.18), transparent 60%);
       }
       html[data-theme="dark"][data-glass="on"] {
-        --glass-bg: rgba(17, 27, 46, 0.62);
-        --glass-bg-soft: rgba(22, 34, 56, 0.50);
-        --glass-header: rgba(15, 23, 42, 0.66);
+        --glass-bg: rgba(15, 23, 42, 0.34);
+        --glass-bg-soft: rgba(22, 34, 56, 0.24);
+        --glass-header: rgba(15, 23, 42, 0.38);
         --glass-border: rgba(255, 255, 255, 0.14);
         --glass-edge: rgba(255, 255, 255, 0.08);
         --glass-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
@@ -373,8 +373,8 @@
 
       html[data-glass="on"] header {
         background-color: var(--glass-header) !important;
-        backdrop-filter: blur(22px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        backdrop-filter: blur(28px) saturate(195%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
         border-bottom: 1px solid var(--glass-border) !important;
         box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.16), inset 0 -1px 0 var(--glass-edge) !important;
       }
@@ -384,8 +384,8 @@
       html[data-glass="on"] .card:not(#madingPrintArea):not(#madingPrintArea *),
       html[data-glass="on"] #menuDropdownPanel {
         background-color: var(--glass-bg) !important;
-        backdrop-filter: blur(18px) saturate(170%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+        backdrop-filter: blur(24px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
         border-color: var(--glass-border) !important;
         box-shadow: var(--glass-shadow) !important;
       }
@@ -420,6 +420,296 @@
         -webkit-backdrop-filter: none !important;
         box-shadow: none !important;
       }
+    }
+  
+
+      /* === iOS 26 LIQUID GLASS ENHANCEMENT (SPECULAR RIM + LENS BEVEL) === */
+      html[data-glass="on"]:not([data-theme="dark"]) {
+        --glass-bg: linear-gradient(155deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.42) 48%, rgba(255,255,255,0.58) 100%);
+        --glass-rim:
+          0 0 0 0.75px rgba(15, 23, 42, 0.08),
+          0 10px 28px -10px rgba(15, 23, 42, 0.14),
+          0 2px 6px rgba(15, 23, 42, 0.05),
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+          inset 0 -1px 1px rgba(15, 23, 42, 0.06),
+          inset 1px 0 0 rgba(255, 255, 255, 0.65),
+          inset -1px 0 0 rgba(255, 255, 255, 0.45);
+        --glass-pill-bg: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.58) 100%);
+        --glass-pill-shadow:
+          0 0 0 0.75px rgba(15, 23, 42, 0.08),
+          0 6px 18px -6px rgba(15, 23, 42, 0.13),
+          inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
+          inset 0 -1px 0.5px rgba(15, 23, 42, 0.06);
+      }
+      html[data-glass="on"][data-theme="dark"] {
+        --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.12) 0%, rgba(15,23,42,0.42) 45%, rgba(255,255,255,0.08) 100%);
+        --glass-rim:
+          0 0 0 0.75px rgba(255, 255, 255, 0.20),
+          0 16px 38px -12px rgba(0, 0, 0, 0.72),
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.20),
+          inset 1.2px 0 1px rgba(255, 255, 255, 0.22),
+          inset -1.2px 0 1px rgba(255, 255, 255, 0.16);
+        --glass-pill-bg: linear-gradient(145deg, rgba(255,255,255,0.18) 0%, rgba(15,23,42,0.48) 55%, rgba(255,255,255,0.10) 100%);
+        --glass-pill-shadow:
+          0 0 0 0.75px rgba(255, 255, 255, 0.26),
+          0 10px 26px -8px rgba(0, 0, 0, 0.65),
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.50),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+      }
+
+      /* Floating frosted cards with curved specular rim (matches iOS 26 reference) */
+      html[data-glass="on"] .bg-white.rounded-2xl:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] .bg-white.rounded-3xl:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] .card:not(#madingPrintArea):not(#madingPrintArea *),
+      html[data-glass="on"] #menuDropdownPanel {
+        background: var(--glass-bg) !important;
+        backdrop-filter: blur(28px) saturate(200%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+        border: 1px solid transparent !important;
+        border-radius: 24px !important;
+        box-shadow: var(--glass-rim) !important;
+      }
+
+      /* Floating glass header pill bar */
+      html[data-glass="on"] header {
+        background: var(--glass-pill-bg) !important;
+        backdrop-filter: blur(30px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(210%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
+        box-shadow: var(--glass-pill-shadow) !important;
+      }
+      html[data-glass="on"][data-theme="dark"] header {
+        border-bottom-color: rgba(255, 255, 255, 0.18) !important;
+      }
+
+      /* Pill-shaped glass action buttons in header & dropdown */
+      html[data-glass="on"] header button,
+      html[data-glass="on"] #menuDropdownBtn,
+      html[data-glass="on"] #portalNavBtn,
+      html[data-glass="on"] #syncNavBtn,
+      html[data-glass="on"] #pdfNavBtn {
+        border-radius: 9999px !important;
+        backdrop-filter: blur(20px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+        box-shadow:
+          0 4px 14px -4px rgba(15, 23, 42, 0.28),
+          inset 0 1.25px 0.5px rgba(255, 255, 255, 0.55),
+          inset 0 -1px 0.5px rgba(0, 0, 0, 0.12) !important;
+      }
+
+      /* Soft wavy light streaks behind dark glass (matches App Library reference) */
+      html[data-glass="on"][data-theme="dark"] body {
+        background-color: #07090e !important;
+        background-image:
+          repeating-linear-gradient(
+            -32deg,
+            transparent 0px,
+            transparent 68px,
+            rgba(255, 255, 255, 0.085) 68px,
+            rgba(255, 255, 255, 0.015) 118px,
+            transparent 150px
+          ),
+          radial-gradient(60rem 40rem at 10% -5%, rgba(56, 189, 248, 0.22), transparent 55%),
+          radial-gradient(50rem 36rem at 92% 6%, rgba(139, 92, 246, 0.18), transparent 55%),
+          radial-gradient(55rem 42rem at 50% 96%, rgba(16, 185, 129, 0.14), transparent 60%) !important;
+        background-attachment: fixed !important;
+      }
+
+      /* Inner frosted sub-tiles inside cards */
+      html[data-glass="on"]:not([data-theme="dark"]) .card .bg-slate-50:not(#madingPrintArea *) {
+        background: rgba(255, 255, 255, 0.44) !important;
+        border-color: rgba(255, 255, 255, 0.72) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px -4px rgba(15, 23, 42, 0.06) !important;
+      }
+      html[data-glass="on"][data-theme="dark"] .card .bg-slate-50:not(#madingPrintArea *) {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+      }
+
+      /* High-readability frosted glass for floating dropdown menu & modals (blur heavy + translucent yet crisp text) */
+      html[data-glass="on"]:not([data-theme="dark"]) #menuDropdownPanel {
+        background: linear-gradient(160deg, rgba(255,255,255,0.82) 0%, rgba(248,250,252,0.74) 55%, rgba(255,255,255,0.80) 100%) !important;
+        backdrop-filter: blur(40px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(210%) !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) #menuDropdownPanel button,
+      html[data-glass="on"]:not([data-theme="dark"]) #menuDropdownPanel a {
+        background-color: rgba(255, 255, 255, 0.80) !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) #menuDropdownPanel button:hover,
+      html[data-glass="on"]:not([data-theme="dark"]) #menuDropdownPanel a:hover {
+        background-color: rgba(255, 255, 255, 0.96) !important;
+      }
+      html[data-glass="on"][data-theme="dark"] #menuDropdownPanel {
+        background: linear-gradient(160deg, rgba(15,23,42,0.84) 0%, rgba(17,27,46,0.76) 55%, rgba(15,23,42,0.82) 100%) !important;
+        backdrop-filter: blur(40px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(210%) !important;
+      }
+      html[data-glass="on"][data-theme="dark"] #menuDropdownPanel button,
+      html[data-glass="on"][data-theme="dark"] #menuDropdownPanel a {
+        background-color: rgba(30, 41, 59, 0.72) !important;
+      }
+      html[data-glass="on"][data-theme="dark"] #menuDropdownPanel button:hover,
+      html[data-glass="on"][data-theme="dark"] #menuDropdownPanel a:hover {
+        background-color: rgba(51, 65, 85, 0.88) !important;
+      }
+
+      /* ============== UNIVERSAL TEXT CONTRAST GUARANTEE (LIGHT & DARK GLASS) ============== */
+      /* Light themes: deepen muted labels so text stays razor-sharp over translucent glass */
+      html[data-glass="on"]:not([data-theme="dark"]) .text-slate-500:not(#madingPrintArea *):not(#pdfMonthlyReport *):not(.bg-slate-900 *) {
+        color: #334155 !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) .text-slate-400:not(#madingPrintArea *):not(#pdfMonthlyReport *):not(.bg-slate-900 *) {
+        color: #475569 !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) .text-slate-900:not(#madingPrintArea *):not(#pdfMonthlyReport *) {
+        color: #0f172a !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) .text-slate-800:not(#madingPrintArea *):not(#pdfMonthlyReport *) {
+        color: #1e293b !important;
+      }
+      html[data-glass="on"]:not([data-theme="dark"]) .card:not(#madingPrintArea *):not(#pdfMonthlyReport *) {
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      /* Keep dark hero banners/buttons inside light mode pure white text */
+      html[data-glass="on"]:not([data-theme="dark"]) .bg-slate-900,
+      html[data-glass="on"]:not([data-theme="dark"]) .bg-slate-900 .text-white,
+      html[data-glass="on"]:not([data-theme="dark"]) .bg-blue-600,
+      html[data-glass="on"]:not([data-theme="dark"]) .bg-emerald-600,
+      html[data-glass="on"]:not([data-theme="dark"]) .bg-rose-600 {
+        color: #ffffff !important;
+        text-shadow: none !important;
+      }
+
+      /* Dark theme (Malam): brighten EVERY muted & semantic accent text over smoked glass */
+      html[data-theme="dark"] .text-slate-900:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #f8fafc !important; }
+      html[data-theme="dark"] .text-slate-800:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #f1f5f9 !important; }
+      html[data-theme="dark"] .text-slate-700:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #e2e8f0 !important; }
+      html[data-theme="dark"] .text-slate-600:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #cbd5e1 !important; }
+      html[data-theme="dark"] .text-slate-500:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #cbd5e1 !important; }
+      html[data-theme="dark"] .text-slate-400:not(#madingPrintArea *):not(#pdfMonthlyReport *) { color: #b8c7d9 !important; }
+
+      html[data-theme="dark"] .text-blue-600:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-blue-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-blue-800:not(#madingPrintArea *) { color: #93c5fd !important; }
+
+      html[data-theme="dark"] .text-emerald-600:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-emerald-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-emerald-800:not(#madingPrintArea *) { color: #6ee7b7 !important; }
+
+      html[data-theme="dark"] .text-amber-600:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-amber-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-amber-800:not(#madingPrintArea *) { color: #fcd34d !important; }
+
+      html[data-theme="dark"] .text-rose-600:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-rose-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-rose-800:not(#madingPrintArea *) { color: #fda4af !important; }
+
+      html[data-theme="dark"] .text-indigo-600:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-indigo-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-purple-700:not(#madingPrintArea *),
+      html[data-theme="dark"] .text-violet-700:not(#madingPrintArea *) { color: #c4b5fd !important; }
+
+      /* Soft tinted badges & pills in dark mode stay legible */
+      html[data-theme="dark"] .bg-blue-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-blue-100:not(#madingPrintArea *) { background-color: rgba(59, 130, 246, 0.22) !important; }
+      html[data-theme="dark"] .bg-emerald-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-emerald-100:not(#madingPrintArea *) { background-color: rgba(16, 185, 129, 0.22) !important; }
+      html[data-theme="dark"] .bg-amber-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-amber-100:not(#madingPrintArea *) { background-color: rgba(245, 158, 11, 0.22) !important; }
+      html[data-theme="dark"] .bg-rose-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-rose-50\/70:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-rose-100:not(#madingPrintArea *) { background-color: rgba(244, 63, 94, 0.22) !important; }
+      html[data-theme="dark"] .bg-indigo-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-purple-50:not(#madingPrintArea *) { background-color: rgba(139, 92, 246, 0.22) !important; }
+
+      html[data-theme="dark"] input:not(#madingPrintArea *),
+      html[data-theme="dark"] select:not(#madingPrintArea *),
+      html[data-theme="dark"] textarea:not(#madingPrintArea *) {
+        color: #f8fafc !important;
+        background-color: rgba(15, 23, 42, 0.72) !important;
+        border-color: rgba(255, 255, 255, 0.22) !important;
+      }
+      html[data-theme="dark"] input::placeholder,
+      html[data-theme="dark"] textarea::placeholder {
+        color: #94a3b8 !important;
+      }
+      html[data-theme="dark"] select option {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+      }
+      html[data-theme="dark"] table thead th:not(#madingPrintArea *) {
+        color: #e2e8f0 !important;
+      }
+      html[data-theme="dark"] table tbody td:not(#madingPrintArea *) {
+        color: #f1f5f9;
+      }
+    /* ============== WATER DROPLET RIPPLE EFFECT (TETESAN AIR) ============== */
+    @media screen {
+      .water-ripple-host {
+        position: relative !important;
+        overflow: hidden !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .water-droplet-ripple {
+        position: absolute;
+        border-radius: 9999px;
+        pointer-events: none;
+        transform: scale(0);
+        opacity: 0.92;
+        background: radial-gradient(
+          circle at 38% 35%,
+          rgba(255, 255, 255, 0.92) 0%,
+          rgba(186, 230, 253, 0.52) 28%,
+          rgba(255, 255, 255, 0.22) 55%,
+          rgba(56, 189, 248, 0.10) 76%,
+          transparent 100%
+        );
+        box-shadow:
+          inset 0 0 0 1.5px rgba(255, 255, 255, 0.80),
+          0 0 12px rgba(125, 211, 252, 0.45);
+        animation: waterDropletWave 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        z-index: 40;
+      }
+      html[data-theme="dark"] .water-droplet-ripple {
+        background: radial-gradient(
+          circle at 38% 35%,
+          rgba(224, 242, 254, 0.65) 0%,
+          rgba(56, 189, 248, 0.38) 32%,
+          rgba(147, 197, 253, 0.16) 58%,
+          transparent 100%
+        );
+        box-shadow:
+          inset 0 0 0 1.5px rgba(186, 230, 253, 0.55),
+          0 0 14px rgba(56, 189, 248, 0.40);
+      }
+      @keyframes waterDropletWave {
+        0% {
+          transform: scale(0.08);
+          opacity: 0.95;
+        }
+        45% {
+          opacity: 0.68;
+        }
+        100% {
+          transform: scale(2.85);
+          opacity: 0;
+        }
+      }
+      button, [role="button"], .tab-btn, #menuDropdownPanel a, #menuDropdownPanel button {
+        transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 180ms ease;
+      }
+      button:active, [role="button"]:active, .tab-btn:active, #menuDropdownPanel a:active, #menuDropdownPanel button:active {
+        transform: scale(0.965);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .water-droplet-ripple { display: none !important; }
+      }
+    }
+    @media print {
+      .water-droplet-ripple { display: none !important; }
     }
   </style>
 </head>
@@ -8190,6 +8480,29 @@
         if (!btn) return;
         applyGlass(btn.getAttribute("data-set-glass"), true);
       });
+    })();
+  </script>
+  <script>
+    (function initWaterDropletRipple() {
+      const SEL = "button, [role='button'], .tab-btn, #menuDropdownPanel a, #menuDropdownPanel button, a.rounded-lg, a.rounded-xl";
+      document.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        const target = e.target && e.target.closest ? e.target.closest(SEL) : null;
+        if (!target || target.disabled) return;
+        if (target.closest("#madingPrintArea") || target.closest("#pdfMonthlyReport")) return;
+        const rect = target.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        target.classList.add("water-ripple-host");
+        const size = Math.max(rect.width, rect.height) * 0.95;
+        const dot = document.createElement("span");
+        dot.className = "water-droplet-ripple";
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(e.clientX - rect.left) - size / 2}px`;
+        dot.style.top = `${(e.clientY - rect.top) - size / 2}px`;
+        target.appendChild(dot);
+        setTimeout(() => { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 720);
+      }, { passive: true });
     })();
   </script>
 </body>
