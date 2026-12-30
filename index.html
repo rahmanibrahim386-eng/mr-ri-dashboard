@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-082000" />
+  <meta name="app-build" content="20261230-083000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -2823,7 +2823,13 @@
       const qUnits = (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP.Qoala && UNIT_SELLOUT_MAP.Qoala.qty > 0)
         ? UNIT_SELLOUT_MAP.Qoala.qty
         : (TEAM_DATA || []).reduce((a, s) => a + Number(s.qoalaQty || 0), 0);
-      const devUnits = (TEAM_DATA || []).reduce((a, s) => a + Number(s.mac || 0) + Number(s.ipad || 0) + Number(s.iphone || 0) + Number(s.aw || 0), 0);
+      let devUnits = (TEAM_DATA || []).reduce((a, s) => a + Number(s.mac || 0) + Number(s.ipad || 0) + Number(s.iphone || 0) + Number(s.aw || 0), 0);
+      if (devUnits <= 0 && typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
+        devUnits = Number(UNIT_SELLOUT_MAP.Mac?.qty || 0) + Number(UNIT_SELLOUT_MAP.iPad?.qty || 0) + Number(UNIT_SELLOUT_MAP.iPhone?.qty || 0) + Number(UNIT_SELLOUT_MAP["Apple Watch"]?.qty || 0);
+      }
+      if (devUnits <= 0 && Array.isArray(LOB_DATA)) {
+        devUnits = LOB_DATA.filter((l) => ["Mac", "iPad", "iPhone", "Apple Watch"].includes(l.name)).reduce((a, l) => a + Number(l.sold || 0), 0);
+      }
       const avgQoalaAR = devUnits > 0 ? (qUnits / devUnits) * 100 : 0;
 
       const elQRev = document.getElementById("vasQoalaRev");
@@ -7007,27 +7013,37 @@
       const lobByName = {};
       const vasByName = {};
 
-      // Locate LOB table header ("NAME" in col K and "Mac" in col L)
+      // Locate LOB table header flexibly (handles gviz merged header rows like "LOB PERFOMANCE NAME")
       let lobStart = -1;
       for (let r = 0; r < Math.min(rows.length, 25); r++) {
         const c = rows[r];
-        if (c && normName(c[10]) === "name" && normName(c[11]) === "mac") { lobStart = r + 1; break; }
+        if (c && normName(c[10]).includes("name") && normName(c[11]).includes("mac")) { lobStart = r + 1; break; }
       }
-      if (lobStart === -1) lobStart = 3;
-      for (let r = lobStart; r < Math.min(rows.length, lobStart + 16); r++) {
+      // Fallback: scan directly for staff names in col K (first 20 rows)
+      if (lobStart === -1) {
+        const knownKeys = (TEAM_DATA || []).map((t) => normName(t.name));
+        for (let r = 0; r < Math.min(rows.length, 20); r++) {
+          const k = normName(rows[r] && rows[r][10]);
+          if (k && (knownKeys.includes(k) || k.includes("virginia") || k.includes("daniela") || k.includes("rangga") || k.includes("elang") || k.includes("jonathan"))) {
+            lobStart = r;
+            break;
+          }
+        }
+      }
+      if (lobStart === -1) lobStart = 1;
+      for (let r = lobStart; r < Math.min(rows.length, lobStart + 18); r++) {
         const c = rows[r];
-        if (!c || c.length < 17) continue;
+        if (!c || c.length < 16) continue;
         const key = normName(c[10]);
-        if (key === "total" || key.startsWith("target lob")) break;
-        if (!key || key === "name") continue;
-        lobByName[key] = {
-          mac: parseIdNumber(c[11]) || 0,
-          ipad: parseIdNumber(c[12]) || 0,
-          iphone: parseIdNumber(c[13]) || 0,
-          aw: parseIdNumber(c[14]) || 0,
-          airpods: parseIdNumber(c[15]) || 0,
-          units: parseIdNumber(c[16]) || 0
-        };
+        if (key === "total" || key.startsWith("target lob") || key.startsWith("acv")) break;
+        if (!key || key === "name" || key.includes("lob perfomance")) continue;
+        const mV = parseIdNumber(c[11]) || 0;
+        const ipV = parseIdNumber(c[12]) || 0;
+        const ihV = parseIdNumber(c[13]) || 0;
+        const awV = parseIdNumber(c[14]) || 0;
+        const apV = parseIdNumber(c[15]) || 0;
+        const uV = (c.length > 16 && !Number.isNaN(parseIdNumber(c[16]))) ? parseIdNumber(c[16]) : (mV + ipV + ihV + awV + apV);
+        lobByName[key] = { mac: mV, ipad: ipV, iphone: ihV, aw: awV, airpods: apV, units: uV };
       }
 
       // Locate QOALA & PROVIDER table header ("NAME" in col W, "Target" in col X, "KLA" / "Qty" in col Z)
@@ -7070,7 +7086,7 @@
       let teamStart = -1;
       for (let r = 0; r < Math.min(rows.length, 15); r++) {
         const c = rows[r];
-        if (c && normName(c[22]) === "name" && normName(c[24]).includes("target")) { teamStart = r + 1; break; }
+        if (c && normName(c[22]).includes("name") && normName(c[24]).includes("target")) { teamStart = r + 1; break; }
       }
       if (teamStart === -1) teamStart = 3;
 
@@ -7084,7 +7100,10 @@
         const tgt = parseIdNumber(c[24]);
         if (!key || key === "name" || Number.isNaN(tgt) || tgt <= 0) continue;
         const ach = parseIdNumber(c[25]) || 0;
-        const lObj = lobByName[key] || { mac: 0, ipad: 0, iphone: 0, aw: 0, airpods: 0, units: 0 };
+        const lParsed = lobByName[key];
+        const lObj = (lParsed && (lParsed.units > 0 || lParsed.mac > 0 || lParsed.ipad > 0 || lParsed.iphone > 0 || lParsed.aw > 0 || lParsed.airpods > 0))
+          ? lParsed
+          : (prevStaff && prevStaff.units > 0 ? { mac: prevStaff.mac || 0, ipad: prevStaff.ipad || 0, iphone: prevStaff.iphone || 0, aw: prevStaff.aw || 0, airpods: prevStaff.airpods || 0, units: prevStaff.units || 0 } : (lParsed || { mac: 0, ipad: 0, iphone: 0, aw: 0, airpods: 0, units: 0 }));
         const vObj = vasByName[key] || { qoalaTarget: 0, qoalaVal: 0, qoalaQty: 0, qoalaAch: 0, qoalaAR: 0, provTarget: 0, provVal: 0, provQty: 0, provAch: 0 };
         const cid = canonicalStaffId(nm);
         const prevStaff = (TEAM_DATA || []).find((x) => x.id === cid) || {};
