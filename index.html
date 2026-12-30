@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261230-120000" />
+  <meta name="app-build" content="20261230-223500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -7849,7 +7849,328 @@
     // ============== PORTAL KERJA ==============
     const PORTAL_STORAGE_KEY = "m268_portal_links_v2";
     const GS_PORTAL_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_LOGIN_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("Portal Kerja ")}`;
-    const DEFAULT_PORTAL_LINKS = [{"id": "pk_gs_2", "title": "Data Toko M268", "url": "https://onedrive.live.com/shared?id=%2Fpersonal%2F92f41ddf8a805e1b%2FDocuments%2FM268%20DIGIMAP&listurl=%2Fpersonal%2F92f41ddf8a805e1b%2FDocuments&ithint=folder&migratedtospo=true&ga=1", "category": "Data File", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_3", "title": "Checklist Staff", "url": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=iAw5Rakbn0eYpYaKADRxViLPeMbXQLFAq1sSF1MM5W5UNllBN0pNR0xRVEhISEdBRUw4REZUUzcxRi4u&route=shorturl", "category": "Form", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_4", "title": "Checklist Spv", "url": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=iAw5Rakbn0eYpYaKADRxViLPeMbXQLFAq1sSF1MM5W5URVI3NFRPV0Q4UU4wUDE2RkcxSDJNVjNQWC4u&route=shorturl", "category": "Form", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_5", "title": "Calculator Promo Apple", "url": "https://calculator-promo-apple.vercel.app/", "category": "MapTech", "desc": "Link calculator", "rule": "Hanya Digimap"}, {"id": "pk_gs_6", "title": "Master Link Trainer", "url": "https://ztevejob.github.io/Portal-Retail/", "category": "MapTech", "desc": "kumpulan link trainer", "rule": "Hanya Digimap"}, {"id": "pk_gs_7", "title": "performancehub", "url": "https://www.activityperformancehub.my.id/", "category": "MapTech", "desc": "KPI store akses SPV dan ST", "rule": "Hanya Digimap"}, {"id": "pk_gs_8", "title": "Submit OPS", "url": "https://ztevejob.github.io/ops/", "category": "MapTech", "desc": "Saling remainder untuk OPS", "rule": "Hanya Digimap"}, {"id": "pk_gs_9", "title": "Submit LOB Champion", "url": "https://ztevejob.github.io/LOB-Champion/", "category": "MapTech", "desc": "Pastikan di kerjakan dan isi trecker", "rule": "Hanya Digimap"}, {"id": "pk_gs_10", "title": "Submit EMS", "url": "https://ztevejob.github.io/ems/", "category": "MapTech", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_11", "title": "MSR Pak Syarif", "url": "https://docs.google.com/spreadsheets/d/1cJoiRsgzAQB_FpWJUBbzj2LHYQZu2EsU6HS-03latwk/edit?gid=1231070660", "category": "MapTech", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_12", "title": "Darwin Box web", "url": "https://map.darwinbox.com/user/login", "category": "MapTech", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_13", "title": "Store Force", "url": "https://maptech.storeforce.com/app/", "category": "MapTech", "desc": "Akun Rahman", "rule": "Hanya Digimap"}, {"id": "pk_gs_14", "title": "Stote Force ESS", "url": "https://maptech.storeforce.com/ess/", "category": "MapTech", "desc": "Akun Masing-Masing", "rule": "Hanya Digimap"}, {"id": "pk_gs_15", "title": "Link Demo Unit", "url": "https://idmsa.apple.com/IDMSWebAuth/signin?appIdKey=86a0bdd9680793c8a66735594f50f701edb36b88b45c100ee8b7076a73358c67&baseURL=https://demounit.apple.com/help/Apps/StoreFront&rv=1", "category": "MapTech", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_gs_16", "title": "Apple Sales Coach", "url": "https://salescoach.apple.com/signin?path=%2F&baseURL=https:%2F%2Fsalescoach.apple.com%2F&accountName=null", "category": "MapTech", "desc": "", "rule": "Hanya Digimap"}, {"id": "pk_login_gs", "title": "Mr.Ri Data Login Dashboard", "url": "https://docs.google.com/spreadsheets/d/1kERSZy0rtCl8rgnBpxtI-qTq3hecqxjo1CYMLEgnf7Q/edit?usp=drivesdk&ouid=114323914082695702206", "category": "Operasional", "desc": "Pengelolaan akun login & hak akses dashboard", "rule": "Hanya Rahman"}, {"id": "pk_gs_18", "title": "Online Store Digimap", "url": "https://www.digimap.co.id/", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_19", "title": "Web Mitracare", "url": "https://mitracare.com/cekservice/", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_20", "title": "Kredivo Seller", "url": "https://seller.kredivo.com/login", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_21", "title": "HomeCredit Seller", "url": "https://mitra.homecredit.co.id/partnerportal/login", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_22", "title": "Midtrans Dashboard", "url": "https://dashboard.midtrans.com/login?step=credentials", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_23", "title": "Qoala Dashboard", "url": "https://portal.qoala.app/dashboard", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_24", "title": "Qoala Claim", "url": "https://customer.qoala.app/id-en/login", "category": "Operasional", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_25", "title": "Digipos", "url": "https://digipos.telkomsel.com/digipos/login", "category": "Operasional", "desc": "Web Regis Tsel", "rule": "Bebas"}, {"id": "pk_gs_26", "title": "Jne Request", "url": "https://css.jne.co.id/login", "category": "Operasional", "desc": "Authenticator di Rahman", "rule": "Bebas"}, {"id": "pk_m268_main", "title": "M268 R Dashboard", "url": "https://docs.google.com/spreadsheets/d/1lsezYCNYvMgLtgn2o1EJ6e_xe0MpIQfb2jic5ay0yUk/edit?usp=drivesdk&ouid=114323914082695702206", "category": "Spreadsheet", "desc": "Spreadsheet utama target, revenue, tim sales & VAS", "rule": "Hanya Digimap"}, {"id": "pk_data_lob", "title": "DATA LOB M268", "url": "https://docs.google.com/spreadsheets/d/1McSL6lpZ8qARiE-tQ5RBQuoAd6NY-lGrNp8OQINBVJc/edit?usp=drivesdk&ouid=114323914082695702206", "category": "Spreadsheet", "desc": "Target & performa penjualan per LOB (TW vs LW)", "rule": "Hanya Digimap"}, {"id": "pk_form_collect", "title": "Mr.Ri Data Form Collect", "url": "https://docs.google.com/spreadsheets/d/11-HMrGEX5Oo62GYKO0PYGKeMoeCg5lW80_FVclvOSfE/edit?usp=drivesdk&ouid=114323914082695702206", "category": "Spreadsheet", "desc": "Data BNPL, Trade-In, Claim Warranty & Base Cust", "rule": "Bebas"}, {"id": "pk_roster", "title": "Roster M268", "url": "https://docs.google.com/spreadsheets/d/1Ae-DuL1m4_Yi_EF-vX6hNT706MmLvNZYv-qmlDZkW80/edit?usp=drivesdk&ouid=114323914082695702206", "category": "Spreadsheet", "desc": "Jadwal shift tim, public holiday & schedule training", "rule": "Bebas"}, {"id": "pk_gs_31", "title": "Detail Incentive", "url": "https://docs.google.com/spreadsheets/d/1JWbYt8hPnJ0RthP8zdPY5RfUE1COBKsEC7hA9bKS9w0/edit?gid=0", "category": "Spreadsheet", "desc": "rajin cek jika belum ada berarti HO belum kirim", "rule": "Hanya Digimap"}, {"id": "pk_gs_32", "title": "Data SO M268", "url": "https://docs.google.com/spreadsheets/d/1wWK_qz2ZJlQUOGBn5Q-eX4laNsmrOnab0RoFQuFdcLc/edit?gid=84730870", "category": "Spreadsheet", "desc": "Buat sebulan sekali untuk audit stock", "rule": "Hanya Digimap"}, {"id": "pk_gs_33", "title": "Input data Base", "url": "https://forms.gle/5kbGBN2NX9769GPE9", "category": "Form", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_34", "title": "Input BNPL", "url": "https://forms.gle/B7TGeDnid2a369Vo6", "category": "Form", "desc": "", "rule": "Bebas"}, {"id": "pk_gs_35", "title": "Input Data Claim", "url": "https://forms.gle/icNuz5cxzb6jvJDG7", "category": "Form", "desc": "Transaksi BNPL dan tradein di input setiap hari", "rule": "Bebas"}, {"id": "pk_gs_36", "title": "Input New Member", "url": "https://docs.google.com/forms/d/e/1FAIpQLSfEcF7CjdStYwl6lfqPAEs2d6U5Wm-DTPjc5m1p1U5iJPdzpw/viewform", "category": "Form", "desc": "Isi setiap new member", "rule": "Bebas"}];
+    const DEFAULT_PORTAL_LINKS = [
+  {
+    "id": "pk_submit_ops",
+    "title": "Submit OPS",
+    "url": "https://ztevejob.github.io/ops/",
+    "category": "Daily",
+    "desc": "Saling remainder untuk OPS",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_submit_lob_champion",
+    "title": "Submit LOB Champion",
+    "url": "https://ztevejob.github.io/LOB-Champion/",
+    "category": "Daily",
+    "desc": "Pastikan di kerjakan dan isi trecker",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_submit_ems",
+    "title": "Submit EMS",
+    "url": "https://ztevejob.github.io/ems/",
+    "category": "Daily",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_msr_pak_syarif",
+    "title": "MSR Pak Syarif",
+    "url": "https://docs.google.com/spreadsheets/d/1cJoiRsgzAQB_FpWJUBbzj2LHYQZu2EsU6HS-03latwk/edit?gid=1231070660",
+    "category": "Daily",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_uploader",
+    "title": "Uploader M268",
+    "url": "https://script.google.com/macros/s/AKfycbyFxJ1Iv8ie6B2Up_c0qY-Mmu8KKWuB7K1LRUz4f3QfAsOKw5ugt2lVubI5vhlDeoeMUw/exec",
+    "category": "Daily",
+    "desc": "Upload excel MSR, SPW, SPR & dan harga",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_checklist_staff",
+    "title": "Checklist Staff",
+    "url": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=iAw5Rakbn0eYpYaKADRxViLPeMbXQLFAq1sSF1MM5W5UNllBN0pNR0xRVEhISEdBRUw4REZUUzcxRi4u&route=shorturl",
+    "category": "Form",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_checklist_spv",
+    "title": "Checklist Spv",
+    "url": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=iAw5Rakbn0eYpYaKADRxViLPeMbXQLFAq1sSF1MM5W5URVI3NFRPV0Q4UU4wUDE2RkcxSDJNVjNQWC4u&route=shorturl",
+    "category": "Form",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_input_data_base",
+    "title": "Input data Base",
+    "url": "https://forms.gle/5kbGBN2NX9769GPE9",
+    "category": "Form",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_input_bnpl",
+    "title": "Input BNPL",
+    "url": "https://forms.gle/B7TGeDnid2a369Vo6",
+    "category": "Form",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_input_data_claim",
+    "title": "Input Data Claim",
+    "url": "https://forms.gle/icNuz5cxzb6jvJDG7",
+    "category": "Form",
+    "desc": "Transaksi BNPL dan tradein di input setiap hari",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_input_new_member",
+    "title": "Input New Member",
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfEcF7CjdStYwl6lfqPAEs2d6U5Wm-DTPjc5m1p1U5iJPdzpw/viewform",
+    "category": "Form",
+    "desc": "Isi setiap new member",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_master_link_trainer",
+    "title": "Master Link Trainer",
+    "url": "https://ztevejob.github.io/Portal-Retail/",
+    "category": "MapTech",
+    "desc": "kumpulan link trainer",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_performancehub",
+    "title": "performancehub",
+    "url": "https://www.activityperformancehub.my.id/",
+    "category": "MapTech",
+    "desc": "KPI store akses SPV dan ST",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_darwin_box_web",
+    "title": "Darwin Box web",
+    "url": "https://map.darwinbox.com/user/login",
+    "category": "MapTech",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_store_force",
+    "title": "Store Force",
+    "url": "https://maptech.storeforce.com/app/",
+    "category": "MapTech",
+    "desc": "Akun Rahman",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_stote_force_ess",
+    "title": "Stote Force ESS",
+    "url": "https://maptech.storeforce.com/ess/",
+    "category": "MapTech",
+    "desc": "Akun Masing-Masing",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_link_demo_unit",
+    "title": "Link Demo Unit",
+    "url": "https://idmsa.apple.com/IDMSWebAuth/signin?appIdKey=86a0bdd9680793c8a66735594f50f701edb36b88b45c100ee8b7076a73358c67&baseURL=https://demounit.apple.com/help/Apps/StoreFront&rv=1",
+    "category": "MapTech",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_apple_sales_coach",
+    "title": "Apple Sales Coach",
+    "url": "https://salescoach.apple.com/signin?path=%2F&baseURL=https:%2F%2Fsalescoach.apple.com%2F&accountName=null",
+    "category": "MapTech",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_request_it",
+    "title": "Request IT",
+    "url": "https://mitraadiperkasa-dwp.onbmc.com/dwp/app/",
+    "category": "MapTech",
+    "desc": "Untuk pengajuan ticket IT",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_data_toko_m268",
+    "title": "Data Toko M268",
+    "url": "https://onedrive.live.com/shared?id=%2Fpersonal%2F92f41ddf8a805e1b%2FDocuments%2FM268%20DIGIMAP&listurl=%2Fpersonal%2F92f41ddf8a805e1b%2FDocuments&ithint=folder&migratedtospo=true&ga=1",
+    "category": "Operasional",
+    "desc": "",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_online_store_digimap",
+    "title": "Online Store Digimap",
+    "url": "https://www.digimap.co.id/",
+    "category": "Operasional",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_web_mitracare",
+    "title": "Web Mitracare",
+    "url": "https://mitracare.com/cekservice/",
+    "category": "Operasional",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_qoala_dashboard",
+    "title": "Qoala Dashboard",
+    "url": "https://portal.qoala.app/dashboard",
+    "category": "Operasional",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_qoala_claim",
+    "title": "Qoala Claim",
+    "url": "https://customer.qoala.app/id-en/login",
+    "category": "Operasional",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_digipos",
+    "title": "Digipos",
+    "url": "https://digipos.telkomsel.com/digipos/login",
+    "category": "Operasional",
+    "desc": "Web Regis Tsel",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_jne_request",
+    "title": "Jne Request",
+    "url": "https://css.jne.co.id/login",
+    "category": "Operasional",
+    "desc": "Authenticator di Rahman",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_calculator_promo_apple",
+    "title": "Calculator Promo Apple",
+    "url": "https://calculator-promo-apple.vercel.app/",
+    "category": "Pembayaran",
+    "desc": "Link calculator",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_kredivo_seller",
+    "title": "Kredivo Seller",
+    "url": "https://seller.kredivo.com/login",
+    "category": "Pembayaran",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_homecredit_seller",
+    "title": "HomeCredit Seller",
+    "url": "https://mitra.homecredit.co.id/partnerportal/login",
+    "category": "Pembayaran",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_midtrans_dashboard",
+    "title": "Midtrans Dashboard",
+    "url": "https://dashboard.midtrans.com/login?step=credentials",
+    "category": "Pembayaran",
+    "desc": "",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_m268_main",
+    "title": "M268 R Dashboard",
+    "url": "https://docs.google.com/spreadsheets/d/1lsezYCNYvMgLtgn2o1EJ6e_xe0MpIQfb2jic5ay0yUk/edit?usp=drivesdk&ouid=114323914082695702206",
+    "category": "Spreadsheet",
+    "desc": "Spreadsheet utama target, revenue, tim sales & VAS",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_data_lob",
+    "title": "DATA LOB M268",
+    "url": "https://docs.google.com/spreadsheets/d/1McSL6lpZ8qARiE-tQ5RBQuoAd6NY-lGrNp8OQINBVJc/edit?usp=drivesdk&ouid=114323914082695702206",
+    "category": "Spreadsheet",
+    "desc": "Target & performa penjualan per LOB (TW vs LW)",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_form_collect",
+    "title": "Mr.Ri Data Form Collect",
+    "url": "https://docs.google.com/spreadsheets/d/11-HMrGEX5Oo62GYKO0PYGKeMoeCg5lW80_FVclvOSfE/edit?usp=drivesdk&ouid=114323914082695702206",
+    "category": "Spreadsheet",
+    "desc": "Data BNPL, Trade-In, Claim Warranty & Base Cust",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_roster",
+    "title": "Roster M268",
+    "url": "https://docs.google.com/spreadsheets/d/1Ae-DuL1m4_Yi_EF-vX6hNT706MmLvNZYv-qmlDZkW80/edit?usp=drivesdk&ouid=114323914082695702206",
+    "category": "Spreadsheet",
+    "desc": "Jadwal shift tim, public holiday & schedule training",
+    "rule": "Bebas"
+  },
+  {
+    "id": "pk_detail_incentive",
+    "title": "Detail Incentive",
+    "url": "https://docs.google.com/spreadsheets/d/1JWbYt8hPnJ0RthP8zdPY5RfUE1COBKsEC7hA9bKS9w0/edit?gid=0",
+    "category": "Spreadsheet",
+    "desc": "rajin cek jika belum ada berarti HO belum kirim",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_data_so_m268",
+    "title": "Data SO M268",
+    "url": "https://docs.google.com/spreadsheets/d/1wWK_qz2ZJlQUOGBn5Q-eX4laNsmrOnab0RoFQuFdcLc/edit?gid=84730870",
+    "category": "Spreadsheet",
+    "desc": "Buat sebulan sekali untuk audit stock",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_login_gs",
+    "title": "Mr.Ri Data Login Dashboard",
+    "url": "https://docs.google.com/spreadsheets/d/1kERSZy0rtCl8rgnBpxtI-qTq3hecqxjo1CYMLEgnf7Q/edit?usp=drivesdk&ouid=114323914082695702206",
+    "category": "System",
+    "desc": "Pengelolaan akun login & hak akses dashboard",
+    "rule": "Hanya Rahman"
+  },
+  {
+    "id": "pk_dashboard_mercury_gv",
+    "title": "Dashboard Mercury GV",
+    "url": "https://www.mapgv-mercury.com/login",
+    "category": "MapTech",
+    "desc": "Untuk Cek status GV di pusat",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_dashboard_petty_cash",
+    "title": "Dashboard Petty Cash",
+    "url": "https://cpm.map.co.id/",
+    "category": "MapTech",
+    "desc": "Untuk Pengjuan Petty cash toko",
+    "rule": "Hanya Digimap"
+  },
+  {
+    "id": "pk_upload_cda",
+    "title": "Upload CDA",
+    "url": "https://cda.map.co.id/LoginForm.aspx",
+    "category": "MapTech",
+    "desc": "input bukti setoran dan settlement card",
+    "rule": "Hanya Digimap"
+  }
+];
     let portalLinks = [];
     let portalSelectedCat = "Semua";
     let portalSearchTerm = "";
@@ -7943,7 +8264,8 @@
       for (let r = hdrIdx + 1; r < rows.length; r++) {
         const c = rows[r];
         if (!c) continue;
-        const id = String(c[0] || "").trim() || ("pk_gs_" + (r + 1));
+        const slugId = "pk_" + norm(c[1]).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24);
+        const id = String(c[0] || "").trim() || slugId || ("pk_gs_" + (r + 1));
         const title = String(c[1] || "").trim();
         if (!title) continue;
         const rawUrl = String(c[2] || "").trim();
