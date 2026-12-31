@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20261231-141700" />
+  <meta name="app-build" content="20261231-145000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -132,7 +132,7 @@
 
     /* ============== PAKET WARNA / TEMA DASHBOARD ============== */
     :root {
-      --mr-bg: #f8fafc;
+      --mr-bg: #f3effa;
       --mr-surface: #ffffff;
       --mr-surface-soft: #f8fafc;
       --mr-surface-muted: #f1f5f9;
@@ -146,7 +146,7 @@
     }
 
     html[data-theme="ocean"] {
-      --mr-bg: #e9f2fc;
+      --mr-bg: #dcecfb;
       --mr-surface: #ffffff;
       --mr-surface-soft: #f2f7fd;
       --mr-surface-muted: #dfecfa;
@@ -160,7 +160,7 @@
     }
 
     html[data-theme="emerald"] {
-      --mr-bg: #eaf6f1;
+      --mr-bg: #ddf3ea;
       --mr-surface: #ffffff;
       --mr-surface-soft: #f2faf6;
       --mr-surface-muted: #ddf0e7;
@@ -174,7 +174,7 @@
     }
 
     html[data-theme="warm"] {
-      --mr-bg: #f8f1e6;
+      --mr-bg: #f9eadb;
       --mr-surface: #fffdf9;
       --mr-surface-soft: #fbf5ec;
       --mr-surface-muted: #efe5d5;
@@ -188,7 +188,7 @@
     }
 
     html[data-theme="lavender"] {
-      --mr-bg: #f2eefb;
+      --mr-bg: #ece3fa;
       --mr-surface: #ffffff;
       --mr-surface-soft: #f7f4fd;
       --mr-surface-muted: #e6dff6;
@@ -202,7 +202,7 @@
     }
 
     html[data-theme="dark"] {
-      --mr-bg: #0b1220;
+      --mr-bg: #1b1e32;
       --mr-surface: #111b2e;
       --mr-surface-soft: #162238;
       --mr-surface-muted: #1e2d47;
@@ -502,14 +502,7 @@
       html[data-glass="on"][data-theme="dark"] body {
         background-color: #07090e !important;
         background-image:
-          repeating-linear-gradient(
-            -32deg,
-            transparent 0px,
-            transparent 68px,
-            rgba(255, 255, 255, 0.085) 68px,
-            rgba(255, 255, 255, 0.015) 118px,
-            transparent 150px
-          ),
+
           radial-gradient(60rem 40rem at 10% -5%, rgba(56, 189, 248, 0.22), transparent 55%),
           radial-gradient(50rem 36rem at 92% 6%, rgba(139, 92, 246, 0.18), transparent 55%),
           radial-gradient(55rem 42rem at 50% 96%, rgba(16, 185, 129, 0.14), transparent 60%) !important;
@@ -711,7 +704,65 @@
     @media print {
       .water-droplet-ripple { display: none !important; }
     }
-  </style>
+  
+      /* ============== PASTEL BASE PALETTES FOR ALL 6 THEMES ============== */
+      :root,
+      html[data-theme="light"] {
+        --mr-bg: #f3effa;
+        --glass-aurora:
+          radial-gradient(at 10% 10%, rgba(219, 234, 254, 0.90) 0px, transparent 52%),
+          radial-gradient(at 88% 12%, rgba(252, 231, 243, 0.85) 0px, transparent 50%),
+          radial-gradient(at 52% 88%, rgba(220, 252, 231, 0.72) 0px, transparent 54%),
+          radial-gradient(at 18% 75%, rgba(237, 233, 254, 0.75) 0px, transparent 50%);
+      }
+      html[data-theme="ocean"] {
+        --mr-bg: #dcecfb;
+        --glass-aurora:
+          radial-gradient(at 8% 12%, rgba(186, 230, 253, 0.92) 0px, transparent 54%),
+          radial-gradient(at 88% 18%, rgba(224, 231, 255, 0.88) 0px, transparent 52%),
+          radial-gradient(at 45% 90%, rgba(204, 251, 241, 0.76) 0px, transparent 56%);
+      }
+      html[data-theme="emerald"] {
+        --mr-bg: #ddf3ea;
+        --glass-aurora:
+          radial-gradient(at 10% 12%, rgba(167, 243, 208, 0.82) 0px, transparent 54%),
+          radial-gradient(at 88% 15%, rgba(207, 250, 254, 0.82) 0px, transparent 52%),
+          radial-gradient(at 55% 88%, rgba(254, 243, 199, 0.72) 0px, transparent 56%);
+      }
+      html[data-theme="warm"] {
+        --mr-bg: #f9eadb;
+        --glass-aurora:
+          radial-gradient(at 10% 10%, rgba(254, 215, 170, 0.85) 0px, transparent 54%),
+          radial-gradient(at 88% 16%, rgba(252, 231, 243, 0.80) 0px, transparent 52%),
+          radial-gradient(at 50% 88%, rgba(254, 249, 195, 0.76) 0px, transparent 56%);
+      }
+      html[data-theme="lavender"] {
+        --mr-bg: #ece3fa;
+        --glass-aurora:
+          radial-gradient(at 10% 10%, rgba(221, 214, 254, 0.92) 0px, transparent 54%),
+          radial-gradient(at 88% 14%, rgba(252, 231, 243, 0.85) 0px, transparent 52%),
+          radial-gradient(at 50% 90%, rgba(219, 234, 254, 0.80) 0px, transparent 56%);
+      }
+      html[data-theme="dark"] {
+        --mr-bg: #1b1e32;
+      }
+      @media screen {
+        html[data-theme="dark"] body,
+        html[data-glass="on"][data-theme="dark"] body {
+          background-color: #1b1e32 !important;
+          background-image:
+            radial-gradient(at 12% 10%, rgba(167, 139, 250, 0.24) 0px, transparent 52%),
+            radial-gradient(at 88% 16%, rgba(125, 211, 252, 0.20) 0px, transparent 50%),
+            radial-gradient(at 50% 88%, rgba(110, 231, 183, 0.16) 0px, transparent 54%) !important;
+          background-attachment: fixed !important;
+        }
+        html[data-glass="on"]:not([data-theme="dark"]) body {
+          background-color: var(--mr-bg) !important;
+          background-image: var(--glass-aurora) !important;
+          background-attachment: fixed !important;
+        }
+      }
+</style>
 </head>
 <body class="min-h-screen antialiased">
   <!-- Login Overlay -->
@@ -918,12 +969,12 @@
                     <span id="activeThemeLabel" class="text-[10px] font-semibold text-blue-600">Terang</span>
                   </div>
                   <div class="grid grid-cols-6 gap-1.5" id="themeSwatchGroup">
-                    <button type="button" data-set-theme="light" title="Terang (Default)" class="theme-swatch-btn h-7 rounded-lg border border-slate-300 bg-[#f8fafc] transition" aria-label="Tema Terang"></button>
-                    <button type="button" data-set-theme="dark" title="Malam (Gelap)" class="theme-swatch-btn h-7 rounded-lg border border-slate-600 bg-[#0b1220] transition" aria-label="Tema Malam"></button>
-                    <button type="button" data-set-theme="ocean" title="Samudra (Biru Lembut)" class="theme-swatch-btn h-7 rounded-lg border border-blue-300 bg-[#dcebfa] transition" aria-label="Tema Samudra"></button>
-                    <button type="button" data-set-theme="emerald" title="Zamrud (Hijau Tenang)" class="theme-swatch-btn h-7 rounded-lg border border-emerald-300 bg-[#d7f0e4] transition" aria-label="Tema Zamrud"></button>
-                    <button type="button" data-set-theme="warm" title="Senja (Krem Hangat)" class="theme-swatch-btn h-7 rounded-lg border border-amber-300 bg-[#f5e7d2] transition" aria-label="Tema Senja"></button>
-                    <button type="button" data-set-theme="lavender" title="Ungu Elegan" class="theme-swatch-btn h-7 rounded-lg border border-purple-300 bg-[#e6dcf8] transition" aria-label="Tema Ungu"></button>
+                    <button type="button" data-set-theme="light" title="Terang (Default)" class="theme-swatch-btn h-7 rounded-lg border border-slate-300 bg-[#f3effa] transition" aria-label="Tema Terang"></button>
+                    <button type="button" data-set-theme="dark" title="Malam (Gelap)" class="theme-swatch-btn h-7 rounded-lg border border-slate-600 bg-[#1b1e32] transition" aria-label="Tema Malam"></button>
+                    <button type="button" data-set-theme="ocean" title="Samudra (Biru Lembut)" class="theme-swatch-btn h-7 rounded-lg border border-blue-300 bg-[#dcecfb] transition" aria-label="Tema Samudra"></button>
+                    <button type="button" data-set-theme="emerald" title="Zamrud (Hijau Tenang)" class="theme-swatch-btn h-7 rounded-lg border border-emerald-300 bg-[#ddf3ea] transition" aria-label="Tema Zamrud"></button>
+                    <button type="button" data-set-theme="warm" title="Senja (Krem Hangat)" class="theme-swatch-btn h-7 rounded-lg border border-amber-300 bg-[#f9eadb] transition" aria-label="Tema Senja"></button>
+                    <button type="button" data-set-theme="lavender" title="Ungu Elegan" class="theme-swatch-btn h-7 rounded-lg border border-purple-300 bg-[#ece3fa] transition" aria-label="Tema Ungu"></button>
                   </div>
                   <div class="mt-2 flex items-center justify-between gap-2">
                     <span class="text-[10px] font-semibold text-slate-500">Efek Tampilan</span>
@@ -4623,7 +4674,7 @@
     // ============== ROSTER TIM M268 ==============
     const GS_ROSTER_SHEET_ID = "1Ae-DuL1m4_Yi_EF-vX6hNT706MmLvNZYv-qmlDZkW80";
     const GS_ROSTER_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_ROSTER_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=ROSTER`;
-    let ROSTER_DATA = {"months": [{"key": "2026-12", "label": "Desember 2026", "days": [{"date": "2026-12-01", "day": 1, "weekday": "Selasa"}, {"date": "2026-12-02", "day": 2, "weekday": "Rabu"}, {"date": "2026-12-03", "day": 3, "weekday": "Kamis"}, {"date": "2026-12-04", "day": 4, "weekday": "Jumat"}, {"date": "2026-12-05", "day": 5, "weekday": "Sabtu"}, {"date": "2026-12-06", "day": 6, "weekday": "Minggu"}, {"date": "2026-12-07", "day": 7, "weekday": "Senin"}, {"date": "2026-12-08", "day": 8, "weekday": "Selasa"}, {"date": "2026-12-09", "day": 9, "weekday": "Rabu"}, {"date": "2026-12-10", "day": 10, "weekday": "Kamis"}, {"date": "2026-12-11", "day": 11, "weekday": "Jumat"}, {"date": "2026-12-12", "day": 12, "weekday": "Sabtu"}, {"date": "2026-12-13", "day": 13, "weekday": "Minggu"}, {"date": "2026-12-14", "day": 14, "weekday": "Senin"}, {"date": "2026-12-15", "day": 15, "weekday": "Selasa"}, {"date": "2026-12-16", "day": 16, "weekday": "Rabu"}, {"date": "2026-12-17", "day": 17, "weekday": "Kamis"}, {"date": "2026-12-18", "day": 18, "weekday": "Jumat"}, {"date": "2026-12-19", "day": 19, "weekday": "Sabtu"}, {"date": "2026-12-20", "day": 20, "weekday": "Minggu"}, {"date": "2026-12-21", "day": 21, "weekday": "Senin"}, {"date": "2026-12-22", "day": 22, "weekday": "Selasa"}, {"date": "2026-12-23", "day": 23, "weekday": "Rabu"}, {"date": "2026-12-24", "day": 24, "weekday": "Kamis"}, {"date": "2026-12-25", "day": 25, "weekday": "Jumat"}, {"date": "2026-12-26", "day": 26, "weekday": "Sabtu"}, {"date": "2026-12-27", "day": 27, "weekday": "Minggu"}, {"date": "2026-12-28", "day": 28, "weekday": "Senin"}, {"date": "2026-12-29", "day": 29, "weekday": "Selasa"}, {"date": "2026-12-30", "day": 30, "weekday": "Rabu"}, {"date": "2026-12-31", "day": 31, "weekday": "Kamis"}]}, {"key": "2027-01", "label": "Januari 2027", "days": [{"date": "2027-01-01", "day": 1, "weekday": "Jumat"}, {"date": "2027-01-02", "day": 2, "weekday": "Sabtu"}, {"date": "2027-01-03", "day": 3, "weekday": "Minggu"}, {"date": "2027-01-04", "day": 4, "weekday": "Senin"}, {"date": "2027-01-05", "day": 5, "weekday": "Selasa"}, {"date": "2027-01-06", "day": 6, "weekday": "Rabu"}, {"date": "2027-01-07", "day": 7, "weekday": "Kamis"}, {"date": "2027-01-08", "day": 8, "weekday": "Jumat"}, {"date": "2027-01-09", "day": 9, "weekday": "Sabtu"}, {"date": "2027-01-10", "day": 10, "weekday": "Minggu"}, {"date": "2027-01-11", "day": 11, "weekday": "Senin"}, {"date": "2027-01-12", "day": 12, "weekday": "Selasa"}, {"date": "2027-01-13", "day": 13, "weekday": "Rabu"}, {"date": "2027-01-14", "day": 14, "weekday": "Kamis"}, {"date": "2027-01-15", "day": 15, "weekday": "Jumat"}, {"date": "2027-01-16", "day": 16, "weekday": "Sabtu"}, {"date": "2027-01-17", "day": 17, "weekday": "Minggu"}, {"date": "2027-01-18", "day": 18, "weekday": "Senin"}, {"date": "2027-01-19", "day": 19, "weekday": "Selasa"}, {"date": "2027-01-20", "day": 20, "weekday": "Rabu"}, {"date": "2027-01-21", "day": 21, "weekday": "Kamis"}, {"date": "2027-01-22", "day": 22, "weekday": "Jumat"}, {"date": "2027-01-23", "day": 23, "weekday": "Sabtu"}, {"date": "2027-01-24", "day": 24, "weekday": "Minggu"}, {"date": "2027-01-25", "day": 25, "weekday": "Senin"}, {"date": "2027-01-26", "day": 26, "weekday": "Selasa"}, {"date": "2027-01-27", "day": 27, "weekday": "Rabu"}, {"date": "2027-01-28", "day": 28, "weekday": "Kamis"}, {"date": "2027-01-29", "day": 29, "weekday": "Jumat"}, {"date": "2027-01-30", "day": 30, "weekday": "Sabtu"}, {"date": "2027-01-31", "day": 31, "weekday": "Minggu"}]}, {"key": "2027-02", "label": "Februari 2027", "days": [{"date": "2027-02-01", "day": 1, "weekday": "Senin"}, {"date": "2027-02-02", "day": 2, "weekday": "Selasa"}, {"date": "2027-02-03", "day": 3, "weekday": "Rabu"}, {"date": "2027-02-04", "day": 4, "weekday": "Kamis"}, {"date": "2027-02-05", "day": 5, "weekday": "Jumat"}, {"date": "2027-02-06", "day": 6, "weekday": "Sabtu"}, {"date": "2027-02-07", "day": 7, "weekday": "Minggu"}, {"date": "2027-02-08", "day": 8, "weekday": "Senin"}, {"date": "2027-02-09", "day": 9, "weekday": "Selasa"}, {"date": "2027-02-10", "day": 10, "weekday": "Rabu"}, {"date": "2027-02-11", "day": 11, "weekday": "Kamis"}, {"date": "2027-02-12", "day": 12, "weekday": "Jumat"}, {"date": "2027-02-13", "day": 13, "weekday": "Sabtu"}, {"date": "2027-02-14", "day": 14, "weekday": "Minggu"}, {"date": "2027-02-15", "day": 15, "weekday": "Senin"}, {"date": "2027-02-16", "day": 16, "weekday": "Selasa"}, {"date": "2027-02-17", "day": 17, "weekday": "Rabu"}, {"date": "2027-02-18", "day": 18, "weekday": "Kamis"}, {"date": "2027-02-19", "day": 19, "weekday": "Jumat"}, {"date": "2027-02-20", "day": 20, "weekday": "Sabtu"}, {"date": "2027-02-21", "day": 21, "weekday": "Minggu"}, {"date": "2027-02-22", "day": 22, "weekday": "Senin"}, {"date": "2027-02-23", "day": 23, "weekday": "Selasa"}, {"date": "2027-02-24", "day": 24, "weekday": "Rabu"}, {"date": "2027-02-25", "day": 25, "weekday": "Kamis"}, {"date": "2027-02-26", "day": 26, "weekday": "Jumat"}, {"date": "2027-02-27", "day": 27, "weekday": "Sabtu"}, {"date": "2027-02-28", "day": 28, "weekday": "Minggu"}]}], "staff": [{"name": "Rahman Ibrahim", "nik": "25013156", "position": "Store Supervisor", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Afternoon", "2026-12-30": "Morning", "2026-12-31": "Off", "2027-01-01": "Afternoon", "2027-01-02": "Middle", "2027-01-03": "Morning", "2027-01-04": "Middle", "2027-01-05": "Afternoon", "2027-01-06": "Morning", "2027-01-07": "Off", "2027-01-08": "Afternoon", "2027-01-09": "Middle", "2027-01-10": "Morning", "2027-01-11": "Middle", "2027-01-12": "Afternoon", "2027-01-13": "Morning", "2027-01-14": "Off", "2027-01-15": "Afternoon", "2027-01-16": "Middle", "2027-01-17": "Middle", "2027-01-18": "Middle", "2027-01-19": "Afternoon", "2027-01-20": "Morning", "2027-01-21": "Off", "2027-01-22": "Afternoon", "2027-01-23": "Middle", "2027-01-24": "Middle", "2027-01-25": "Middle", "2027-01-26": "Afternoon", "2027-01-27": "Morning", "2027-01-28": "Off", "2027-01-29": "Afternoon", "2027-01-30": "Middle", "2027-01-31": "Middle", "2027-02-01": "Middle", "2027-02-02": "Afternoon", "2027-02-03": "Morning", "2027-02-04": "Off", "2027-02-05": "Afternoon", "2027-02-06": "Middle", "2027-02-07": "Middle", "2027-02-08": "Middle", "2027-02-09": "Afternoon", "2027-02-10": "Morning", "2027-02-11": "Off", "2027-02-12": "Afternoon", "2027-02-13": "Middle", "2027-02-14": "Middle", "2027-02-15": "Middle", "2027-02-16": "Afternoon", "2027-02-17": "Morning", "2027-02-18": "Off", "2027-02-19": "Afternoon", "2027-02-20": "Middle", "2027-02-21": "Middle", "2027-02-22": "Middle", "2027-02-23": "Afternoon", "2027-02-24": "Morning", "2027-02-25": "Off", "2027-02-26": "Afternoon", "2027-02-27": "Middle", "2027-02-28": "Middle"}}, {"name": "Virgina Bella Hattu", "nik": "25013174", "position": "Cashier", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Morning", "2026-12-30": "Off", "2026-12-31": "Afternoon", "2027-01-01": "Morning", "2027-01-02": "Afternoon", "2027-01-03": "Morning", "2027-01-04": "Afternoon", "2027-01-05": "Morning", "2027-01-06": "Off", "2027-01-07": "Afternoon", "2027-01-08": "Morning", "2027-01-09": "Afternoon", "2027-01-10": "Morning", "2027-01-11": "Afternoon", "2027-01-12": "Morning", "2027-01-13": "Off", "2027-01-14": "Afternoon", "2027-01-15": "Morning", "2027-01-16": "Afternoon", "2027-01-17": "Morning", "2027-01-18": "Afternoon", "2027-01-19": "Morning", "2027-01-20": "Off", "2027-01-21": "Afternoon", "2027-01-22": "Morning", "2027-01-23": "Afternoon", "2027-01-24": "Morning", "2027-01-25": "Afternoon", "2027-01-26": "Morning", "2027-01-27": "Off", "2027-01-28": "Afternoon", "2027-01-29": "Morning", "2027-01-30": "Afternoon", "2027-01-31": "Morning", "2027-02-01": "Afternoon", "2027-02-02": "Morning", "2027-02-03": "Off", "2027-02-04": "Afternoon", "2027-02-05": "Morning", "2027-02-06": "Afternoon", "2027-02-07": "Morning", "2027-02-08": "Afternoon", "2027-02-09": "Morning", "2027-02-10": "Off", "2027-02-11": "Afternoon", "2027-02-12": "Morning", "2027-02-13": "Afternoon", "2027-02-14": "Morning", "2027-02-15": "Afternoon", "2027-02-16": "Morning", "2027-02-17": "Off", "2027-02-18": "Afternoon", "2027-02-19": "Morning", "2027-02-20": "Afternoon", "2027-02-21": "Morning", "2027-02-22": "Afternoon", "2027-02-23": "Morning", "2027-02-24": "Off", "2027-02-25": "Afternoon", "2027-02-26": "Morning", "2027-02-27": "Afternoon", "2027-02-28": "Morning"}}, {"name": "Daniela Karin Mansawan", "nik": "25013173", "position": "Store Trainer", "shifts": {"2026-12-28": "Leave", "2026-12-29": "Off", "2026-12-30": "Afternoon", "2026-12-31": "Morning", "2027-01-01": "Afternoon", "2027-01-02": "Morning", "2027-01-03": "Afternoon", "2027-01-04": "Morning", "2027-01-05": "Off", "2027-01-06": "Afternoon", "2027-01-07": "Morning", "2027-01-08": "Afternoon", "2027-01-09": "Morning", "2027-01-10": "Afternoon", "2027-01-11": "Morning", "2027-01-12": "Off", "2027-01-13": "Afternoon", "2027-01-14": "Morning", "2027-01-15": "Afternoon", "2027-01-16": "Morning", "2027-01-17": "Afternoon", "2027-01-18": "Morning", "2027-01-19": "Off", "2027-01-20": "Afternoon", "2027-01-21": "Morning", "2027-01-22": "Afternoon", "2027-01-23": "Morning", "2027-01-24": "Afternoon", "2027-01-25": "Morning", "2027-01-26": "Off", "2027-01-27": "Afternoon", "2027-01-28": "Morning", "2027-01-29": "Afternoon", "2027-01-30": "Morning", "2027-01-31": "Afternoon", "2027-02-01": "Morning", "2027-02-02": "Off", "2027-02-03": "Afternoon", "2027-02-04": "Morning", "2027-02-05": "Afternoon", "2027-02-06": "Morning", "2027-02-07": "Afternoon", "2027-02-08": "Morning", "2027-02-09": "Off", "2027-02-10": "Afternoon", "2027-02-11": "Morning", "2027-02-12": "Afternoon", "2027-02-13": "Morning", "2027-02-14": "Afternoon", "2027-02-15": "Morning", "2027-02-16": "Off", "2027-02-17": "Afternoon", "2027-02-18": "Morning", "2027-02-19": "Afternoon", "2027-02-20": "Morning", "2027-02-21": "Afternoon", "2027-02-22": "Morning", "2027-02-23": "Off", "2027-02-24": "Afternoon", "2027-02-25": "Morning", "2027-02-26": "Afternoon", "2027-02-27": "Morning", "2027-02-28": "Afternoon"}}, {"name": "Rangga Fachrezy Siregar", "nik": "25013166", "position": "Sales assistant", "shifts": {"2026-12-28": "Off", "2026-12-29": "Afternoon", "2026-12-30": "Morning", "2026-12-31": "Afternoon", "2027-01-01": "Afternoon", "2027-01-02": "Morning", "2027-01-03": "Afternoon", "2027-01-04": "Afternoon", "2027-01-05": "Afternoon", "2027-01-06": "Morning", "2027-01-07": "Off", "2027-01-08": "Afternoon", "2027-01-09": "Morning", "2027-01-10": "Afternoon", "2027-01-11": "Morning", "2027-01-12": "Off", "2027-01-13": "Afternoon", "2027-01-14": "Morning", "2027-01-15": "Afternoon", "2027-01-16": "Afternoon", "2027-01-17": "Morning", "2027-01-18": "Afternoon", "2027-01-19": "Morning", "2027-01-20": "Off", "2027-01-21": "Afternoon", "2027-01-22": "Morning", "2027-01-23": "Afternoon", "2027-01-24": "Afternoon", "2027-01-25": "Afternoon", "2027-01-26": "Afternoon", "2027-01-27": "Morning", "2027-01-28": "Off", "2027-01-29": "Afternoon", "2027-01-30": "Morning", "2027-01-31": "Afternoon", "2027-02-01": "Morning", "2027-02-02": "Off", "2027-02-03": "Afternoon", "2027-02-04": "Morning", "2027-02-05": "Afternoon", "2027-02-06": "Afternoon", "2027-02-07": "Morning", "2027-02-08": "Afternoon", "2027-02-09": "Morning", "2027-02-10": "Off", "2027-02-11": "Afternoon", "2027-02-12": "Morning", "2027-02-13": "Afternoon", "2027-02-14": "Afternoon", "2027-02-15": "Afternoon", "2027-02-16": "Afternoon", "2027-02-17": "Morning", "2027-02-18": "Off", "2027-02-19": "Afternoon", "2027-02-20": "Morning", "2027-02-21": "Afternoon", "2027-02-22": "Morning", "2027-02-23": "Off", "2027-02-24": "Afternoon", "2027-02-25": "Morning", "2027-02-26": "Afternoon", "2027-02-27": "Afternoon", "2027-02-28": "Morning"}}, {"name": "Elang Sofyan", "nik": "26024843", "position": "Sales assistant", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Morning", "2026-12-30": "Off", "2026-12-31": "Afternoon", "2027-01-01": "Morning", "2027-01-02": "Afternoon", "2027-01-03": "Afternoon", "2027-01-04": "Afternoon", "2027-01-05": "Morning", "2027-01-06": "Off", "2027-01-07": "Afternoon", "2027-01-08": "Morning", "2027-01-09": "Afternoon", "2027-01-10": "Afternoon", "2027-01-11": "Afternoon", "2027-01-12": "Afternoon", "2027-01-13": "Morning", "2027-01-14": "Off", "2027-01-15": "Afternoon", "2027-01-16": "Morning", "2027-01-17": "Afternoon", "2027-01-18": "Morning", "2027-01-19": "Off", "2027-01-20": "Afternoon", "2027-01-21": "Morning", "2027-01-22": "Afternoon", "2027-01-23": "Afternoon", "2027-01-24": "Morning", "2027-01-25": "Afternoon", "2027-01-26": "Morning", "2027-01-27": "Off", "2027-01-28": "Afternoon", "2027-01-29": "Morning", "2027-01-30": "Afternoon", "2027-01-31": "Afternoon", "2027-02-01": "Afternoon", "2027-02-02": "Afternoon", "2027-02-03": "Morning", "2027-02-04": "Off", "2027-02-05": "Afternoon", "2027-02-06": "Morning", "2027-02-07": "Afternoon", "2027-02-08": "Morning", "2027-02-09": "Off", "2027-02-10": "Afternoon", "2027-02-11": "Morning", "2027-02-12": "Afternoon", "2027-02-13": "Afternoon", "2027-02-14": "Morning", "2027-02-15": "Afternoon", "2027-02-16": "Morning", "2027-02-17": "Off", "2027-02-18": "Afternoon", "2027-02-19": "Morning", "2027-02-20": "Afternoon", "2027-02-21": "Afternoon", "2027-02-22": "Afternoon", "2027-02-23": "Afternoon", "2027-02-24": "Morning", "2027-02-25": "Off", "2027-02-26": "Afternoon", "2027-02-27": "Morning", "2027-02-28": "Afternoon"}}, {"name": "Jonathan Jeremy Maisa", "nik": "26029247", "position": "Sales assistant", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Off", "2026-12-30": "Afternoon", "2026-12-31": "Morning", "2027-01-01": "Afternoon", "2027-01-02": "Afternoon", "2027-01-03": "Afternoon", "2027-01-04": "Morning", "2027-01-05": "Off", "2027-01-06": "Afternoon", "2027-01-07": "Morning", "2027-01-08": "Afternoon", "2027-01-09": "Afternoon", "2027-01-10": "Afternoon", "2027-01-11": "Afternoon", "2027-01-12": "Morning", "2027-01-13": "Off", "2027-01-14": "Afternoon", "2027-01-15": "Morning", "2027-01-16": "Afternoon", "2027-01-17": "Afternoon", "2027-01-18": "Afternoon", "2027-01-19": "Afternoon", "2027-01-20": "Morning", "2027-01-21": "Off", "2027-01-22": "Afternoon", "2027-01-23": "Morning", "2027-01-24": "Afternoon", "2027-01-25": "Morning", "2027-01-26": "Off", "2027-01-27": "Afternoon", "2027-01-28": "Morning", "2027-01-29": "Afternoon", "2027-01-30": "Afternoon", "2027-01-31": "Afternoon", "2027-02-01": "Afternoon", "2027-02-02": "Morning", "2027-02-03": "Off", "2027-02-04": "Afternoon", "2027-02-05": "Morning", "2027-02-06": "Afternoon", "2027-02-07": "Afternoon", "2027-02-08": "Afternoon", "2027-02-09": "Afternoon", "2027-02-10": "Morning", "2027-02-11": "Off", "2027-02-12": "Afternoon", "2027-02-13": "Morning", "2027-02-14": "Afternoon", "2027-02-15": "Morning", "2027-02-16": "Off", "2027-02-17": "Afternoon", "2027-02-18": "Morning", "2027-02-19": "Afternoon", "2027-02-20": "Afternoon", "2027-02-21": "Afternoon", "2027-02-22": "Afternoon", "2027-02-23": "Morning", "2027-02-24": "Off", "2027-02-25": "Afternoon", "2027-02-26": "Morning", "2027-02-27": "Afternoon", "2027-02-28": "Afternoon"}}, {"name": "Debby Chintya Dewi", "nik": "KRDSP15165", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Off", "2026-12-29": "Afternoon", "2026-12-30": "Afternoon", "2026-12-31": "Afternoon"}}, {"name": "Nurapriani", "nik": "KRDSP13365", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Afternoon", "2026-12-30": "Off", "2026-12-31": "Afternoon"}}, {"name": "Wardatussholiha", "nik": "KRDSP15963", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Off", "2026-12-29": "Morning", "2026-12-30": "Morning", "2026-12-31": "Morning"}}, {"name": "Ainun Pasha Nurhapipah", "nik": "KRDSP16482", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Morning", "2026-12-30": "Morning", "2026-12-31": "Off"}}], "holidays": {"2026-01-01": "Tahun Baru 2026 Masehi", "2026-01-16": "Isra Mikraj Nabi Muhammad SAW", "2026-02-17": "Tahun Baru Imlek 2577 Kongzili", "2026-03-19": "Hari Suci Nyepi (Tahun Baru Saka 1948)", "2026-03-21": "Hari Raya Idulfitri 1447 Hijriah", "2026-03-22": "Hari Raya Idulfitri 1447 Hijriah", "2026-04-03": "Wafat Yesus Kristus", "2026-04-05": "Kebangkitan Yesus Kristus (Paskah)", "2026-05-01": "Hari Buruh Internasional", "2026-05-14": "Kenaikan Yesus Kristus", "2026-05-27": "Hari Raya Iduladha 1447 Hijriah", "2026-05-31": "Hari Raya Waisak 2570 BE", "2026-06-01": "Hari Lahir Pancasila", "2026-06-16": "Tahun Baru Islam 1448 Hijriah", "2026-08-17": "Hari Proklamasi Kemerdekaan RI", "2026-08-25": "Maulid Nabi Muhammad SAW", "2026-12-25": "Hari Raya Natal"}, "legend": [{"code": "Morning", "shift": "D047", "time": "09:00–17:00", "dur": "8:00 Jam"}, {"code": "Middle", "shift": "D083", "time": "12:00–20:00", "dur": "8:00 Jam"}, {"code": "Afternoon", "shift": "D103", "time": "14:00–22:00", "dur": "8:00 Jam"}, {"code": "Off", "shift": "O", "time": "OFF", "dur": ""}, {"code": "Leave", "shift": "X&C", "time": "Cuti", "dur": ""}, {"code": "RO", "shift": "RO", "time": "Replace Off", "dur": ""}, {"code": "PH", "shift": "PH", "time": "Public Holiday", "dur": ""}]};
+    let ROSTER_DATA = {"months": [{"key": "2026-12", "label": "Desember 2026", "days": [{"date": "2026-12-01", "day": 1, "weekday": "Selasa"}, {"date": "2026-12-02", "day": 2, "weekday": "Rabu"}, {"date": "2026-12-03", "day": 3, "weekday": "Kamis"}, {"date": "2026-12-04", "day": 4, "weekday": "Jumat"}, {"date": "2026-12-05", "day": 5, "weekday": "Sabtu"}, {"date": "2026-12-06", "day": 6, "weekday": "Minggu"}, {"date": "2026-12-07", "day": 7, "weekday": "Senin"}, {"date": "2026-12-08", "day": 8, "weekday": "Selasa"}, {"date": "2026-12-09", "day": 9, "weekday": "Rabu"}, {"date": "2026-12-10", "day": 10, "weekday": "Kamis"}, {"date": "2026-12-11", "day": 11, "weekday": "Jumat"}, {"date": "2026-12-12", "day": 12, "weekday": "Sabtu"}, {"date": "2026-12-13", "day": 13, "weekday": "Minggu"}, {"date": "2026-12-14", "day": 14, "weekday": "Senin"}, {"date": "2026-12-15", "day": 15, "weekday": "Selasa"}, {"date": "2026-12-16", "day": 16, "weekday": "Rabu"}, {"date": "2026-12-17", "day": 17, "weekday": "Kamis"}, {"date": "2026-12-18", "day": 18, "weekday": "Jumat"}, {"date": "2026-12-19", "day": 19, "weekday": "Sabtu"}, {"date": "2026-12-20", "day": 20, "weekday": "Minggu"}, {"date": "2026-12-21", "day": 21, "weekday": "Senin"}, {"date": "2026-12-22", "day": 22, "weekday": "Selasa"}, {"date": "2026-12-23", "day": 23, "weekday": "Rabu"}, {"date": "2026-12-24", "day": 24, "weekday": "Kamis"}, {"date": "2026-12-25", "day": 25, "weekday": "Jumat"}, {"date": "2026-12-26", "day": 26, "weekday": "Sabtu"}, {"date": "2026-12-27", "day": 27, "weekday": "Minggu"}, {"date": "2026-12-28", "day": 28, "weekday": "Senin"}, {"date": "2026-12-29", "day": 29, "weekday": "Selasa"}, {"date": "2026-12-30", "day": 30, "weekday": "Rabu"}, {"date": "2026-12-31", "day": 31, "weekday": "Kamis"}]}, {"key": "2027-01", "label": "Januari 2027", "days": [{"date": "2027-01-01", "day": 1, "weekday": "Jumat"}, {"date": "2027-01-02", "day": 2, "weekday": "Sabtu"}, {"date": "2027-01-03", "day": 3, "weekday": "Minggu"}, {"date": "2027-01-04", "day": 4, "weekday": "Senin"}, {"date": "2027-01-05", "day": 5, "weekday": "Selasa"}, {"date": "2027-01-06", "day": 6, "weekday": "Rabu"}, {"date": "2027-01-07", "day": 7, "weekday": "Kamis"}, {"date": "2027-01-08", "day": 8, "weekday": "Jumat"}, {"date": "2027-01-09", "day": 9, "weekday": "Sabtu"}, {"date": "2027-01-10", "day": 10, "weekday": "Minggu"}, {"date": "2027-01-11", "day": 11, "weekday": "Senin"}, {"date": "2027-01-12", "day": 12, "weekday": "Selasa"}, {"date": "2027-01-13", "day": 13, "weekday": "Rabu"}, {"date": "2027-01-14", "day": 14, "weekday": "Kamis"}, {"date": "2027-01-15", "day": 15, "weekday": "Jumat"}, {"date": "2027-01-16", "day": 16, "weekday": "Sabtu"}, {"date": "2027-01-17", "day": 17, "weekday": "Minggu"}, {"date": "2027-01-18", "day": 18, "weekday": "Senin"}, {"date": "2027-01-19", "day": 19, "weekday": "Selasa"}, {"date": "2027-01-20", "day": 20, "weekday": "Rabu"}, {"date": "2027-01-21", "day": 21, "weekday": "Kamis"}, {"date": "2027-01-22", "day": 22, "weekday": "Jumat"}, {"date": "2027-01-23", "day": 23, "weekday": "Sabtu"}, {"date": "2027-01-24", "day": 24, "weekday": "Minggu"}, {"date": "2027-01-25", "day": 25, "weekday": "Senin"}, {"date": "2027-01-26", "day": 26, "weekday": "Selasa"}, {"date": "2027-01-27", "day": 27, "weekday": "Rabu"}, {"date": "2027-01-28", "day": 28, "weekday": "Kamis"}, {"date": "2027-01-29", "day": 29, "weekday": "Jumat"}, {"date": "2027-01-30", "day": 30, "weekday": "Sabtu"}, {"date": "2027-01-31", "day": 31, "weekday": "Minggu"}]}, {"key": "2027-02", "label": "Februari 2027", "days": [{"date": "2027-02-01", "day": 1, "weekday": "Senin"}, {"date": "2027-02-02", "day": 2, "weekday": "Selasa"}, {"date": "2027-02-03", "day": 3, "weekday": "Rabu"}, {"date": "2027-02-04", "day": 4, "weekday": "Kamis"}, {"date": "2027-02-05", "day": 5, "weekday": "Jumat"}, {"date": "2027-02-06", "day": 6, "weekday": "Sabtu"}, {"date": "2027-02-07", "day": 7, "weekday": "Minggu"}, {"date": "2027-02-08", "day": 8, "weekday": "Senin"}, {"date": "2027-02-09", "day": 9, "weekday": "Selasa"}, {"date": "2027-02-10", "day": 10, "weekday": "Rabu"}, {"date": "2027-02-11", "day": 11, "weekday": "Kamis"}, {"date": "2027-02-12", "day": 12, "weekday": "Jumat"}, {"date": "2027-02-13", "day": 13, "weekday": "Sabtu"}, {"date": "2027-02-14", "day": 14, "weekday": "Minggu"}, {"date": "2027-02-15", "day": 15, "weekday": "Senin"}, {"date": "2027-02-16", "day": 16, "weekday": "Selasa"}, {"date": "2027-02-17", "day": 17, "weekday": "Rabu"}, {"date": "2027-02-18", "day": 18, "weekday": "Kamis"}, {"date": "2027-02-19", "day": 19, "weekday": "Jumat"}, {"date": "2027-02-20", "day": 20, "weekday": "Sabtu"}, {"date": "2027-02-21", "day": 21, "weekday": "Minggu"}, {"date": "2027-02-22", "day": 22, "weekday": "Senin"}, {"date": "2027-02-23", "day": 23, "weekday": "Selasa"}, {"date": "2027-02-24", "day": 24, "weekday": "Rabu"}, {"date": "2027-02-25", "day": 25, "weekday": "Kamis"}, {"date": "2027-02-26", "day": 26, "weekday": "Jumat"}, {"date": "2027-02-27", "day": 27, "weekday": "Sabtu"}, {"date": "2027-02-28", "day": 28, "weekday": "Minggu"}]}], "staff": [{"name": "Rahman Ibrahim", "nik": "25013156", "position": "Store Supervisor", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Afternoon", "2026-12-30": "Morning", "2026-12-31": "Off", "2027-01-01": "Afternoon", "2027-01-02": "Middle", "2027-01-03": "Morning", "2027-01-04": "Middle", "2027-01-05": "Afternoon", "2027-01-06": "Morning", "2027-01-07": "Off", "2027-01-08": "Afternoon", "2027-01-09": "Middle", "2027-01-10": "Morning", "2027-01-11": "Middle", "2027-01-12": "Afternoon", "2027-01-13": "Morning", "2027-01-14": "Off", "2027-01-15": "Afternoon", "2027-01-16": "Middle", "2027-01-17": "Middle", "2027-01-18": "Middle", "2027-01-19": "Afternoon", "2027-01-20": "Morning", "2027-01-21": "Off", "2027-01-22": "Afternoon", "2027-01-23": "Middle", "2027-01-24": "Middle", "2027-01-25": "Middle", "2027-01-26": "Afternoon", "2027-01-27": "Morning", "2027-01-28": "Off", "2027-01-29": "Afternoon", "2027-01-30": "Middle", "2027-01-31": "Middle", "2027-02-01": "Middle", "2027-02-02": "Afternoon", "2027-02-03": "Morning", "2027-02-04": "Off", "2027-02-05": "Afternoon", "2027-02-06": "Middle", "2027-02-07": "Middle", "2027-02-08": "Middle", "2027-02-09": "Afternoon", "2027-02-10": "Morning", "2027-02-11": "Off", "2027-02-12": "Afternoon", "2027-02-13": "Middle", "2027-02-14": "Middle", "2027-02-15": "Middle", "2027-02-16": "Afternoon", "2027-02-17": "Morning", "2027-02-18": "Off", "2027-02-19": "Afternoon", "2027-02-20": "Middle", "2027-02-21": "Middle", "2027-02-22": "Middle", "2027-02-23": "Afternoon", "2027-02-24": "Morning", "2027-02-25": "Off", "2027-02-26": "Afternoon", "2027-02-27": "Middle", "2027-02-28": "Middle"}}, {"name": "Virgina Bella Hattu", "nik": "25013174", "position": "Cashier", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Morning", "2026-12-30": "Off", "2026-12-31": "Afternoon", "2027-01-01": "Morning", "2027-01-02": "Afternoon", "2027-01-03": "Morning", "2027-01-04": "Afternoon", "2027-01-05": "Morning", "2027-01-06": "Off", "2027-01-07": "Afternoon", "2027-01-08": "Morning", "2027-01-09": "Afternoon", "2027-01-10": "Morning", "2027-01-11": "Afternoon", "2027-01-12": "Morning", "2027-01-13": "Off", "2027-01-14": "Afternoon", "2027-01-15": "Morning", "2027-01-16": "Afternoon", "2027-01-17": "Morning", "2027-01-18": "Afternoon", "2027-01-19": "Morning", "2027-01-20": "Off", "2027-01-21": "Afternoon", "2027-01-22": "Morning", "2027-01-23": "Afternoon", "2027-01-24": "Morning", "2027-01-25": "Afternoon", "2027-01-26": "Morning", "2027-01-27": "Off", "2027-01-28": "Afternoon", "2027-01-29": "Morning", "2027-01-30": "Afternoon", "2027-01-31": "Morning", "2027-02-01": "Afternoon", "2027-02-02": "Morning", "2027-02-03": "Off", "2027-02-04": "Afternoon", "2027-02-05": "Morning", "2027-02-06": "Afternoon", "2027-02-07": "Morning", "2027-02-08": "Afternoon", "2027-02-09": "Morning", "2027-02-10": "Off", "2027-02-11": "Afternoon", "2027-02-12": "Morning", "2027-02-13": "Afternoon", "2027-02-14": "Morning", "2027-02-15": "Afternoon", "2027-02-16": "Morning", "2027-02-17": "Off", "2027-02-18": "Afternoon", "2027-02-19": "Morning", "2027-02-20": "Afternoon", "2027-02-21": "Morning", "2027-02-22": "Afternoon", "2027-02-23": "Morning", "2027-02-24": "Off", "2027-02-25": "Afternoon", "2027-02-26": "Morning", "2027-02-27": "Afternoon", "2027-02-28": "Morning"}}, {"name": "Daniela Karin Mansawan", "nik": "25013173", "position": "Store Trainer", "shifts": {"2026-12-28": "Leave", "2026-12-29": "Off", "2026-12-30": "Afternoon", "2026-12-31": "Morning", "2027-01-01": "Afternoon", "2027-01-02": "Morning", "2027-01-03": "Afternoon", "2027-01-04": "Morning", "2027-01-05": "Off", "2027-01-06": "Afternoon", "2027-01-07": "Morning", "2027-01-08": "Afternoon", "2027-01-09": "Morning", "2027-01-10": "Afternoon", "2027-01-11": "Morning", "2027-01-12": "Off", "2027-01-13": "Afternoon", "2027-01-14": "Morning", "2027-01-15": "Afternoon", "2027-01-16": "Morning", "2027-01-17": "Afternoon", "2027-01-18": "Morning", "2027-01-19": "Off", "2027-01-20": "Afternoon", "2027-01-21": "Morning", "2027-01-22": "Afternoon", "2027-01-23": "Morning", "2027-01-24": "Afternoon", "2027-01-25": "Morning", "2027-01-26": "Off", "2027-01-27": "Afternoon", "2027-01-28": "Morning", "2027-01-29": "Afternoon", "2027-01-30": "Morning", "2027-01-31": "Afternoon", "2027-02-01": "Morning", "2027-02-02": "Off", "2027-02-03": "Afternoon", "2027-02-04": "Morning", "2027-02-05": "Afternoon", "2027-02-06": "Morning", "2027-02-07": "Afternoon", "2027-02-08": "Morning", "2027-02-09": "Off", "2027-02-10": "Afternoon", "2027-02-11": "Morning", "2027-02-12": "Afternoon", "2027-02-13": "Morning", "2027-02-14": "Afternoon", "2027-02-15": "Morning", "2027-02-16": "Off", "2027-02-17": "Afternoon", "2027-02-18": "Morning", "2027-02-19": "Afternoon", "2027-02-20": "Morning", "2027-02-21": "Afternoon", "2027-02-22": "Morning", "2027-02-23": "Off", "2027-02-24": "Afternoon", "2027-02-25": "Morning", "2027-02-26": "Afternoon", "2027-02-27": "Morning", "2027-02-28": "Afternoon"}}, {"name": "Rangga Fachrezy Siregar", "nik": "25013166", "position": "Sales assistant", "shifts": {"2026-12-28": "Off", "2026-12-29": "Afternoon", "2026-12-30": "Morning", "2026-12-31": "Afternoon", "2027-01-01": "Afternoon", "2027-01-02": "Morning", "2027-01-03": "Afternoon", "2027-01-04": "Afternoon", "2027-01-05": "Afternoon", "2027-01-06": "Morning", "2027-01-07": "Off", "2027-01-08": "Afternoon", "2027-01-09": "Morning", "2027-01-10": "Afternoon", "2027-01-11": "Morning", "2027-01-12": "Off", "2027-01-13": "Afternoon", "2027-01-14": "Morning", "2027-01-15": "Afternoon", "2027-01-16": "Afternoon", "2027-01-17": "Morning", "2027-01-18": "Afternoon", "2027-01-19": "Morning", "2027-01-20": "Off", "2027-01-21": "Afternoon", "2027-01-22": "Morning", "2027-01-23": "Afternoon", "2027-01-24": "Afternoon", "2027-01-25": "Afternoon", "2027-01-26": "Afternoon", "2027-01-27": "Morning", "2027-01-28": "Off", "2027-01-29": "Afternoon", "2027-01-30": "Morning", "2027-01-31": "Afternoon", "2027-02-01": "Morning", "2027-02-02": "Off", "2027-02-03": "Afternoon", "2027-02-04": "Morning", "2027-02-05": "Afternoon", "2027-02-06": "Afternoon", "2027-02-07": "Morning", "2027-02-08": "Afternoon", "2027-02-09": "Morning", "2027-02-10": "Off", "2027-02-11": "Afternoon", "2027-02-12": "Morning", "2027-02-13": "Afternoon", "2027-02-14": "Afternoon", "2027-02-15": "Afternoon", "2027-02-16": "Afternoon", "2027-02-17": "Morning", "2027-02-18": "Off", "2027-02-19": "Afternoon", "2027-02-20": "Morning", "2027-02-21": "Afternoon", "2027-02-22": "Morning", "2027-02-23": "Off", "2027-02-24": "Afternoon", "2027-02-25": "Morning", "2027-02-26": "Afternoon", "2027-02-27": "Afternoon", "2027-02-28": "Morning"}}, {"name": "Elang Sofyan", "nik": "26024843", "position": "Sales assistant", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Morning", "2026-12-30": "Off", "2026-12-31": "Afternoon", "2027-01-01": "Morning", "2027-01-02": "Afternoon", "2027-01-03": "Afternoon", "2027-01-04": "Afternoon", "2027-01-05": "Morning", "2027-01-06": "Off", "2027-01-07": "Afternoon", "2027-01-08": "Morning", "2027-01-09": "Afternoon", "2027-01-10": "Afternoon", "2027-01-11": "Afternoon", "2027-01-12": "Afternoon", "2027-01-13": "Morning", "2027-01-14": "Off", "2027-01-15": "Afternoon", "2027-01-16": "Morning", "2027-01-17": "Afternoon", "2027-01-18": "Morning", "2027-01-19": "Off", "2027-01-20": "Afternoon", "2027-01-21": "Morning", "2027-01-22": "Afternoon", "2027-01-23": "Afternoon", "2027-01-24": "Morning", "2027-01-25": "Afternoon", "2027-01-26": "Morning", "2027-01-27": "Off", "2027-01-28": "Afternoon", "2027-01-29": "Morning", "2027-01-30": "Afternoon", "2027-01-31": "Afternoon", "2027-02-01": "Afternoon", "2027-02-02": "Afternoon", "2027-02-03": "Morning", "2027-02-04": "Off", "2027-02-05": "Afternoon", "2027-02-06": "Morning", "2027-02-07": "Afternoon", "2027-02-08": "Morning", "2027-02-09": "Off", "2027-02-10": "Afternoon", "2027-02-11": "Morning", "2027-02-12": "Afternoon", "2027-02-13": "Afternoon", "2027-02-14": "Morning", "2027-02-15": "Afternoon", "2027-02-16": "Morning", "2027-02-17": "Off", "2027-02-18": "Afternoon", "2027-02-19": "Morning", "2027-02-20": "Afternoon", "2027-02-21": "Afternoon", "2027-02-22": "Afternoon", "2027-02-23": "Afternoon", "2027-02-24": "Morning", "2027-02-25": "Off", "2027-02-26": "Afternoon", "2027-02-27": "Morning", "2027-02-28": "Afternoon"}}, {"name": "Jonathan Jeremy Maisa", "nik": "26029247", "position": "Sales assistant", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Off", "2026-12-30": "Afternoon", "2026-12-31": "Morning", "2027-01-01": "Afternoon", "2027-01-02": "Afternoon", "2027-01-03": "Afternoon", "2027-01-04": "Morning", "2027-01-05": "Off", "2027-01-06": "Afternoon", "2027-01-07": "Morning", "2027-01-08": "Afternoon", "2027-01-09": "Afternoon", "2027-01-10": "Afternoon", "2027-01-11": "Afternoon", "2027-01-12": "Morning", "2027-01-13": "Off", "2027-01-14": "Afternoon", "2027-01-15": "Morning", "2027-01-16": "Afternoon", "2027-01-17": "Afternoon", "2027-01-18": "Afternoon", "2027-01-19": "Afternoon", "2027-01-20": "Morning", "2027-01-21": "Off", "2027-01-22": "Afternoon", "2027-01-23": "Morning", "2027-01-24": "Afternoon", "2027-01-25": "Morning", "2027-01-26": "Off", "2027-01-27": "Afternoon", "2027-01-28": "Morning", "2027-01-29": "Afternoon", "2027-01-30": "Afternoon", "2027-01-31": "Afternoon", "2027-02-01": "Afternoon", "2027-02-02": "Morning", "2027-02-03": "Off", "2027-02-04": "Afternoon", "2027-02-05": "Morning", "2027-02-06": "Afternoon", "2027-02-07": "Afternoon", "2027-02-08": "Afternoon", "2027-02-09": "Afternoon", "2027-02-10": "Morning", "2027-02-11": "Off", "2027-02-12": "Afternoon", "2027-02-13": "Morning", "2027-02-14": "Afternoon", "2027-02-15": "Morning", "2027-02-16": "Off", "2027-02-17": "Afternoon", "2027-02-18": "Morning", "2027-02-19": "Afternoon", "2027-02-20": "Afternoon", "2027-02-21": "Afternoon", "2027-02-22": "Afternoon", "2027-02-23": "Morning", "2027-02-24": "Off", "2027-02-25": "Afternoon", "2027-02-26": "Morning", "2027-02-27": "Afternoon", "2027-02-28": "Afternoon"}}, {"name": "Debby Chintya Dewi", "nik": "KRDSP15165", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Off", "2026-12-29": "Afternoon", "2026-12-30": "Afternoon", "2026-12-31": "Afternoon"}}, {"name": "Nurapriani", "nik": "KRDSP13365", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Afternoon", "2026-12-29": "Afternoon", "2026-12-30": "Off", "2026-12-31": "Afternoon"}}, {"name": "Wardatussholiha", "nik": "KRDSP15963", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Off", "2026-12-29": "Morning", "2026-12-30": "Morning", "2026-12-31": "Morning"}}, {"name": "Ainun Pasha Nurhapipah", "nik": "KRDSP16482", "position": "Promotor Kredivo", "shifts": {"2026-12-28": "Morning", "2026-12-29": "Morning", "2026-12-30": "Morning", "2026-12-31": "Off"}}], "holidays": {"2027-01-01": "Tahun Baru 2027 Masehi", "2027-01-05": "Isra Mikraj Nabi Muhammad SAW", "2027-02-06": "Tahun Baru Imlek 2578 Kongzili", "2027-03-08": "Hari Suci Nyepi (Tahun Baru Saka 1949)", "2027-03-10": "Hari Raya Idulfitri 1448 Hijriah", "2027-03-11": "Hari Raya Idulfitri 1448 Hijriah", "2027-03-26": "Wafat Yesus Kristus", "2027-03-28": "Kebangkitan Yesus Kristus (Paskah)", "2027-05-01": "Hari Buruh Internasional", "2027-05-06": "Kenaikan Yesus Kristus", "2027-05-17": "Hari Raya Iduladha 1448 Hijriah", "2027-05-20": "Hari Raya Waisak 2571 BE", "2027-06-01": "Hari Lahir Pancasila", "2027-06-06": "Tahun Baru Islam 1449 Hijriah", "2027-08-15": "Maulid Nabi Muhammad SAW", "2027-08-17": "Hari Proklamasi Kemerdekaan RI", "2027-12-25": "Hari Raya Natal", "2027-12-26": "Isra Mikraj Nabi Muhammad SAW (1449 H)"}, "legend": [{"code": "Morning", "shift": "D047", "time": "09:00–17:00", "dur": "8:00 Jam"}, {"code": "Middle", "shift": "D083", "time": "12:00–20:00", "dur": "8:00 Jam"}, {"code": "Afternoon", "shift": "D103", "time": "14:00–22:00", "dur": "8:00 Jam"}, {"code": "Off", "shift": "O", "time": "OFF", "dur": ""}, {"code": "Leave", "shift": "X&C", "time": "Cuti", "dur": ""}, {"code": "RO", "shift": "RO", "time": "Replace Off", "dur": ""}, {"code": "PH", "shift": "PH", "time": "Public Holiday", "dur": ""}]};
     let rosterSelectedMonth = "";
 
     function getLocalTodayIso() {
@@ -4900,29 +4951,71 @@
       }
 
       const holidays = {};
-      let phRow = -1;
-      for (let r = hdrRow + 5; r < rows.length; r++) {
+      let phRow = -1, phColDate = 2, phColDay = 3, phColDesc = 4;
+      for (let r = hdrRow + 1; r < rows.length; r++) {
         const c = rows[r];
-        if (c && norm(c[2]).includes("public hol")) { phRow = r; break; }
+        if (!c) continue;
+        const idx = c.findIndex((x) => norm(x).includes("public hol"));
+        if (idx !== -1) {
+          phRow = r;
+          phColDate = idx;
+          phColDay = idx + 1;
+          phColDesc = idx + 2;
+          break;
+        }
       }
       if (phRow !== -1) {
-        for (let r = phRow + 2; r < Math.min(rows.length, phRow + 60); r++) {
+        // Detect header columns dynamically if Tanggal / Hari / Keterangan Libur exist on phRow + 1
+        const phHdr = rows[phRow + 1] || [];
+        const hDate = phHdr.findIndex((x) => norm(x) === "tanggal" || norm(x) === "date");
+        const hDay = phHdr.findIndex((x) => norm(x) === "hari" || norm(x) === "day");
+        const hDesc = phHdr.findIndex((x) => norm(x).includes("keterangan") || norm(x).includes("libur") || norm(x).includes("holiday") || norm(x).includes("desc"));
+        if (hDate !== -1) phColDate = hDate;
+        if (hDay !== -1) phColDay = hDay;
+        if (hDesc !== -1) phColDesc = hDesc;
+        const parseHolMonth = (tok) => {
+          const t = String(tok || "").trim().toLowerCase();
+          if (!t) return 0;
+          const fi = monthNamesId.findIndex((x) => x.toLowerCase() === t);
+          if (fi > 0) return fi;
+          return shortToIdx[t.slice(0, 3)] || 0;
+        };
+        const toFullYr = (y) => {
+          const n = parseInt(y, 10);
+          return n < 100 ? 2000 + n : n;
+        };
+        const dayNamesMap = { minggu: 0, sunday: 0, senin: 1, monday: 1, selasa: 2, tuesday: 2, rabu: 3, wednesday: 3, kamis: 4, thursday: 4, jumat: 5, friday: 5, sabtu: 6, saturday: 6 };
+        const startR = (hDate !== -1 || hDesc !== -1) ? phRow + 2 : phRow + 1;
+        for (let r = startR; r < Math.min(rows.length, startR + 80); r++) {
           const c = rows[r];
           if (!c) continue;
-          const tv = String(c[2] || "").trim();
-          const kv = String(c[4] || "").trim();
-          if (!tv) break;
-          const mRange = tv.match(/(\d{1,2})\s*[–\-]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-          const mSingle = tv.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-          const mIso = tv.match(/^(\d{4})-(\d{2})-(\d{2})/);
-          if (mRange) {
-            const mi = monthNamesId.findIndex((x) => x.toLowerCase() === mRange[3].toLowerCase());
-            if (mi > 0) for (let d = +mRange[1]; d <= +mRange[2]; d++) holidays[`${mRange[4]}-${String(mi).padStart(2,"0")}-${String(d).padStart(2,"0")}`] = kv;
-          } else if (mSingle) {
-            const mi = monthNamesId.findIndex((x) => x.toLowerCase() === mSingle[2].toLowerCase());
-            if (mi > 0) holidays[`${mSingle[3]}-${String(mi).padStart(2,"0")}-${String(+mSingle[1]).padStart(2,"0")}`] = kv;
-          } else if (mIso) {
-            holidays[`${mIso[1]}-${mIso[2]}-${mIso[3]}`] = kv;
+          const tv = String(c[phColDate] || "").replace(/\u00a0/g, " ").trim();
+          const hv = String(c[phColDay] || "").replace(/\u00a0/g, " ").trim().toLowerCase();
+          const kv = String(c[phColDesc] || "").replace(/\u00a0/g, " ").trim();
+          if (!tv && !kv) break;
+          if (!tv) continue;
+          let mRange, mSingle, mIso, mSlash;
+          if ((mRange = tv.match(/(\d{1,2})\s*[–\-]\s*(\d{1,2})[\s\-]+([A-Za-z]+)[\s\-]+(\d{2,4})/))) {
+            const mi = parseHolMonth(mRange[3]);
+            const yr = toFullYr(mRange[4]);
+            if (mi > 0) for (let d = +mRange[1]; d <= +mRange[2]; d++) holidays[`${yr}-${String(mi).padStart(2,"0")}-${String(d).padStart(2,"0")}`] = kv;
+          } else if ((mSingle = tv.match(/^(\d{1,2})[\s\-]+([A-Za-z]+)[\s\-]+(\d{2,4})$/))) {
+            const mi = parseHolMonth(mSingle[2]);
+            const yr = toFullYr(mSingle[3]);
+            if (mi > 0) holidays[`${yr}-${String(mi).padStart(2,"0")}-${String(+mSingle[1]).padStart(2,"0")}`] = kv;
+          } else if ((mIso = tv.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/))) {
+            holidays[`${mIso[1]}-${String(+mIso[2]).padStart(2,"0")}-${String(+mIso[3]).padStart(2,"0")}`] = kv;
+          } else if ((mSlash = tv.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/))) {
+            const p1 = +mSlash[1], p2 = +mSlash[2], yr = toFullYr(mSlash[3]);
+            let day = p1, mi = p2;
+            if (p1 <= 12 && p2 > 12) { mi = p1; day = p2; }
+            else if (p1 <= 12 && p2 <= 12 && dayNamesMap[hv] !== undefined) {
+              const targetDow = dayNamesMap[hv];
+              const dDm = new Date(yr, p2 - 1, p1).getDay();
+              const dMd = new Date(yr, p1 - 1, p2).getDay();
+              if (dDm !== targetDow && dMd === targetDow) { mi = p1; day = p2; }
+            }
+            if (mi >= 1 && mi <= 12 && day >= 1 && day <= 31) holidays[`${yr}-${String(mi).padStart(2,"0")}-${String(day).padStart(2,"0")}`] = kv;
           }
         }
       }
@@ -9002,8 +9095,8 @@
     (function () {
       const THEME_KEY = "mrri_theme_v1";
       const META = {
-        light:    { label: "Terang",  color: "#f8fafc" },
-        dark:     { label: "Malam",   color: "#0b1220" },
+        light:    { label: "Terang",  color: "#f3effa" },
+        dark:     { label: "Malam",   color: "#1b1e32" },
         ocean:    { label: "Samudra", color: "#e9f2fc" },
         emerald:  { label: "Zamrud",  color: "#eaf6f1" },
         warm:     { label: "Senja",   color: "#f8f1e6" },
@@ -9016,6 +9109,37 @@
         if (lbl) lbl.textContent = META[key].label;
         const metaTc = document.querySelector('meta[name="theme-color"]');
         if (metaTc) metaTc.setAttribute("content", META[key].color);
+        try {
+          if (typeof Chart !== "undefined") {
+            const isDark = key === "dark";
+            const tickCol = isDark ? "#f1f5f9" : "#334155";
+            const gridCol = isDark ? "rgba(241, 245, 249, 0.14)" : "rgba(15, 23, 42, 0.08)";
+            Chart.defaults.color = tickCol;
+            Chart.defaults.borderColor = gridCol;
+            if (typeof charts !== "undefined" && charts) {
+              Object.keys(charts).forEach((ck) => {
+                const ch = charts[ck];
+                if (!ch || !ch.options) return;
+                if (ch.options.scales) {
+                  Object.keys(ch.options.scales).forEach((sk) => {
+                    const sc = ch.options.scales[sk];
+                    if (sc) {
+                      sc.ticks = sc.ticks || {};
+                      sc.ticks.color = tickCol;
+                      sc.grid = sc.grid || {};
+                      if (sc.grid.display !== false) sc.grid.color = gridCol;
+                    }
+                  });
+                }
+                if (ch.options.plugins && ch.options.plugins.legend) {
+                  ch.options.plugins.legend.labels = ch.options.plugins.legend.labels || {};
+                  ch.options.plugins.legend.labels.color = tickCol;
+                }
+                try { ch.update("none"); } catch (e) {}
+              });
+            }
+          }
+        } catch (e) {}
         document.querySelectorAll("[data-set-theme]").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-set-theme") === key);
         });
@@ -9441,5 +9565,40 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      function syncChartColorsForTheme() {
+        if (typeof Chart === "undefined") return;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const tickCol = isDark ? "#f1f5f9" : "#334155";
+        const gridCol = isDark ? "rgba(241, 245, 249, 0.14)" : "rgba(15, 23, 42, 0.08)";
+        Chart.defaults.color = tickCol;
+        Chart.defaults.borderColor = gridCol;
+        if (typeof charts !== "undefined" && charts) {
+          Object.keys(charts).forEach((ck) => {
+            const ch = charts[ck];
+            if (!ch || !ch.options) return;
+            if (ch.options.scales) {
+              Object.keys(ch.options.scales).forEach((sk) => {
+                const sc = ch.options.scales[sk];
+                if (!sc) return;
+                sc.ticks = sc.ticks || {};
+                sc.ticks.color = tickCol;
+                sc.grid = sc.grid || {};
+                if (sc.grid.display !== false) sc.grid.color = gridCol;
+              });
+            }
+            if (ch.options.plugins && ch.options.plugins.legend) {
+              ch.options.plugins.legend.labels = ch.options.plugins.legend.labels || {};
+              ch.options.plugins.legend.labels.color = tickCol;
+            }
+            try { ch.update("none"); } catch (e) {}
+          });
+        }
+      }
+      setTimeout(syncChartColorsForTheme, 200);
+      setTimeout(syncChartColorsForTheme, 1800);
+    })();
+  </script>
 </body>
 </html>
