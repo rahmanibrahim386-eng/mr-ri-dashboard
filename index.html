@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-021000" />
+  <meta name="app-build" content="20270101-022800" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -2271,8 +2271,10 @@
       if (tgEl) tgEl.textContent = `Time Gone ${Math.round(TIME_GONE_PCT)}% · Sisa ${REMAINING_DAYS} Hari`;
       const dtEl = document.getElementById("dailyTrendTitle");
       const lastD = (Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) ? DAILY_DATA.length : 1;
-      if (dtEl && Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) {
-        dtEl.textContent = `Tren Penjualan Harian (1–${lastD} ${mShort} ${ACTIVE_YEAR})`;
+      if (dtEl) {
+        dtEl.textContent = (Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0)
+          ? `Tren Penjualan Harian (1–${lastD} ${mShort} ${ACTIVE_YEAR})`
+          : `Tren Penjualan Harian (${mLong} ${ACTIVE_YEAR})`;
       }
       const msrCmLbl = document.getElementById("msrCmCardLabel");
       if (msrCmLbl) msrCmLbl.textContent = `CM (${mShort} ${ACTIVE_YEAR})`;
@@ -2729,6 +2731,7 @@
         btn.classList.add("active");
         currentWeek = btn.dataset.week;
         syncPeriodLabels();
+      if (typeof syncPeriodLabels === 'function') syncPeriodLabels();
       renderStoreKpis();
       renderDailyTrend();
       });
@@ -7512,6 +7515,7 @@
           MSR_COMPARE_DATA.cm = new Array(31).fill(0);
         }
         sectionsUpdated.push(`Periode baru: ${getActiveMonthLong()} ${ACTIVE_YEAR}`);
+        if (typeof syncPeriodLabels === "function") syncPeriodLabels();
       }
       const rem = getNum(metaRow, 3), mpp = getNum(metaRow, 4), tg = parseMaybePct(rows[metaRow] && rows[metaRow][8]);
       const tgtTot = rTgt !== -1 ? getNum(rTgt, 2) : getNum(5, 2);
@@ -8931,6 +8935,7 @@
     // ============== INIT ==============
     document.addEventListener("DOMContentLoaded", () => {
       if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
+      if (typeof syncPeriodLabels === 'function') syncPeriodLabels();
       renderStoreKpis();
       renderDailyTrend();
       if (typeof initMsrGrowthControls === 'function') initMsrGrowthControls();
