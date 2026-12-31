@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-build" content="20261231-000800" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="app-build" content="20261231-095200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -757,8 +757,8 @@
   </div>
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3.5" style="padding-top: max(0.875rem, env(safe-area-inset-top));">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
             <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
@@ -781,7 +781,7 @@
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0 relative flex-wrap">
+        <div class="flex items-center gap-2 shrink-0 relative flex-wrap lg:flex-nowrap">
           <!-- Pop-up / Dropdown Menu -->
           <div class="relative" id="menuDropdownWrap">
             <button type="button" id="menuToggleBtn" aria-expanded="false" aria-haspopup="true" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition whitespace-nowrap">
@@ -790,7 +790,7 @@
               <i data-lucide="chevron-down" id="menuChevron" class="w-4 h-4 transition-transform duration-150"></i>
             </button>
 
-            <div id="menuDropdownPanel" class="hidden absolute right-0 sm:right-0 left-0 sm:left-auto mt-2 w-72 max-h-[70vh] overflow-y-auto overscroll-contain bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50">
+            <div id="menuDropdownPanel" class="hidden absolute left-0 lg:left-auto lg:right-0 mt-2 w-72 max-h-[70vh] overflow-y-auto overscroll-contain bg-white rounded-2xl border border-slate-200 shadow-xl py-2 z-50">
               <div id="authUserBox" class="hidden mx-2 mb-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div id="authUserName" class="text-xs font-bold text-slate-900 truncate">-</div>
