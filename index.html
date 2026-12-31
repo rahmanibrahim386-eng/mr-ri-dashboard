@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20261231-100700" />
+  <meta name="app-build" content="20261231-102000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1552,7 +1552,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Stok Tersedia &amp; Harga Terbaru</h2>
-          <p id="sohBannerSub" class="text-xs text-slate-500"><span class="inline-flex flex-wrap items-center gap-1.5 mt-1"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-200/70">Stock Update: 29 Des 2026</span><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200/70">Harga Device: 27 Des 2026</span><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold text-[11px] border border-amber-200/70">Harga Accessories: 27 Des 2026</span></span></p>
+          <p id="sohBannerSub" class="text-xs text-slate-500"><span class="inline-flex flex-wrap items-center gap-1.5 mt-1"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-200/70">Stock Update: 29 Des 2026</span><button type="button" onclick="openPriceListModal('device')" class="px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-[11px] border border-emerald-300/80 shadow-sm transition cursor-pointer inline-flex items-center gap-1">Harga Device: 30 Des 2026 <span aria-hidden="true" class="text-[10px]">&#9662;</span></button><button type="button" onclick="openPriceListModal('acc')" class="px-2.5 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold text-[11px] border border-amber-300/80 shadow-sm transition cursor-pointer inline-flex items-center gap-1">Harga Accessories: 27 Des 2026 <span aria-hidden="true" class="text-[10px]">&#9662;</span></button></span></p>
         </div>
         <div class="inline-flex items-center gap-2 text-xs bg-blue-50 text-blue-800 border border-blue-100 px-3 py-1.5 rounded-lg self-start sm:self-auto tabular-nums">
           <span>Total SOH Toko:</span>
@@ -5655,8 +5655,8 @@
         el.innerHTML =
           `<span class="inline-flex flex-wrap items-center gap-1.5 mt-1">` +
           `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-200/70">Stock Update: ${SOH_META.stockDate}</span>` +
-          `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200/70">Harga Device: ${SOH_META.devPriceDate}</span>` +
-          `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold text-[11px] border border-amber-200/70">Harga Accessories: ${SOH_META.accPriceDate}</span>` +
+          `<button type="button" onclick="openPriceListModal('device')" title="Lihat seluruh Price List Device" class="px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 font-semibold text-[11px] border border-emerald-300/80 shadow-sm transition cursor-pointer inline-flex items-center gap-1">Harga Device: ${SOH_META.devPriceDate} <span aria-hidden="true" class="text-[10px]">&#9662;</span></button>` +
+          `<button type="button" onclick="openPriceListModal('acc')" title="Lihat seluruh Price List Accessories" class="px-2.5 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 font-semibold text-[11px] border border-amber-300/80 shadow-sm transition cursor-pointer inline-flex items-center gap-1">Harga Accessories: ${SOH_META.accPriceDate} <span aria-hidden="true" class="text-[10px]">&#9662;</span></button>` +
           `</span>`;
       }
       const l002Sub = document.getElementById("sohL002Sub");
@@ -9070,5 +9070,362 @@
       }, { passive: true });
     })();
   </script>
+
+  <!-- ============== MODAL PRICE LIST (DEVICE & ACCESSORIES) ============== -->
+  <div id="priceListModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="plModalTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">Price List</h3>
+          <p id="plModalSub" class="text-[11px] text-slate-500 truncate">Memuat data langsung dari Google Sheets...</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="plRefreshBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">Refresh</button>
+          <button type="button" id="plCloseBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-base font-bold transition" aria-label="Tutup">&times;</button>
+        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 shrink-0">
+        <input id="plSearchInput" type="search" placeholder="Cari SKU, model, brand, kategori..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="plCatFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 max-w-[180px]">
+          <option value="all">Semua Kategori</option>
+        </select>
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <input id="plPromoOnly" type="checkbox" class="rounded border-slate-300" />
+          <span id="plPromoLabel">Promo / Diskon</span>
+        </label>
+        <span id="plCountBadge" class="text-[11px] font-semibold text-slate-600 tabular-nums ml-auto">0 SKU</span>
+      </div>
+
+      <div id="plTableWrap" class="flex-1 overflow-auto overscroll-contain">
+        <table class="w-full text-xs border-collapse">
+          <thead id="plThead" class="sticky top-0 z-10 bg-slate-100 text-slate-700 border-b border-slate-200"></thead>
+          <tbody id="plTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <div id="plEmptyMsg" class="hidden py-10 text-center text-xs text-slate-500"></div>
+      </div>
+
+      <div id="plFooterBar" class="hidden px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+        <span id="plShownInfo" class="text-[11px] text-slate-600 tabular-nums"></span>
+        <button type="button" id="plLoadMoreBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Muat lebih banyak</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PL_CACHE = { device: null, acc: null };
+      const PL_DATES = { device: "", acc: "" };
+      let plCurrentType = "device";
+      let plVisibleLimit = 150;
+      const PL_STEP = 150;
+
+      const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const fmtRp = (n) => {
+        if (typeof fmtRpFull === "function") return fmtRpFull(n || 0);
+        return "Rp" + Math.round(Number(n || 0)).toLocaleString("id-ID");
+      };
+
+      function parsePriceNum(v) {
+        if (typeof parseIdNumber === "function") return parseIdNumber(v);
+        const s = String(v || "").replace(/[^\d.,-]/g, "");
+        return parseFloat(s) || 0;
+      }
+
+      function parseDevicePriceCsv(csvText) {
+        const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        const rows = lines.map((l) => (typeof parseCsvLine === "function") ? parseCsvLine(l) : l.split(","));
+        let hdrIdx = -1;
+        let dateStr = "";
+        for (let r = 0; r < Math.min(rows.length, 10); r++) {
+          const joined = rows[r].join(" ");
+          if (!dateStr && /price\s*list|update/i.test(joined) && /20\d{2}/.test(joined) && typeof formatHumanSheetDate === "function") {
+            const d = formatHumanSheetDate(rows[r][0] || joined);
+            if (d) dateStr = d;
+          }
+          const c0 = String(rows[r][0] || "").trim().toLowerCase();
+          const c1 = String(rows[r][1] || "").trim().toLowerCase();
+          if ((c0.includes("article") || c0.includes("sap")) && c1.includes("desc")) {
+            hdrIdx = r;
+            break;
+          }
+        }
+        const start = hdrIdx !== -1 ? hdrIdx + 1 : 4;
+        const items = [];
+        let group = "";
+        for (let r = start; r < rows.length; r++) {
+          const c = rows[r];
+          if (!c) continue;
+          const sku = String(c[0] || "").trim();
+          const desc = String(c[1] || "").trim();
+          const cat = String(c[2] || "").trim();
+          const normP = parsePriceNum(c[4]);
+          const promoP = parsePriceNum(c[5]);
+          const diffP = parsePriceNum(c[6]);
+          const remarks = String(c[7] || "").trim();
+          if (sku && !desc && !cat && !(normP > 0) && !(promoP > 0)) {
+            group = sku;
+            continue;
+          }
+          if (!sku && !desc) continue;
+          if (!(normP > 0) && !(promoP > 0)) continue;
+          const finalNormal = normP > 0 ? normP : promoP;
+          const finalPromo = promoP > 0 ? promoP : finalNormal;
+          const finalDiff = !Number.isNaN(diffP) && diffP !== 0 ? diffP : (finalPromo - finalNormal);
+          items.push({
+            sku, desc, group,
+            category: cat || group || "Device",
+            normal: finalNormal,
+            promo: finalPromo,
+            diff: finalDiff,
+            isPromo: finalPromo < finalNormal || /promo|diskon|cashback/i.test(remarks),
+            remarks
+          });
+        }
+        return { items, dateStr };
+      }
+
+      function parseAccPriceCsv(csvText) {
+        const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        const rows = lines.map((l) => (typeof parseCsvLine === "function") ? parseCsvLine(l) : l.split(","));
+        let hdrIdx = -1;
+        let dateStr = "";
+        for (let r = 0; r < Math.min(rows.length, 10); r++) {
+          const joined = rows[r].join(" ");
+          if (!dateStr && /update|price/i.test(joined) && /20\d{2}/.test(joined) && typeof formatHumanSheetDate === "function") {
+            const d = formatHumanSheetDate(rows[r][0] || joined);
+            if (d) dateStr = d;
+          }
+          const rowLow = joined.toLowerCase();
+          if (rowLow.includes("brand") && (rowLow.includes("article") || rowLow.includes("desc"))) {
+            hdrIdx = r;
+            break;
+          }
+        }
+        const start = hdrIdx !== -1 ? hdrIdx + 1 : 4;
+        const items = [];
+        for (let r = start; r < rows.length; r++) {
+          const c = rows[r];
+          if (!c) continue;
+          const brand = String(c[0] || "").trim();
+          const sku = String(c[1] || "").trim();
+          const desc = String(c[3] || "").trim();
+          const cat = String(c[4] || "").trim();
+          const refP = parsePriceNum(c[5]);
+          const curP = parsePriceNum(c[6]);
+          const repP = parsePriceNum(c[7]);
+          const remarks = String(c[9] || "").trim();
+          if (!sku && !desc) continue;
+          if (!(refP > 0) && !(curP > 0) && !(repP > 0)) continue;
+          const pRef = refP > 0 ? refP : (curP > 0 ? curP : repP);
+          const pCur = curP > 0 ? curP : pRef;
+          const pRep = repP > 0 ? repP : pCur;
+          items.push({
+            brand, sku, desc,
+            category: cat || brand || "Accessories",
+            ref: pRef,
+            cur: pCur,
+            rep: pRep,
+            isPromo: pRep < pRef || pCur < pRef || /promo|repricing|diskon/i.test(remarks),
+            remarks
+          });
+        }
+        return { items, dateStr };
+      }
+
+      async function fetchFullPriceCsv(type) {
+        const sheetName = type === "device" ? "Harga Device" : "Harga Accesories";
+        const range = type === "device" ? "A1:I2000" : "A1:J5000";
+        const url = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&range=${range}&_cb=${Date.now()}`;
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          if (!res.ok) throw new Error(`HTTP_${res.status}`);
+          const text = await res.text();
+          if (!text || text.trim().startsWith("<!DOCTYPE") || text.includes("accounts.google.com")) throw new Error("PRIVATE_OR_HTML");
+          return text;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      function populateCatFilter(type) {
+        const sel = document.getElementById("plCatFilter");
+        if (!sel) return;
+        const list = PL_CACHE[type] || [];
+        const cats = [...new Set(list.map((x) => x.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        sel.innerHTML = `<option value="all">Semua Kategori (${cats.length})</option>` +
+          cats.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+      }
+
+      function getFilteredPriceList() {
+        const list = PL_CACHE[plCurrentType] || [];
+        const q = String((document.getElementById("plSearchInput") || {}).value || "").trim().toLowerCase();
+        const cat = (document.getElementById("plCatFilter") || {}).value || "all";
+        const promoOnly = Boolean((document.getElementById("plPromoOnly") || {}).checked);
+        return list.filter((it) => {
+          if (cat !== "all" && it.category !== cat) return false;
+          if (promoOnly && !it.isPromo) return false;
+          if (q) {
+            const hay = `${it.sku} ${it.desc} ${it.brand || ""} ${it.group || ""} ${it.category} ${it.remarks}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderPriceListRows() {
+        const thead = document.getElementById("plThead");
+        const tbody = document.getElementById("plTbody");
+        const empty = document.getElementById("plEmptyMsg");
+        const badge = document.getElementById("plCountBadge");
+        const foot = document.getElementById("plFooterBar");
+        const shownInfo = document.getElementById("plShownInfo");
+        if (!thead || !tbody) return;
+
+        const filtered = getFilteredPriceList();
+        const slice = filtered.slice(0, plVisibleLimit);
+        if (badge) badge.textContent = `${filtered.length.toLocaleString("id-ID")} SKU`;
+
+        if (plCurrentType === "device") {
+          thead.innerHTML = `<tr>
+            <th class="px-3 py-2 text-left font-bold whitespace-nowrap">Model / SKU</th>
+            <th class="px-2 py-2 text-left font-bold whitespace-nowrap">Kategori</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Normal Price</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Promo Price</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Selisih</th>
+            <th class="px-2 py-2 text-left font-bold whitespace-nowrap">Remarks</th>
+          </tr>`;
+          tbody.innerHTML = slice.map((it) => `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-3 py-2 min-w-[200px]">
+                <div class="font-semibold text-slate-900 leading-snug">${escHtml(it.desc || it.sku)}</div>
+                <div class="text-[10px] text-slate-500 font-mono">${escHtml(it.sku)}${it.group ? " &middot; " + escHtml(it.group) : ""}</div>
+              </td>
+              <td class="px-2 py-2 text-[11px] text-slate-600 whitespace-nowrap">${escHtml(it.category)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap text-slate-600">${fmtRp(it.normal)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap font-bold ${it.promo < it.normal ? "text-emerald-700" : "text-slate-900"}">${fmtRp(it.promo)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap font-semibold ${it.diff < 0 ? "text-rose-600" : it.diff > 0 ? "text-blue-600" : "text-slate-400"}">${it.diff === 0 ? "-" : ((it.diff > 0 ? "+" : "-") + fmtRp(Math.abs(it.diff)))}</td>
+              <td class="px-2 py-2 text-[10px] text-slate-500 max-w-[180px]">${escHtml(it.remarks || "-")}</td>
+            </tr>`).join("");
+        } else {
+          thead.innerHTML = `<tr>
+            <th class="px-3 py-2 text-left font-bold whitespace-nowrap">Brand / Produk</th>
+            <th class="px-2 py-2 text-left font-bold whitespace-nowrap">Kategori</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Ref SRP</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Current SRP</th>
+            <th class="px-2 py-2 text-right font-bold whitespace-nowrap">Repricing Cash</th>
+            <th class="px-2 py-2 text-left font-bold whitespace-nowrap">Remarks</th>
+          </tr>`;
+          tbody.innerHTML = slice.map((it) => `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="px-3 py-2 min-w-[200px]">
+                <div class="font-semibold text-slate-900 leading-snug">${escHtml(it.desc || it.sku)}</div>
+                <div class="text-[10px] text-slate-500"><span class="font-semibold">${escHtml(it.brand || "-")}</span> &middot; <span class="font-mono">${escHtml(it.sku)}</span></div>
+              </td>
+              <td class="px-2 py-2 text-[11px] text-slate-600 whitespace-nowrap">${escHtml(it.category)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap text-slate-600">${fmtRp(it.ref)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap font-semibold text-slate-800">${fmtRp(it.cur)}</td>
+              <td class="px-2 py-2 text-right tabular-nums whitespace-nowrap font-bold ${it.rep < it.ref ? "text-emerald-700" : "text-slate-900"}">${fmtRp(it.rep)}</td>
+              <td class="px-2 py-2 text-[10px] text-slate-500 max-w-[160px]">${escHtml(it.remarks || "-")}</td>
+            </tr>`).join("");
+        }
+
+        if (empty) {
+          if (filtered.length === 0) {
+            empty.textContent = "Tidak ada produk yang cocok dengan filter pencarian.";
+            empty.classList.remove("hidden");
+          } else {
+            empty.classList.add("hidden");
+          }
+        }
+        if (foot && shownInfo) {
+          if (filtered.length > slice.length) {
+            shownInfo.textContent = `Menampilkan ${slice.length.toLocaleString("id-ID")} dari ${filtered.length.toLocaleString("id-ID")} SKU`;
+            foot.classList.remove("hidden");
+          } else {
+            foot.classList.add("hidden");
+          }
+        }
+      }
+
+      async function loadPriceListData(type, forceRefresh = false) {
+        const sub = document.getElementById("plModalSub");
+        const tbody = document.getElementById("plTbody");
+        const empty = document.getElementById("plEmptyMsg");
+        if (!forceRefresh && Array.isArray(PL_CACHE[type]) && PL_CACHE[type].length > 0) {
+          populateCatFilter(type);
+          if (sub) sub.textContent = `Update GS: ${PL_DATES[type] || (type === "device" ? SOH_META.devPriceDate : SOH_META.accPriceDate)} • ${PL_CACHE[type].length.toLocaleString("id-ID")} SKU (live dari tab ${type === "device" ? "Harga Device" : "Harga Accesories"})`;
+          renderPriceListRows();
+          return;
+        }
+        if (sub) sub.textContent = `Menarik seluruh data dari tab ${type === "device" ? "Harga Device" : "Harga Accesories"}...`;
+        if (tbody) tbody.innerHTML = "";
+        if (empty) { empty.textContent = "Memuat price list dari Google Sheets..."; empty.classList.remove("hidden"); }
+        try {
+          const csv = await fetchFullPriceCsv(type);
+          const parsed = type === "device" ? parseDevicePriceCsv(csv) : parseAccPriceCsv(csv);
+          PL_CACHE[type] = parsed.items;
+          PL_DATES[type] = parsed.dateStr || (type === "device" ? SOH_META.devPriceDate : SOH_META.accPriceDate);
+          populateCatFilter(type);
+          if (sub) sub.textContent = `Update GS: ${PL_DATES[type]} • ${parsed.items.length.toLocaleString("id-ID")} SKU (live dari tab ${type === "device" ? "Harga Device" : "Harga Accesories"})`;
+          renderPriceListRows();
+        } catch (err) {
+          const reason = err && err.name === "AbortError" ? "TIMEOUT" : (err && err.message ? err.message : "ERROR");
+          if (sub) sub.textContent = `Gagal memuat data (${reason}). Tekan Refresh untuk mencoba lagi.`;
+          if (empty) { empty.textContent = `Tidak dapat memuat price list (${reason}). Pastikan koneksi stabil dan sheet dapat diakses.`; empty.classList.remove("hidden"); }
+        }
+      }
+
+      window.openPriceListModal = function (type) {
+        plCurrentType = type === "acc" ? "acc" : "device";
+        plVisibleLimit = PL_STEP;
+        const modal = document.getElementById("priceListModal");
+        const title = document.getElementById("plModalTitle");
+        const promoLbl = document.getElementById("plPromoLabel");
+        const searchEl = document.getElementById("plSearchInput");
+        const promoEl = document.getElementById("plPromoOnly");
+        if (!modal) return;
+        if (title) title.textContent = plCurrentType === "device" ? "Price List — Harga Device (Lengkap)" : "Price List — Harga Accessories (Lengkap)";
+        if (promoLbl) promoLbl.textContent = plCurrentType === "device" ? "Hanya Promo" : "Repricing / Promo";
+        if (searchEl) searchEl.value = "";
+        if (promoEl) promoEl.checked = false;
+        modal.classList.remove("hidden");
+        loadPriceListData(plCurrentType, false);
+      };
+
+      const closeModal = () => {
+        const modal = document.getElementById("priceListModal");
+        if (modal) modal.classList.add("hidden");
+      };
+
+      document.getElementById("plCloseBtn")?.addEventListener("click", closeModal);
+      document.getElementById("priceListModal")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "priceListModal") closeModal();
+      });
+      document.getElementById("plRefreshBtn")?.addEventListener("click", () => {
+        plVisibleLimit = PL_STEP;
+        loadPriceListData(plCurrentType, true);
+      });
+      document.getElementById("plSearchInput")?.addEventListener("input", () => {
+        plVisibleLimit = PL_STEP;
+        renderPriceListRows();
+      });
+      document.getElementById("plCatFilter")?.addEventListener("change", () => {
+        plVisibleLimit = PL_STEP;
+        renderPriceListRows();
+      });
+      document.getElementById("plPromoOnly")?.addEventListener("change", () => {
+        plVisibleLimit = PL_STEP;
+        renderPriceListRows();
+      });
+      document.getElementById("plLoadMoreBtn")?.addEventListener("click", () => {
+        plVisibleLimit += PL_STEP;
+        renderPriceListRows();
+      });
+    })();
+  </script>
+
 </body>
 </html>
