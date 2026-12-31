@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20261231-095200" />
+  <meta name="app-build" content="20261231-100700" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -7127,7 +7127,7 @@
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-weight:700;">${fmtSignedPct(lmGr)}</td>
               </tr>
               <tr>
-                <td style="padding:5px 6px;font-weight:600;">CM vs LY (Des 2025)</td>
+                <td style="padding:5px 6px;font-weight:600;">CM vs LY (${getActiveMonthShort()} ${ACTIVE_YEAR - 1})</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(cmMtd)}</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(lyMtd)}</td>
                 <td style="padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-weight:600;">${fmtSignedRp(lyGap)}</td>
@@ -7212,6 +7212,29 @@
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- 5B. Highlight Growth MTD (CM vs LM & CM vs LY) -->
+        <div class="pdf-avoid-break" style="margin-top:10px;margin-bottom:10px;">
+          <div style="font-size:10.5px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Ringkasan Nilai Growth MTD (${periodeLabel})</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+            <div style="background:${lmGap >= 0 ? '#ecfdf5' : '#fff1f2'};border:1.5px solid ${lmGap >= 0 ? '#6ee7b7' : '#fda4af'};border-radius:10px;padding:10px 12px;">
+              <div style="font-size:8.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Growth MTD &middot; CM vs LM (${getActiveMonthShort()} ${ACTIVE_YEAR} vs ${getPrevMonthInfo().short} ${getPrevMonthInfo().year})</div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px;">
+                <span style="font-size:18px;font-weight:800;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedPct(lmGr)}</span>
+                <span style="font-size:11px;font-weight:700;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedRp(lmGap)}</span>
+              </div>
+              <div style="font-size:8.5px;color:#334155;margin-top:4px;font-variant-numeric:tabular-nums;">CM: <strong>${fmtRpFull(cmMtd)}</strong> &nbsp;|&nbsp; LM: <strong>${fmtRpFull(lmMtd)}</strong></div>
+            </div>
+            <div style="background:${lyGap >= 0 ? '#ecfdf5' : '#fff1f2'};border:1.5px solid ${lyGap >= 0 ? '#6ee7b7' : '#fda4af'};border-radius:10px;padding:10px 12px;">
+              <div style="font-size:8.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Growth MTD &middot; CM vs LY (${getActiveMonthShort()} ${ACTIVE_YEAR} vs ${getActiveMonthShort()} ${ACTIVE_YEAR - 1})</div>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px;">
+                <span style="font-size:18px;font-weight:800;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedPct(lyGr)}</span>
+                <span style="font-size:11px;font-weight:700;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedRp(lyGap)}</span>
+              </div>
+              <div style="font-size:8.5px;color:#334155;margin-top:4px;font-variant-numeric:tabular-nums;">CM: <strong>${fmtRpFull(cmMtd)}</strong> &nbsp;|&nbsp; LY: <strong>${fmtRpFull(lyMtd)}</strong></div>
+            </div>
+          </div>
         </div>
 
         <!-- 6. Kebutuhan Harian & Footer -->
