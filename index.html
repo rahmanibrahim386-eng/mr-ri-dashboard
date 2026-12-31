@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20261231-231200" />
+  <meta name="app-build" content="20270101-021000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -7108,6 +7108,41 @@
       const fmtSignedRp = (v) => `${v >= 0 ? "+" : "-"}${fmtRpFull(Math.abs(Math.round(v)))}`;
       const fmtSignedPct = (v) => `${v >= 0 ? "+" : ""}${Number(v || 0).toFixed(2).replace(".", ",")}%`;
 
+      // BNPL & Trade-in summary (live from FORM_COLLECT.bnpl, same logic as renderBnplSection)
+      const bnplAllRows = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
+      const isTrdFn = (t) => (typeof isTradeInType === "function") ? isTradeInType(t) : /trade|laku\s*6/i.test(String(t || ""));
+      const finRowsPdf = bnplAllRows.filter((r) => !isTrdFn(r.type));
+      const trdRowsPdf = bnplAllRows.filter((r) => isTrdFn(r.type));
+      const finTotAmtPdf = finRowsPdf.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const finTotQtyPdf = finRowsPdf.reduce((a, b) => a + Number(b.qty || 1), 0);
+      const trdTotAmtPdf = trdRowsPdf.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const trdTotQtyPdf = trdRowsPdf.reduce((a, b) => a + Number(b.qty || 1), 0);
+      const devAchPdf = (typeof getDeviceAchAmount === "function") ? Number(getDeviceAchAmount() || 0) : 0;
+      const storeAchBase = Number(STORE_ACH || 0) > 0 ? Number(STORE_ACH) : 0;
+      const finBasePct = (v) => storeAchBase > 0 ? (v / storeAchBase) * 100 : 0;
+      const trdBasePct = (v) => devAchPdf > 0 ? (v / devAchPdf) * 100 : 0;
+
+      const defaultFinPdf = ["Kredivo", "Home Credit", "Akulaku", "Indodana", "Shopeepay Later"];
+      const normFinPdf = (v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const finMapPdf = {};
+      defaultFinPdf.forEach((k) => { finMapPdf[normFinPdf(k)] = { name: k, qty: 0, amt: 0 }; });
+      finRowsPdf.forEach((r) => {
+        const cleanName = String(r.type || "Lainnya").trim();
+        const k = normFinPdf(cleanName);
+        if (!finMapPdf[k]) finMapPdf[k] = { name: cleanName, qty: 0, amt: 0 };
+        finMapPdf[k].qty += Number(r.qty || 1);
+        finMapPdf[k].amt += Number(r.amount || 0);
+      });
+      const finListPdf = Object.values(finMapPdf).sort((a, b) => b.amt - a.amt);
+      const finProviderRowsHtml = finListPdf.map((p) => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:3px 6px;font-weight:600;color:#0f172a;white-space:nowrap;">${p.name}</td>
+          <td style="padding:3px 5px;text-align:center;font-variant-numeric:tabular-nums;">${p.qty}</td>
+          <td style="padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">${fmtRpFull(p.amt)}</td>
+          <td style="padding:3px 6px;text-align:right;font-variant-numeric:tabular-nums;color:#6d28d9;font-weight:700;">${fmtPct(finBasePct(p.amt))}</td>
+        </tr>
+      `).join("");
+
       const streamRows = (REVENUE_STREAMS || []).map((st) => `
         <tr style="border-bottom:1px solid #e2e8f0;">
           <td style="padding:5px 6px;font-weight:600;color:#0f172a;">${st.name}</td>
@@ -7313,25 +7348,42 @@
           </table>
         </div>
 
-        <!-- 5B. Highlight Growth MTD (CM vs LM & CM vs LY) -->
-        <div class="pdf-avoid-break" style="margin-top:10px;margin-bottom:10px;">
-          <div style="font-size:10.5px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Ringkasan Nilai Growth MTD (${periodeLabel})</div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-            <div style="background:${lmGap >= 0 ? '#ecfdf5' : '#fff1f2'};border:1.5px solid ${lmGap >= 0 ? '#6ee7b7' : '#fda4af'};border-radius:10px;padding:10px 12px;">
-              <div style="font-size:8.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Growth MTD &middot; CM vs LM (${getActiveMonthShort()} ${ACTIVE_YEAR} vs ${getPrevMonthInfo().short} ${getPrevMonthInfo().year})</div>
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px;">
-                <span style="font-size:18px;font-weight:800;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedPct(lmGr)}</span>
-                <span style="font-size:11px;font-weight:700;color:${lmGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedRp(lmGap)}</span>
+        <!-- 5B. Kontribusi BNPL (Financing) & Trade-In (Laku 6) -->
+        <div class="pdf-avoid-break" style="margin-top:8px;margin-bottom:8px;">
+          <div style="font-size:10.5px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">6. Kontribusi BNPL (Financing) &amp; Trade-In (${periodeLabel})</div>
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:8px;align-items:stretch;">
+            <table style="width:100%;border-collapse:collapse;font-size:8.5px;border:1px solid #cbd5e1;">
+              <thead>
+                <tr style="background:#f5f3ff;color:#4c1d95;border-bottom:1px solid #ddd6fe;">
+                  <th style="padding:3.5px 6px;text-align:left;">BNPL / Financing</th>
+                  <th style="padding:3.5px 5px;text-align:center;">Qty</th>
+                  <th style="padding:3.5px 6px;text-align:right;">Nominal</th>
+                  <th style="padding:3.5px 6px;text-align:right;">Kontrib. Toko</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${finProviderRowsHtml}
+                <tr style="background:#ede9fe;font-weight:800;border-top:1.5px solid #a78bfa;color:#3b0764;">
+                  <td style="padding:3.5px 6px;">TOTAL BNPL</td>
+                  <td style="padding:3.5px 5px;text-align:center;font-variant-numeric:tabular-nums;">${finTotQtyPdf}</td>
+                  <td style="padding:3.5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtRpFull(finTotAmtPdf)}</td>
+                  <td style="padding:3.5px 6px;text-align:right;font-variant-numeric:tabular-nums;">${fmtPct(finBasePct(finTotAmtPdf))}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+              <div style="flex:1;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:8px;padding:7px 10px;">
+                <div style="font-size:8px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:0.04em;">Trade-In (Laku 6)</div>
+                <div style="font-size:13px;font-weight:800;color:#047857;margin-top:2px;font-variant-numeric:tabular-nums;">${fmtRpFull(trdTotAmtPdf)}</div>
+                <div style="font-size:8px;color:#065f46;margin-top:2px;font-variant-numeric:tabular-nums;"><strong>${trdTotQtyPdf}</strong> kontr. &middot; <strong>${fmtPct(trdBasePct(trdTotAmtPdf))}</strong> dari Device</div>
               </div>
-              <div style="font-size:8.5px;color:#334155;margin-top:4px;font-variant-numeric:tabular-nums;">CM: <strong>${fmtRpFull(cmMtd)}</strong> &nbsp;|&nbsp; LM: <strong>${fmtRpFull(lmMtd)}</strong></div>
-            </div>
-            <div style="background:${lyGap >= 0 ? '#ecfdf5' : '#fff1f2'};border:1.5px solid ${lyGap >= 0 ? '#6ee7b7' : '#fda4af'};border-radius:10px;padding:10px 12px;">
-              <div style="font-size:8.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Growth MTD &middot; CM vs LY (${getActiveMonthShort()} ${ACTIVE_YEAR} vs ${getActiveMonthShort()} ${ACTIVE_YEAR - 1})</div>
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px;">
-                <span style="font-size:18px;font-weight:800;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedPct(lyGr)}</span>
-                <span style="font-size:11px;font-weight:700;color:${lyGap >= 0 ? '#047857' : '#be123c'};font-variant-numeric:tabular-nums;">${fmtSignedRp(lyGap)}</span>
+              <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;">
+                <div style="font-size:7.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Total BNPL + Trade-In</div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:2px;">
+                  <span style="font-size:11px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;">${fmtRpFull(finTotAmtPdf + trdTotAmtPdf)}</span>
+                  <span style="font-size:8px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;">${finTotQtyPdf + trdTotQtyPdf} kontr. &middot; ${fmtPct(finBasePct(finTotAmtPdf + trdTotAmtPdf))}</span>
+                </div>
               </div>
-              <div style="font-size:8.5px;color:#334155;margin-top:4px;font-variant-numeric:tabular-nums;">CM: <strong>${fmtRpFull(cmMtd)}</strong> &nbsp;|&nbsp; LY: <strong>${fmtRpFull(lyMtd)}</strong></div>
             </div>
           </div>
         </div>
