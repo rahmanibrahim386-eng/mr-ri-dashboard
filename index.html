@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20261231-102000" />
+  <meta name="app-build" content="20261231-141700" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -4550,7 +4550,7 @@
           const pwVal = (document.getElementById("loginPassInput").value || "").trim();
           if (errEl) errEl.classList.add("hidden");
           const btn = document.getElementById("loginSubmitBtn");
-          if (btn) { btn.disabled = true; btn.textContent = "Memeriksa..."; }
+          if (btn) { btn.disabled = true; btn.textContent = "Kam sabar masih Sync GS..."; }
           await refreshLoginAccounts(true);
           if (btn) { btn.disabled = false; btn.textContent = "Masuk Dashboard"; }
 
@@ -7750,9 +7750,11 @@
         if (openBtn) openBtn.disabled = true;
         const origRun = runBtn ? runBtn.innerHTML : "";
         const origOpen = openBtn ? openBtn.innerHTML : "";
-        if (runBtn) runBtn.innerHTML = '<span>Menyinkronkan...</span>';
+        if (runBtn) runBtn.innerHTML = '<span>Kam sabar masih Sync GS</span>';
         if (openBtn) openBtn.innerHTML = '<span>Sync...</span>';
-        setSyncBox("Menarik data terbaru dari semua tab Google Sheet (tanpa cache)...", "info");
+        const syncOv = document.getElementById("syncLoadingOverlay");
+        if (syncOv) syncOv.classList.remove("hidden");
+        setSyncBox("Kam sabar masih Sync GS...", "info");
 
         const tasks = [
           { name: "Sales (COLLECT DATA)", url: GS_CSV_URL, apply: (t) => applyCollectDataCsv(t, "Google Sheet Live", true) },
@@ -7920,11 +7922,14 @@
             showToast("Sync gagal — cek akses GS atau Upload CSV.", true);
           }
         } finally {
+          const syncOvEnd = document.getElementById("syncLoadingOverlay");
+          if (syncOvEnd) syncOvEnd.classList.add("hidden");
           if (runBtn) { runBtn.disabled = false; runBtn.innerHTML = origRun; }
           if (openBtn) { openBtn.disabled = false; openBtn.innerHTML = origOpen; }
           if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
         }
       }
+      window.performLiveSync = performLiveSync;
 
       // Clicking the header Sync GS button triggers immediate full refresh (and opens modal if CSV fallback is needed)
       openBtn.addEventListener("click", () => performLiveSync(true));
@@ -9426,6 +9431,15 @@
       });
     })();
   </script>
+
+
+  <!-- ============== LOADING SYNC GS BANNER ============== -->
+  <div id="syncLoadingOverlay" class="hidden fixed inset-0 z-[70] pointer-events-none flex items-start justify-center pt-20 sm:pt-24 px-4">
+    <div class="pointer-events-auto inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/40 shadow-2xl" style="background: rgba(15, 23, 42, 0.94); border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);">
+      <span class="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin shrink-0"></span>
+      <span class="text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap" style="color: #ffffff;">Kam sabar masih Sync GS</span>
+    </div>
+  </div>
 
 </body>
 </html>
