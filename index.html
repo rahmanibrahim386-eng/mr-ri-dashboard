@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-022800" />
+  <meta name="app-build" content="20270101-023700" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -8063,6 +8063,7 @@
             try { localStorage.setItem("m268_last_sync", `${ts} (${okTabs.length}/${tasks.length} tab)`); } catch (e) {}
             if (hdrLbl) hdrLbl.textContent = `Sync: ${ts}`;
             if (modLbl) modLbl.textContent = `${ts} (${okTabs.length}/${tasks.length} tab berhasil)`;
+            saveLastSyncSnapshot(ts);
           }
 
           if (failTabs.length === 0) {
@@ -8932,8 +8933,102 @@
       refreshPortalLinks(true);
     }
 
+
+    // ============== LAST SYNC SNAPSHOT CACHE (LOCALSTORAGE) ==============
+    const LAST_SYNC_SNAPSHOT_KEY = "mrri_last_sync_snapshot_v1";
+
+    function saveLastSyncSnapshot(syncTsText) {
+      try {
+        const buildPayload = (includeCust) => ({
+          v: 1,
+          savedAt: syncTsText || "",
+          ACTIVE_YEAR, ACTIVE_MONTH,
+          STORE_TARGET, STORE_ACH, MPP,
+          STORE_EST, STORE_EST_HIT,
+          STORE_POINT, STORE_EST_POINT,
+          STORE_POINT_DEV, STORE_POINT_ACC, STORE_POINT_VAS,
+          STORE_DAILY, PERSON_DAILY,
+          REMAINING_DAYS, TIME_GONE_PCT, GAP_IDEAL,
+          DAILY_DATA: Array.isArray(DAILY_DATA) ? DAILY_DATA : [],
+          REVENUE_STREAMS: Array.isArray(REVENUE_STREAMS) ? REVENUE_STREAMS : [],
+          TEAM_DATA: Array.isArray(TEAM_DATA) ? TEAM_DATA : [],
+          LOB_DATA: Array.isArray(LOB_DATA) ? LOB_DATA : [],
+          LOB_FOCUS_DATA: (typeof LOB_FOCUS_DATA !== "undefined") ? LOB_FOCUS_DATA : null,
+          STOCK_CATEGORIES: Array.isArray(STOCK_CATEGORIES) ? STOCK_CATEGORIES : [],
+          MSR_COMPARE_DATA: (typeof MSR_COMPARE_DATA !== "undefined") ? MSR_COMPARE_DATA : null,
+          FORM_COLLECT: (typeof FORM_COLLECT !== "undefined" && FORM_COLLECT)
+            ? {
+                sheetId: FORM_COLLECT.sheetId || "",
+                bnpl: Array.isArray(FORM_COLLECT.bnpl) ? FORM_COLLECT.bnpl : [],
+                warranty: Array.isArray(FORM_COLLECT.warranty) ? FORM_COLLECT.warranty : [],
+                cust: includeCust && Array.isArray(FORM_COLLECT.cust) ? FORM_COLLECT.cust : []
+              }
+            : null,
+          ROSTER_DATA: (typeof ROSTER_DATA !== "undefined") ? ROSTER_DATA : null,
+          TRAINING_DATA: (typeof TRAINING_DATA !== "undefined") ? TRAINING_DATA : null
+        });
+        try {
+          localStorage.setItem(LAST_SYNC_SNAPSHOT_KEY, JSON.stringify(buildPayload(true)));
+        } catch (qErr) {
+          // If storage quota is tight, save without customer directory array
+          localStorage.setItem(LAST_SYNC_SNAPSHOT_KEY, JSON.stringify(buildPayload(false)));
+        }
+      } catch (e) {}
+    }
+
+    function restoreLastSyncSnapshot() {
+      try {
+        const raw = localStorage.getItem(LAST_SYNC_SNAPSHOT_KEY);
+        if (!raw) return false;
+        const snap = JSON.parse(raw);
+        if (!snap || snap.v !== 1) return false;
+
+        if (typeof snap.ACTIVE_YEAR === "number" && snap.ACTIVE_YEAR >= 2024 && snap.ACTIVE_YEAR <= 2035) ACTIVE_YEAR = snap.ACTIVE_YEAR;
+        if (typeof snap.ACTIVE_MONTH === "number" && snap.ACTIVE_MONTH >= 1 && snap.ACTIVE_MONTH <= 12) ACTIVE_MONTH = snap.ACTIVE_MONTH;
+        if (typeof snap.STORE_TARGET === "number") STORE_TARGET = snap.STORE_TARGET;
+        if (typeof snap.STORE_ACH === "number") STORE_ACH = snap.STORE_ACH;
+        if (typeof snap.MPP === "number") MPP = snap.MPP;
+        if (typeof snap.STORE_EST === "number") STORE_EST = snap.STORE_EST;
+        if (typeof snap.STORE_EST_HIT === "number") STORE_EST_HIT = snap.STORE_EST_HIT;
+        if (typeof snap.STORE_POINT === "number") STORE_POINT = snap.STORE_POINT;
+        if (typeof snap.STORE_EST_POINT === "number") STORE_EST_POINT = snap.STORE_EST_POINT;
+        if (typeof snap.STORE_POINT_DEV === "number") STORE_POINT_DEV = snap.STORE_POINT_DEV;
+        if (typeof snap.STORE_POINT_ACC === "number") STORE_POINT_ACC = snap.STORE_POINT_ACC;
+        if (typeof snap.STORE_POINT_VAS === "number") STORE_POINT_VAS = snap.STORE_POINT_VAS;
+        if (typeof snap.STORE_DAILY === "number") STORE_DAILY = snap.STORE_DAILY;
+        if (typeof snap.PERSON_DAILY === "number") PERSON_DAILY = snap.PERSON_DAILY;
+        if (typeof snap.REMAINING_DAYS === "number") REMAINING_DAYS = snap.REMAINING_DAYS;
+        if (typeof snap.TIME_GONE_PCT === "number") TIME_GONE_PCT = snap.TIME_GONE_PCT;
+        if (typeof snap.GAP_IDEAL === "number") GAP_IDEAL = snap.GAP_IDEAL;
+
+        if (Array.isArray(snap.DAILY_DATA)) { DAILY_DATA.length = 0; snap.DAILY_DATA.forEach((x) => DAILY_DATA.push(x)); }
+        if (Array.isArray(snap.REVENUE_STREAMS) && snap.REVENUE_STREAMS.length) { REVENUE_STREAMS.length = 0; snap.REVENUE_STREAMS.forEach((x) => REVENUE_STREAMS.push(x)); }
+        if (Array.isArray(snap.TEAM_DATA) && snap.TEAM_DATA.length) { TEAM_DATA.length = 0; snap.TEAM_DATA.forEach((x) => TEAM_DATA.push(x)); }
+        if (Array.isArray(snap.LOB_DATA) && snap.LOB_DATA.length) { LOB_DATA.length = 0; snap.LOB_DATA.forEach((x) => LOB_DATA.push(x)); }
+        if (snap.LOB_FOCUS_DATA && typeof LOB_FOCUS_DATA !== "undefined") LOB_FOCUS_DATA = snap.LOB_FOCUS_DATA;
+        if (Array.isArray(snap.STOCK_CATEGORIES) && snap.STOCK_CATEGORIES.length) { STOCK_CATEGORIES.length = 0; snap.STOCK_CATEGORIES.forEach((x) => STOCK_CATEGORIES.push(x)); }
+        if (snap.MSR_COMPARE_DATA && typeof MSR_COMPARE_DATA !== "undefined") {
+          Object.assign(MSR_COMPARE_DATA, snap.MSR_COMPARE_DATA);
+        }
+        if (snap.FORM_COLLECT && typeof FORM_COLLECT !== "undefined") {
+          if (Array.isArray(snap.FORM_COLLECT.bnpl)) FORM_COLLECT.bnpl = snap.FORM_COLLECT.bnpl;
+          if (Array.isArray(snap.FORM_COLLECT.warranty)) FORM_COLLECT.warranty = snap.FORM_COLLECT.warranty;
+          if (Array.isArray(snap.FORM_COLLECT.cust) && snap.FORM_COLLECT.cust.length) FORM_COLLECT.cust = snap.FORM_COLLECT.cust;
+        }
+        if (snap.ROSTER_DATA && typeof ROSTER_DATA !== "undefined") ROSTER_DATA = snap.ROSTER_DATA;
+        if (snap.TRAINING_DATA && typeof TRAINING_DATA !== "undefined") TRAINING_DATA = snap.TRAINING_DATA;
+
+        const hdrLbl = document.getElementById("headerSyncLabel");
+        if (hdrLbl && snap.savedAt) hdrLbl.textContent = `Sync terakhir: ${snap.savedAt}`;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     // ============== INIT ==============
     document.addEventListener("DOMContentLoaded", () => {
+      restoreLastSyncSnapshot();
       if (window.lucide && typeof lucide.createIcons === "function") lucide.createIcons();
       if (typeof syncPeriodLabels === 'function') syncPeriodLabels();
       renderStoreKpis();
