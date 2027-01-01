@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-142000" />
+  <meta name="app-build" content="20270101-203500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -3456,6 +3456,7 @@
     }
 
     function renderTeamAllDetails() {
+      if (typeof recomputeStaffIncentivesFromLiveData === 'function') recomputeStaffIncentivesFromLiveData();
       const grid = document.getElementById("teamAllDetailGrid");
       if (!grid) return;
       const sorted = TEAM_DATA.map((s) => getStaffStatsForDate(s, teamSelectedDate))
@@ -5231,6 +5232,184 @@
       return { label: "Tier 3 (>5jt)", rate: 100000 };
     }
 
+    const SPECIAL_3PP_RATES = {"FAIRY-2 PINK":[17500,"Synergia"],"FAIRY-2 GREEN":[17500,"Synergia"],"SONGBIRD-SE YELLOW":[25000,"Synergia"],"SONGBIRD-SE BLACK":[25000,"Synergia"],"SONGBIRD-HQ2 BLACK":[30000,"Synergia"],"SONGBIRD-HQ2 GREEN":[30000,"Synergia"],"SONGBIRD-HQ2 WHITE":[30000,"Synergia"],"DITOO-5M BLUE":[17500,"Synergia"],"DITOO-5M GREEN":[17500,"Synergia"],"DITOO-5M PINK":[17500,"Synergia"],"TIIVOO-2 PINK":[15000,"Synergia"],"TIIVOO-2 WHITE":[15000,"Synergia"],"TIIVOO-2 GREEN":[15000,"Synergia"],"TIIVOO-2 BLACK":[15000,"Synergia"],"BSU BP1 PRO COS-BLACK":[20000,"BSU"],"BSU BP1 PRO MOO-WHITE":[20000,"BSU"],"BSU BP1 PRO GAL-BLUE":[20000,"BSU"],"BSU BP1 PRO NAT-GREEN":[20000,"BSU"],"BSU FC51 10.000 COS-BLACK":[20000,"BSU"],"BSU FC51 10.000 MOO-BLACK":[20000,"BSU"],"BSU LIPOW 10.000 COS-BLACK":[20000,"BSU"],"BSU LIPOW 10.000 MOO-WHITE":[20000,"BSU"],"BSU INSPIRE XH1 COSBLACK":[20000,"BSU"],"BSU INSPIRE XH1 STARWHITE":[20000,"BSU"],"BSU INSPIRE XH1 SUNSETCORAL":[20000,"BSU"],"BSU INSPIRE XH1 TWIGHTBLUE":[20000,"BSU"],"BSU INSPIRE XP1 COSBLACK":[20000,"BSU"],"BSU INSPIRE XP1 STARWHITE":[20000,"BSU"],"BSU INSPIRE XC1 STARWHITE":[20000,"BSU"],"BSU INSPIRE XC1 COSBLACK":[20000,"BSU"],"TMPRDGLASS IP18DUO C-V":[7500,"Wootz"],"TMPRDGLASS IP18PRO C-V":[7500,"Wootz"],"TMPRDGLASS IP18PMAX C-V":[7500,"Wootz"],"TMPRDGLASS IP18DUO P-V":[7500,"Wootz"],"TMPRDGLASS IP18PRO P-V":[7500,"Wootz"],"TMPRDGLASS IP18PMAX P-V":[7500,"Wootz"],"IP17 PRO BUMPY CLR MGSF DRK GRY":[30000,"Wootz"],"IP17 PRO BRIGHT MGSF ORG":[30000,"Wootz"],"IP17 PRO ICE MGSF CLR":[30000,"Wootz"],"IP17 PRO ICESEN MGSF DRK GRY":[30000,"Wootz"],"IP17 PRO ICESEN MGSF GRY":[30000,"Wootz"],"IP17 PRO MAX BUMPY CLR MGSF BLK":[30000,"Wootz"],"IP17 PRO MAX BUMPY CLR MGSF DRK GRY":[30000,"Wootz"],"IP17 PRO MAX BRIGHT MGSF ORG":[30000,"Wootz"],"IP17 PRO MORANDI MGSF BEI":[30000,"Wootz"],"IP17 PRO MORANDI MGSF BLK":[30000,"Wootz"],"IP17 PRO MAX ICE MGSF CLR":[30000,"Wootz"],"IP17 PRO MAX ICE NON MGSF CLR":[30000,"Wootz"],"IP17 PRO MAX ICESEN MGSF DRK BLU":[30000,"Wootz"],"IP17 PRO MAX ICESEN MGSF GRY":[30000,"Wootz"],"IP17 PRO MAX MORANDI MGSF BEI":[30000,"Wootz"],"IP17 PRO MAX MORANDI MGSF BLK":[30000,"Wootz"],"IPAD GEN10 CLEAR PRO":[50000,"Wootz"],"MAC 13 SLVE JIKE SRS BLACK":[50000,"Wootz"],"MAC 13 SLVE JIKE SRS LIGHTBLUE":[50000,"Wootz"],"M-NEO MACBOOK SLEEVE 13\" BLUE":[50000,"Wootz"],"M-NEO MACBOOK SLEEVE 13\" CITR":[50000,"Wootz"],"M-NEO MACBOOK SLEEVE 13\" GRAY":[50000,"Wootz"],"M-NEO MACBOOK SLEEVE 13\" PINK":[50000,"Wootz"],"MAC 13 SLVE YAKE SRS ARMYGREEN":[50000,"Wootz"],"MAC 13 SLVE YAKE SRS BLACK":[50000,"Wootz"],"MAC 13 SLVE YAKE SRS DARKBLUE":[50000,"Wootz"],"CARD HOLD MGSF GRY":[50000,"Wootz"],"CARD HOLD MGSF RED":[50000,"Wootz"],"AW BAND ALP LOOP BLK":[50000,"Wootz"],"AW BAND ALP LOOP BLU":[50000,"Wootz"],"AW BAND ALP LOOP GRN":[50000,"Wootz"],"AW BAND ALP LOOP PNK":[50000,"Wootz"],"AW BAND ALP LOOP WHT":[50000,"Wootz"],"AW BAND CLR PULSE BLK":[50000,"Wootz"],"AW BAND CLR PULSE GRY+BLK":[50000,"Wootz"],"AW BAND CLR PULSE GRY+ORG":[50000,"Wootz"],"AW BAND CLR PULSE WHT+PNK":[50000,"Wootz"],"AW BAND WILD SRS BLK":[50000,"Wootz"],"AW BAND WILD SRS BLU":[50000,"Wootz"],"AW BAND WILD SRS GRY":[50000,"Wootz"],"AW BAND WILD SRS PNK":[50000,"Wootz"],"AW BAND WILD SRS WHT":[50000,"Wootz"],"IP17 PRO X BOUNRY MGSF BLK":[30000,"Wootz"],"IP17 PRO X BOUNRY MGSF DRK GRY":[30000,"Wootz"],"IP17 PRO X GEM MGSF CLR":[30000,"Wootz"],"IP17 PRO MAX X BOUNRY MGSF BLK":[30000,"Wootz"],"IP17 PRO MAX X BOUNRY MGSF DRK GRY":[30000,"Wootz"],"IP17 PRO MAX X GEM MGSF CLR":[30000,"Wootz"],"LUGGAGE MAGCASE IP16 NATU TITA":[15000,"Handal"],"LUGGAGE MAGCASE IP 16PRO NATU TITA":[15000,"Handal"],"LUGGAGE MAGCASE IP 16PM NATU TITA":[15000,"Handal"],"LUGGAGE MAGCASE IP16 CLR":[15000,"Handal"],"LUGGAGE MAGCASE IP 16PRO CLR":[15000,"Handal"],"LUGGAGE MAGCASE IP 16PM CLR":[15000,"Handal"],"FORTRESS CASE IP16 CLR":[15000,"Handal"],"FORTRESS CASE IP 16PLU CLR":[15000,"Handal"],"FORTRESS CASE IP 16PRO CLR":[15000,"Handal"],"FORTRESS CASE IP 16PM CLR":[15000,"Handal"],"CASTSCK II CASE IP16 WHT":[15000,"Handal"],"CASTSCK II CASE IP 16PLU WHT":[15000,"Handal"],"CASTSCK II CASE IP 16PRO WHT":[15000,"Handal"],"CASTSCK II CASE IP 16PM WHT":[15000,"Handal"],"CASTSCK II CASE IP16 BLK":[15000,"Handal"],"CASTSCK II CASE IP 16PRO BLK":[15000,"Handal"],"IP16 PROMAX CASTISHOCK II MAG BLK":[15000,"Handal"],"HYBRID IP16 6.1 LIFEPRO XTREME CL VN24":[15000,"Handal"],"HYBRID MAG COMBAT IP16 BLK":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PBLU":[15000,"Handal"],"HYBRID MAG COMBAT IP16 GPNK":[15000,"Handal"],"HYBRID MAG COMBAT IP16 LUME/WHT":[15000,"Handal"],"HYBRID IP16 6.7 LIFEPRO XTREME CL VN24":[15000,"Handal"],"IP16PLUS LIFEPRO MAG TINSEL":[15000,"Handal"],"HYBRID IP16 6.3 LIFEPRO XTREME CL VN24":[15000,"Handal"],"HYBRID IP16 6.3 LIFEPRO XTREME GRY VN24":[15000,"Handal"],"HYBRID IP16 6.3 LIFEPRO XTREME TIN VN24":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PRO MBLK":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PRO MSGRY":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PRO MTGLD":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PRO MLWHT":[15000,"Handal"],"HYBRID IP16 6.3 HELDRO CL VN24":[15000,"Handal"],"HELDRO IP16 PRO 6.3 MAG CMSTD SMK":[15000,"Handal"],"HYBRID IP16 6.3 HELDRO GLD VN24":[15000,"Handal"],"HYBRID IP16 6.9 LIFEPRO XTREME CL VN24":[15000,"Handal"],"IP16 PROMAX LIFEPRO MAG SMOKE":[15000,"Handal"],"HYBRID IP16 6.9 LIFEPRO XTREME TIN VN24":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PM MBLK":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PM MSGRY":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PM MTGLD":[15000,"Handal"],"HYBRID MAG COMBAT IP16 PM MLWHT":[15000,"Handal"],"HYBRID IP16 6.9 HELDRO CL VN24":[15000,"Handal"],"HELDRO IP16 PM 6.9 MAG CMSTD SMK":[15000,"Handal"],"HYBRID IP16 6.9 HELDRO GLD VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN MDN VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN BLU VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN SLV VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN EME VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN PNK VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN IRI VN24":[15000,"Handal"],"OPTIX IP16 6.1 6.7 CAMERA LEN WHT VN24":[15000,"Handal"],"OPTIX IP16 6.3 6.9 CAMERA LEN MDN VN24":[15000,"Handal"],"OPTIX IP16 6.3 6.9 CAMERA LEN GRY VN24":[15000,"Handal"],"OPTIX IP16 6.3 6.9 CAMERA LEN GLD VN24":[15000,"Handal"],"OPTIX IP16 6.3 6.9 CAMERA LEN IRI VN24":[15000,"Handal"],"OPTIX IP16 6.3 6.9 CAMERA LEN WHT VN24":[15000,"Handal"],"COEHL IP16 6.3 MAGNETIC IRI VN24":[15000,"Handal"],"COEHL IP16 6.9 MAGNETIC IRI VN24":[15000,"Handal"],"COMBAT ACTIVE IP16 PRO MAG LWHT":[15000,"Handal"],"COMBAT ACTIVE IP16 PRO MAG SGRY":[15000,"Handal"],"COMBAT ACTIVE IP16 PRO MAG CBLK":[15000,"Handal"],"COMBAT ACTIVE IP16 PM MAG LUME":[15000,"Handal"],"COMBAT ACTIVE IP16 PM MAG SGRY":[15000,"Handal"],"COMBAT ACTIVE IP16 PM MAG CBLK":[15000,"Handal"],"IP16 PM CAST CASE - FOTPR":[15000,"Handal"],"IP16 P CAST CASE - FOTPR":[15000,"Handal"],"IP16 PLUS CAST CASE - FOTPR":[15000,"Handal"],"IP16 CAST CASE - FOTPR":[15000,"Handal"],"IP16 PM CAST CASE - CMF":[15000,"Handal"],"IP16 P CAST CASE - CMF":[15000,"Handal"],"IP16 PLUS CAST CASE - CMF":[15000,"Handal"],"IP16 CAST CASE - CMF":[15000,"Handal"],"IP16E EXP SHIELD - CLR":[15000,"Handal"],"ZAGG CRY PAL SNAP KS CB IP 17 PRO CL":[25000,"SMS"],"ZAGG CRY PAL SNAP KS CB IP 17 PROMAX CL":[25000,"SMS"],"ZAGG SANTACRUZ SNAP IP 17 MIDBLK":[15000,"SMS"],"ZAGG SANTACRUZ SNAP IP 17 PRO MIDBLK":[15000,"SMS"],"ZAGG SANTACRUZ SNAP IP 17 PROMAX MIDBLK":[15000,"SMS"],"ZAGG RAINIER KS CB IP 17 PRO SMO BLK":[25000,"SMS"],"ZAGG RAINIER KS CB IP 17 PROMAX SMO BLK":[25000,"SMS"],"20W CHARGER WHITE":[10000,"Maximus"],"IP18 PRO MAX TWIN TWIL SILV MGSF":[25000,"Harmony"],"IP18 PRO MAX KARAT FLAKES GOLD MGSF":[25000,"Harmony"],"IP18 PRO FLORAL GEMS DOLD MGSF":[25000,"Harmony"],"IP18 PRO MAX FLORAL GEMS GOLD MGSF":[25000,"Harmony"],"IP18 PRO MAX BLND FAUX TOR S MGSF":[25000,"Harmony"],"IP18 PRO MAX RAINBOW CONF TORQ MGSF":[25000,"Harmony"],"IP18 PRO MAX CHEC MTHR PEARL MGSF":[25000,"Harmony"],"IP18 PRO MAX ICY BLUE FAUX P MGSF":[25000,"Harmony"],"IP18 PRO CHUNKY GLITT IRIS MGSF":[25000,"Harmony"],"IP18 PRO MAX CHUNKY GLITT IRIS MGSF":[25000,"Harmony"],"IP18 PRO CHERRY DOT MGSF":[25000,"Harmony"],"IP18 PRO MAX CHERRY DOT MGSF":[25000,"Harmony"],"IP18 PRO BOLD STR ROS COR MGSF":[25000,"Harmony"],"IP18 PRO MAX BOLD STR ROS COR MGSF":[25000,"Harmony"],"IP18 PRO FLOWERBED NAVY MGSF":[25000,"Harmony"],"IP18 PRO MAX FLOWERBED NAVY MGSF":[25000,"Harmony"],"IP18 PRO MAX FLOWERBED BLUE MGSF":[25000,"Harmony"],"IP18 PRO FLOWERBED BLUE MGSF":[25000,"Harmony"],"IP18 PRO MAX CATS MGSF PNK":[25000,"Harmony"],"IP18 PRO MAX DOGS MGSF PNK":[25000,"Harmony"],"IP18 PRO FLOWERS MGSF PNK":[25000,"Harmony"],"IP18 PRO FLOWERS MGSF WHT":[25000,"Harmony"],"IP18 PRO S GOLD MGSF MBLU":[25000,"Harmony"],"IP18 PRO S GOLD MGSF PUR":[25000,"Harmony"],"IP18 PRO GRAF MGSF ABLU":[25000,"Harmony"],"IP18 PRO GRAF MGSF KIU":[25000,"Harmony"],"IP18 PRO GRAF MGSF ORG MLO":[25000,"Harmony"],"IP18 PRO GRAF MGSF BLU NGU":[25000,"Harmony"],"IP18 PRO ICE MGSF CLEAR":[25000,"Harmony"],"IP18 PRO MAX FLOWERS MGSF BLU":[25000,"Harmony"],"IP18 PRO MAX FLOWERS MGSF PNK":[25000,"Harmony"],"IP18 PRO MAX FLOWERS MGSF WHT":[25000,"Harmony"],"IP18 PRO MAX S GOLD MGSF MBLU":[25000,"Harmony"],"IP18 PRO MAX S GOLD MGSF PUR":[25000,"Harmony"],"IP18 PRO MAX GRAF MGSF ABLU":[25000,"Harmony"],"IP18 PRO MAX GRAF MGSF KIU":[25000,"Harmony"],"IP18 PRO MAX GRAF MGSF ORG MLO":[25000,"Harmony"],"IP18 PRO MAX GRAF MGSF BLU NGU":[25000,"Harmony"],"IP18 PRO MAX ICE MGSF CLEAR":[25000,"Harmony"],"IP18 PRO MAX PURE MGSF BLK":[25000,"Harmony"],"IP18 PRO MAX PURE MGSF PNK":[25000,"Harmony"],"IP18 PRO MAX PURE MGSF PUR":[25000,"Harmony"],"IP18 PRO MAX CATS MGSF NBLU":[25000,"Harmony"],"IP18 PRO MAX CATS MGSF WHT":[25000,"Harmony"],"IP18 PRO MAX DOGS MGSF NBLU":[25000,"Harmony"],"IP18 PRO MAX DOGS MGSF WHT":[25000,"Harmony"],"IP18 PRO PURE MGSF BLK":[25000,"Harmony"],"IP18 PRO PURE MGSF PNK":[25000,"Harmony"],"IP18 PRO PURE MGSF PUR":[25000,"Harmony"],"IP18 PRO CATS MGSF NBLU":[25000,"Harmony"],"IP18 PRO CATS MGSF PNK":[25000,"Harmony"],"IP18 PRO CATS MGSF WHT":[25000,"Harmony"],"IP18 PRO DOGS MGSF NBLU":[25000,"Harmony"],"IP18 PRO DOGS MGSF PNK":[25000,"Harmony"],"IP18 PRO DOGS MGSF WHT":[25000,"Harmony"],"IP18 PRO AQUA CRYST MGSF CLR":[25000,"Harmony"],"IP18 PRO AIR SHIELD MGSF BLU":[25000,"Harmony"],"IP18 PRO AIR SHIELD MGSF PUR":[25000,"Harmony"],"IP18 PRO MAX AQUA CRYST MGSF CLR":[25000,"Harmony"],"IP18 PRO MAX AIR SHIELD MGSF BLU":[25000,"Harmony"],"IP18 PRO MAX AIR SHIELD MGSF PUR":[25000,"Harmony"],"TMPRDGLASS IP18DUO C-N":[7500,"Wootz"],"TMPRDGLASS IP18PRO C-N":[7500,"Wootz"],"TMPRDGLASS IP18PMAX C-N":[7500,"Wootz"],"TMPRDGLASS IP18DUO P-N":[7500,"Wootz"],"TMPRDGLASS IP18PRO P-N":[7500,"Wootz"],"TMPRDGLASS IP18PMAX P-N":[7500,"Wootz"],"AUKEY TM-10 SMART TAG DARK GRAY":[10000,"Aukey"],"AUKEY PA-C1 30W WALL CHARGER USB-C GRAY":[10000,"Aukey"],"AUKEY PA-C2 45W WALL CHARGER USB-C GRAY":[10000,"Aukey"],"AUKEY TM-21 SMART CARD TAG WITH NFC":[15000,"Aukey"],"PB-N83S 10000MAH 22.5W BLACK":[10000,"Aukey"],"AUKEY POWER BANK MS03 5.000MAH CCC GRAY":[15000,"Aukey"],"AUKEY POWER BANK MS03 5.000MAH CCC PINK":[15000,"Aukey"],"AUKEY PB-MS07A 5000MAH QI2 CCC GOLD":[20000,"Aukey"],"AUKEY PB-MS07A 5000MAH QI2 CCC WHITE":[20000,"Aukey"],"AUKEY PB-MS07A 5000MAH QI2 CCC BLUE":[20000,"Aukey"],"AUKEY PB-MS07A 5000MAH QI2 CCC PEACH":[20000,"Aukey"],"AUKEY PB-MS07A 5000MAH QI2 CCC GRAY":[20000,"Aukey"],"AUKEY LC-MC312P 3IN1 FOLD QI2.2 25W GY":[30000,"Aukey"],"AUKEY LC-MC311A 3IN1 15W FAN GRAY":[30000,"Aukey"]};
+
+    function _isAppleAccItem(name, lob) {
+      const s = (String(name || "") + " " + String(lob || "")).toLowerCase();
+      if (s.includes("airpods")) return false; // AirPods masuk hitungan LOB/Unit, bukan Acc Apple
+      return (
+        s.includes("-itp") || s.includes("-fae") || s.includes("-id") ||
+        s.includes("apple pencil") || s.includes("magic keyboard") || s.includes("magic mouse") ||
+        s.includes("magsafe charger") || s.includes("earpods") ||
+        s.includes("20w usb-c power adapter") || s.includes("35w dual usb-c") || s.includes("40w dynamic power adapter") ||
+        s.includes("60w usb-c charge cable") || s.includes("240w usb-c charge cable") ||
+        s.includes("usb-c to lightning") || s.includes("lightning to usb cable") ||
+        s.includes("85w magsafe") || (s.includes("iphone 18 pro") && s.includes("case")) ||
+        (s.includes("iphone 17 pro") && s.includes("case")) || s.includes("smart folio")
+      );
+    }
+
+    // Sesuai MASTER DATA P2:R7 (Acc Apple)
+    function _calcAccAppleTier(unitPrice) {
+      const p = Number(unitPrice) || 0;
+      if (p >= 6000001) return { label: "Tier 4", rate: 80000 };
+      if (p >= 4000001) return { label: "Tier 3", rate: 40000 };
+      if (p >= 2000001) return { label: "Tier 2", rate: 20000 };
+      if (p >= 600001) return { label: "Tier 1", rate: 10000 };
+      return { label: "Tier 0", rate: 5000 };
+    }
+
+    // Sesuai MASTER DATA P9:R15 + Brand/SKU Khusus AA2:AK200 (3PP)
+    function _calcAcc3ppTier(unitPrice, name) {
+      const p = Number(unitPrice) || 0;
+      const raw = String(name || "").toUpperCase().replace(/\s+/g, " ").trim();
+
+      // 1. Cek pengecualian ESR iPhone 15 screen protector = Rp0
+      if (raw.includes("ESR1D6570301") || (raw.includes("ESR") && raw.includes("IPHONE 15") && raw.includes("SCREEN"))) {
+        return { label: "ESR (Kecuali)", rate: 0 };
+      }
+
+      // 2. Cek kecocokan exact / prefix deskripsi (SPW kadang memotong nama jadi 30 karakter)
+      if (SPECIAL_3PP_RATES[raw]) {
+        return { label: SPECIAL_3PP_RATES[raw][1], rate: SPECIAL_3PP_RATES[raw][0] };
+      }
+      if (raw.length >= 16) {
+        const keys = Object.keys(SPECIAL_3PP_RATES);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (k.startsWith(raw) || (raw.startsWith(k) && k.length >= 14)) {
+            return { label: SPECIAL_3PP_RATES[k][1], rate: SPECIAL_3PP_RATES[k][0] };
+          }
+        }
+      }
+
+      // 3. Cek rule brand umum sesuai MASTER DATA
+      if (raw.includes("TORRAS")) {
+        if (p > 900000) return { label: "Torras T1", rate: 40000 };
+        if (p >= 500000) return { label: "Torras T2", rate: 25000 };
+        return { label: "Torras T3", rate: 15000 };
+      }
+      if (/\bESR\b/.test(raw) || raw.startsWith("ESR")) {
+        return { label: "ESR", rate: 50000 };
+      }
+      if (raw.includes("DINO") || raw.includes("SMS/DINO")) {
+        if (p > 6000000) return { label: "SMS/Dino T4", rate: 150000 };
+        if (p >= 4000001) return { label: "SMS/Dino T3", rate: 75000 };
+        if (p >= 2000001) return { label: "SMS/Dino T2", rate: 35000 };
+        if (p >= 500001) return { label: "SMS/Dino T1", rate: 17500 };
+        return { label: "SMS/Dino T0", rate: 5000 };
+      }
+
+      // 4. 3PP Reguler sesuai MASTER DATA (Tier 0 - Tier 4)
+      if (p >= 6000001) return { label: "Tier 4", rate: 50000 };
+      if (p >= 4000001) return { label: "Tier 3", rate: 25000 };
+      if (p >= 2000001) return { label: "Tier 2", rate: 15000 };
+      if (p >= 500001) return { label: "Tier 1", rate: 7500 };
+      return { label: "Tier 0", rate: 5000 };
+    }
+
+    function recomputeStaffIncentivesFromLiveData() {
+      if (typeof STAFF_INCENTIVES !== "object" || !STAFF_INCENTIVES) return;
+      if (typeof TEAM_DATA === "undefined" || !Array.isArray(TEAM_DATA)) return;
+
+      TEAM_DATA.forEach((st) => {
+        const cid = canonicalStaffId(st.id || st.name);
+        if (!STAFF_INCENTIVES[cid]) {
+          STAFF_INCENTIVES[cid] = {
+            total: 0, deviceTotal: 0,
+            mac: { qty: 0, amt: 0 }, ipad: { qty: 0, amt: 0 },
+            iphone: { qty: 0, amt: 0 }, aw: { qty: 0, amt: 0 },
+            accApple: { qty: 0, amt: 0, tiers: {} },
+            acc3pp: { qty: 0, amt: 0, tiers: {} },
+            qoala: { qty: 0, amt: 0, tiers: {} },
+            laku6: { qty: 0, amt: 0, tiers: {} }
+          };
+        }
+        const inc = STAFF_INCENTIVES[cid];
+        const prevLaku6 = (inc.laku6 && typeof inc.laku6 === "object")
+          ? { qty: inc.laku6.qty || 0, amt: inc.laku6.amt || 0, tiers: inc.laku6.tiers || {} }
+          : { qty: 0, amt: 0, tiers: {} };
+
+        // Device selalu akurat mengikuti unit MTD live dari TEAM_DATA
+        const macQty = Number(st.mac) || 0;
+        const ipadQty = Number(st.ipad) || 0;
+        const iphQty = Number(st.iphone) || 0;
+        const awQty = Number(st.aw) || 0;
+        inc.mac = { qty: macQty, amt: macQty * 30000 };
+        inc.ipad = { qty: ipadQty, amt: ipadQty * 10000 };
+        inc.iphone = { qty: iphQty, amt: iphQty * 15000 };
+        inc.aw = { qty: awQty, amt: awQty * 10000 };
+        inc.deviceTotal = inc.mac.amt + inc.ipad.amt + inc.iphone.amt + inc.aw.amt;
+
+        // Hitung Acc Apple, Acc 3PP, dan Qoala dari detail transaksi harian (STAFF_DAILY_SPW) bila tersedia
+        const accApple = { qty: 0, amt: 0, tiers: {} };
+        const acc3pp = { qty: 0, amt: 0, tiers: {} };
+        const qoala = { qty: 0, amt: 0, tiers: {} };
+
+        const dailyMap = (typeof getStaffDailyMap === "function") ? getStaffDailyMap(st) : {};
+        const dayKeys = Object.keys(dailyMap || {});
+        if (dayKeys.length > 0) {
+          dayKeys.forEach((dk) => {
+            const rows = dailyMap[dk];
+            if (!Array.isArray(rows)) return;
+            rows.forEach((r) => {
+              const name = String(r[0] || "");
+              const qty = Math.max(1, Number(r[1]) || 1);
+              const val = Number(r[2]) || 0;
+              const cat = String(r[3] || "").toLowerCase();
+              const lob = String(r[4] || "").toLowerCase();
+              const unitPrice = val / qty;
+              if (val <= 0) return;
+
+              if (cat.includes("acc") || (!cat.includes("device") && !cat.includes("vas") && (lob.includes("case") || lob.includes("charger") || lob.includes("connector") || lob.includes("stylus") || lob.includes("earpods") || lob.includes("frontscreen") || lob.includes("power bank") || lob.includes("key board")))) {
+                if (lob.includes("airpods") || name.toLowerCase().includes("airpods")) return;
+                if (_isAppleAccItem(name, lob)) {
+                  const ti = _calcAccAppleTier(unitPrice);
+                  accApple.qty += qty;
+                  accApple.amt += qty * ti.rate;
+                  if (!accApple.tiers[ti.label]) accApple.tiers[ti.label] = { qty: 0, amt: 0 };
+                  accApple.tiers[ti.label].qty += qty;
+                  accApple.tiers[ti.label].amt += qty * ti.rate;
+                } else {
+                  const ti = _calcAcc3ppTier(unitPrice, name);
+                  acc3pp.qty += qty;
+                  acc3pp.amt += qty * ti.rate;
+                  if (!acc3pp.tiers[ti.label]) acc3pp.tiers[ti.label] = { qty: 0, amt: 0 };
+                  acc3pp.tiers[ti.label].qty += qty;
+                  acc3pp.tiers[ti.label].amt += qty * ti.rate;
+                }
+              } else if (cat.includes("vas") && (lob.includes("koala") || lob.includes("qoala") || name.toLowerCase().includes("proteksi"))) {
+                const isT1 = unitPrice >= 1000000;
+                const lbl = isT1 ? "Tier 1 (≥Rp1jt)" : "Tier 0 (<Rp1jt)";
+                const rate = isT1 ? 50000 : 12000;
+                qoala.qty += qty;
+                qoala.amt += qty * rate;
+                if (!qoala.tiers[lbl]) qoala.tiers[lbl] = { qty: 0, amt: 0 };
+                qoala.tiers[lbl].qty += qty;
+                qoala.tiers[lbl].amt += qty * rate;
+              }
+            });
+          });
+        } else if ((Number(st.qoalaQty) || 0) > 0) {
+          // Fallback ringan bila SPW belum tersedia tapi jumlah polis Qoala di TEAM_DATA sudah masuk
+          const qq = Number(st.qoalaQty) || 0;
+          const qv = Number(st.qoalaVal) || 0;
+          const isT1 = (qv / qq) >= 1000000;
+          const lbl = isT1 ? "Tier 1 (≥Rp1jt)" : "Tier 0 (<Rp1jt)";
+          const rate = isT1 ? 50000 : 12000;
+          qoala.qty = qq;
+          qoala.amt = qq * rate;
+          qoala.tiers[lbl] = { qty: qq, amt: qq * rate };
+        }
+
+        inc.accApple = accApple;
+        inc.acc3pp = acc3pp;
+        inc.qoala = qoala;
+        inc.laku6 = prevLaku6;
+        inc.total = inc.deviceTotal + inc.accApple.amt + inc.acc3pp.amt + inc.qoala.amt + (inc.laku6.amt || 0);
+      });
+    }
+
     function syncLaku6IntoTeamIncentives() {
       Object.keys(STAFF_INCENTIVES).forEach((sid) => {
         STAFF_INCENTIVES[sid].laku6 = { qty: 0, amt: 0, tiers: {} };
@@ -5249,10 +5428,7 @@
         STAFF_INCENTIVES[cid].laku6.tiers[info.label].qty += qty;
         STAFF_INCENTIVES[cid].laku6.tiers[info.label].amt += qty * info.rate;
       });
-      Object.keys(STAFF_INCENTIVES).forEach((sid) => {
-        const d = STAFF_INCENTIVES[sid];
-        d.total = d.deviceTotal + d.accApple.amt + d.acc3pp.amt + d.qoala.amt + ((d.laku6 && d.laku6.amt) || 0);
-      });
+      recomputeStaffIncentivesFromLiveData();
       if (typeof renderTeamAllDetails === "function") renderTeamAllDetails();
     }
 
@@ -7682,7 +7858,7 @@
             if (!d) return;
             d.total = 0; d.deviceTotal = 0;
             ["mac","ipad","iphone","aw","airpods","accApple","acc3pp","qoala","laku6"].forEach((k) => {
-              if (d[k]) d[k] = { qty: 0, amt: 0 };
+              if (d[k]) d[k] = (k === "accApple" || k === "acc3pp" || k === "qoala" || k === "laku6") ? { qty: 0, amt: 0, tiers: {} } : { qty: 0, amt: 0 };
             });
           });
         }
@@ -9211,6 +9387,7 @@
         if (snap.TRAINING_DATA && typeof TRAINING_DATA !== "undefined") TRAINING_DATA = snap.TRAINING_DATA;
 
         const hdrLbl = document.getElementById("headerSyncLabel");
+        if (typeof recomputeStaffIncentivesFromLiveData === "function") recomputeStaffIncentivesFromLiveData();
         if (hdrLbl && snap.savedAt) hdrLbl.textContent = `Sync terakhir: ${snap.savedAt}`;
         return true;
       } catch (e) {
@@ -9963,5 +10140,756 @@
       setTimeout(syncChartColorsForTheme, 2800);
     })();
   </script>
+<!-- MRRI_AI_START -->
+  <style id="mrriAiStyles">
+    #mrriAiFab {
+      position: fixed;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 95;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.90), rgba(30, 58, 138, 0.88));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    #mrriAiFab.mrri-ai-visible { display: inline-flex; }
+    #mrriAiFab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.34); }
+    #mrriAiFab:active { transform: scale(0.96); }
+    html[data-theme="dark"] #mrriAiFab {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.94), rgba(37, 99, 235, 0.82));
+    }
+
+    #mrriAiPanel {
+      position: fixed;
+      right: 16px;
+      bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
+      z-index: 96;
+      width: min(400px, calc(100vw - 24px));
+      max-height: min(610px, calc(100dvh - 110px));
+      display: none;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.90);
+      color: #0f172a;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      font-variant-numeric: tabular-nums;
+    }
+    #mrriAiPanel.open { display: flex; }
+    html[data-theme="dark"] #mrriAiPanel {
+      border-color: rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f1f5f9;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+    }
+
+    .mrri-ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.90));
+      color: #ffffff;
+    }
+    .mrri-ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
+    .mrri-ai-badge.gemini {
+      background: rgba(16, 185, 129, 0.28);
+      color: #d1fae5;
+    }
+    .mrri-ai-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .mrri-ai-close:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .mrri-ai-chips {
+      display: flex;
+      gap: 6px;
+      padding: 9px 12px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      scrollbar-width: none;
+    }
+    .mrri-ai-chips::-webkit-scrollbar { display: none; }
+    html[data-theme="dark"] .mrri-ai-chips { border-bottom-color: rgba(148, 163, 184, 0.18); }
+
+    .mrri-ai-chip {
+      flex: 0 0 auto;
+      border-radius: 9999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      background: rgba(239, 246, 255, 0.85);
+      color: #1d4ed8;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .mrri-ai-chip:hover { background: rgba(219, 234, 254, 0.95); transform: translateY(-1px); }
+    html[data-theme="dark"] .mrri-ai-chip {
+      border-color: rgba(96, 165, 250, 0.30);
+      background: rgba(30, 58, 138, 0.34);
+      color: #bfdbfe;
+    }
+
+    .mrri-ai-body {
+      flex: 1 1 auto;
+      min-height: 210px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .mrri-ai-msg {
+      max-width: 92%;
+      padding: 9px 12px;
+      border-radius: 15px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .mrri-ai-msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+    .mrri-ai-msg.bot {
+      align-self: flex-start;
+      background: rgba(241, 245, 249, 0.95);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-bottom-left-radius: 5px;
+    }
+    html[data-theme="dark"] .mrri-ai-msg.bot {
+      background: rgba(30, 41, 59, 0.92);
+      color: #f1f5f9;
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+    .mrri-ai-msg .mrri-ai-meta {
+      display: block;
+      margin-top: 6px;
+      font-size: 10.5px;
+      opacity: 0.72;
+    }
+
+    .mrri-ai-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(248, 250, 252, 0.78);
+    }
+    html[data-theme="dark"] .mrri-ai-foot {
+      border-top-color: rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    #mrriAiInput {
+      flex: 1 1 auto;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      color: #0f172a;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    #mrriAiInput:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    html[data-theme="dark"] #mrriAiInput {
+      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.95);
+      color: #f1f5f9;
+    }
+    #mrriAiSend {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 13px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #mrriAiSend:disabled { opacity: 0.55; cursor: not-allowed; }
+    .mrri-ai-typing { opacity: 0.75; font-style: italic; }
+
+    @media (max-width: 640px) {
+      #mrriAiPanel {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+        max-height: 70dvh;
+      }
+      #mrriAiFab { right: 12px; padding: 10px 14px; font-size: 12.5px; }
+    }
+    @media print {
+      #mrriAiFab, #mrriAiPanel { display: none !important; }
+    }
+  </style>
+
+  <button type="button" id="mrriAiFab" aria-label="Buka Tanya AI Mr.Ri">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+    </svg>
+    <span>Tanya AI</span>
+  </button>
+
+  <aside id="mrriAiPanel" role="dialog" aria-label="Tanya AI Mr.Ri">
+    <div class="mrri-ai-head">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <div style="width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:13.5px;font-weight:800;line-height:1.15;">Tanya AI Mr.Ri</div>
+          <div id="mrriAiSubtitle" style="font-size:10.5px;opacity:0.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Asisten Dashboard & Ringkasan Sales</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <span id="mrriAiModeBadge" class="mrri-ai-badge">Lokal</span>
+        <button type="button" id="mrriAiClose" class="mrri-ai-close" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+
+    <div id="mrriAiChips" class="mrri-ai-chips"></div>
+
+    <div id="mrriAiBody" class="mrri-ai-body"></div>
+
+    <form id="mrriAiForm" class="mrri-ai-foot">
+      <input id="mrriAiInput" type="text" placeholder="Tanya soal dashboard atau ringkasan sales..." autocomplete="off" />
+      <button id="mrriAiSend" type="submit">Kirim</button>
+    </form>
+  </aside>
+
+  <script id="mrriAiScript">
+    (function () {
+      const fab = document.getElementById("mrriAiFab");
+      const panel = document.getElementById("mrriAiPanel");
+      const bodyEl = document.getElementById("mrriAiBody");
+      const chipsEl = document.getElementById("mrriAiChips");
+      const subtitleEl = document.getElementById("mrriAiSubtitle");
+      const modeBadgeEl = document.getElementById("mrriAiModeBadge");
+      const formEl = document.getElementById("mrriAiForm");
+      const inputEl = document.getElementById("mrriAiInput");
+      const sendEl = document.getElementById("mrriAiSend");
+      const closeEl = document.getElementById("mrriAiClose");
+
+      let initializedForUserId = null;
+      let geminiAvailable = null; // null = belum dites, true/false = hasil terakhir
+
+      function safeRp(n) {
+        const v = Math.round(Number(n) || 0);
+        const sign = v < 0 ? "-" : "";
+        return sign + "Rp" + Math.abs(v).toLocaleString("id-ID");
+      }
+
+      function safePct(n) {
+        const v = Number(n) || 0;
+        return v.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+      }
+
+      function isLoggedIn() {
+        const ov = document.getElementById("loginOverlay");
+        const ovHidden = !ov || ov.classList.contains("hidden");
+        return ovHidden && typeof currentAuthUser !== "undefined" && !!currentAuthUser;
+      }
+
+      function isKredivoUser(user) {
+        if (!user) return false;
+        const id = String(user.id || "").toLowerCase();
+        if (typeof isDigimapAccount === "function") return !isDigimapAccount(user);
+        return id.startsWith("krd");
+      }
+
+      function getActivePeriodLabel() {
+        const m = (typeof getActiveMonthLong === "function") ? getActiveMonthLong() : "Bulan Aktif";
+        const y = (typeof ACTIVE_YEAR !== "undefined") ? ACTIVE_YEAR : new Date().getFullYear();
+        return m + " " + y;
+      }
+
+      function findMatchedStaff(user, nameHint) {
+        if (typeof TEAM_DATA === "undefined" || !Array.isArray(TEAM_DATA)) return null;
+        const query = String(nameHint || (user && (user.name || user.id)) || "").toLowerCase();
+        if (!query) return null;
+        if (typeof canonicalStaffId === "function") {
+          const cid = canonicalStaffId(query);
+          const direct = TEAM_DATA.find((s) => canonicalStaffId(s.id || s.name) === cid);
+          if (direct) return direct;
+        }
+        return TEAM_DATA.find((s) => {
+          const sid = String(s.id || "").toLowerCase();
+          const sname = String(s.name || "").toLowerCase();
+          return (sid && query.includes(sid)) || (sname && (sname.includes(query) || query.includes(sname.split(" ")[0])));
+        }) || null;
+      }
+
+      function getLatestStaffDay(staff) {
+        if (!staff || typeof getStaffDailyMap !== "function") return null;
+        const map = getStaffDailyMap(staff);
+        const days = Object.keys(map || {}).filter((d) => Array.isArray(map[d]) && map[d].length > 0).sort();
+        if (!days.length) return null;
+        const lastDay = days[days.length - 1];
+        const rows = map[lastDay] || [];
+        let dev = 0, acc = 0, vas = 0, total = 0, qty = 0;
+        rows.forEach((r) => {
+          const q = Number(r[1]) || 0;
+          const val = Number(r[2]) || 0;
+          const cat = String(r[3] || "").toLowerCase();
+          qty += q;
+          total += val;
+          if (cat.includes("device")) dev += val;
+          else if (cat.includes("acc")) acc += val;
+          else if (cat.includes("vas")) vas += val;
+        });
+        return { day: lastDay, qty, dev, acc, vas, total };
+      }
+
+      function getStaffIncentive(staff) {
+        if (!staff || typeof STAFF_INCENTIVES === "undefined" || !STAFF_INCENTIVES) return null;
+        const cid = (typeof canonicalStaffId === "function") ? canonicalStaffId(staff.id || staff.name) : String(staff.id || "").toLowerCase();
+        return STAFF_INCENTIVES[staff.id] || STAFF_INCENTIVES[cid] || null;
+      }
+
+      function buildStaffSummaryText(staff) {
+        if (!staff) return null;
+        const period = getActivePeriodLabel();
+        const inc = getStaffIncentive(staff);
+        const latest = getLatestStaffDay(staff);
+        const mShort = (typeof getActiveMonthShort === "function") ? getActiveMonthShort() : "";
+        const remDays = (typeof REMAINING_DAYS !== "undefined") ? Number(REMAINING_DAYS) : 0;
+        const varSign = (Number(staff.varTotal) || 0) >= 0 ? "+" : "";
+        const lines = [
+          "Ringkasan Sales " + staff.name + " (" + period + ")",
+          "",
+          "• Total MTD: " + safeRp(staff.total) + " / Target " + safeRp(staff.target) + " (" + safePct(staff.ach) + ")",
+          "• Selisih Target: " + varSign + safeRp(staff.varTotal),
+          "• Device: " + safeRp(staff.device) + " (Target " + safeRp(staff.targetDevice) + ")",
+          "• Accessories: " + safeRp(staff.acc) + " (Target " + safeRp(staff.targetAcc) + ")",
+          "• VAS Total: " + safeRp(staff.vas) + " (Target " + safeRp(staff.targetVas) + ")",
+          "• Qoala: " + (staff.qoalaQty || 0) + " polis · " + safeRp(staff.qoalaVal) + " (AR " + safePct(staff.qoalaAR) + ", Hit " + safePct(staff.qoalaAch) + ")",
+          "• Provider: " + (staff.provQty || 0) + " unit · " + safeRp(staff.provVal) + " (Hit " + safePct(staff.provAch) + ")",
+          "• Unit LOB: " + (staff.units || 0) + " unit (iPh " + (staff.iphone || 0) + ", iPad " + (staff.ipad || 0) + ", Mac " + (staff.mac || 0) + ", AW " + (staff.aw || 0) + ", Pods " + (staff.airpods || 0) + ")"
+        ];
+        if (latest) {
+          lines.push("• Transaksi Terakhir (" + latest.day + " " + mShort + "): " + safeRp(latest.total) + " (" + latest.qty + " item)");
+        }
+        if (remDays > 0 && (Number(staff.dailyToTarget) || 0) > 0) {
+          lines.push("• Run-Rate Harian: " + safeRp(staff.dailyToTarget) + "/hari (sisa " + remDays + " hari)");
+        } else if ((Number(staff.ach) || 0) >= 100) {
+          lines.push("• Status: Target bulan ini sudah tercapai.");
+        }
+        if (inc && typeof inc.total === "number") {
+          lines.push("• Estimasi Insentif MTD: " + safeRp(inc.total));
+        }
+
+        // Saran fokus singkat & akurat
+        const tips = [];
+        if ((Number(staff.qoalaAR) || 0) < 25) tips.push("tingkatkan attach rate Qoala (saat ini " + safePct(staff.qoalaAR) + ")");
+        if ((Number(staff.provAch) || 0) < 80) tips.push("dorong bundling Provider/eSIM");
+        if ((Number(staff.targetAcc) || 0) > 0 && (Number(staff.acc) || 0) < Number(staff.targetAcc) * 0.85) tips.push("optimalkan attach Accessories di setiap transaksi Device");
+        if (tips.length) {
+          lines.push("");
+          lines.push("Fokus hari ini: " + tips.join(", ") + ".");
+        }
+        return lines.join("\n");
+      }
+
+      function buildStoreSummaryText() {
+        const period = getActivePeriodLabel();
+        const tgt = (typeof STORE_TARGET !== "undefined") ? Number(STORE_TARGET) : 0;
+        const ach = (typeof STORE_ACH !== "undefined") ? Number(STORE_ACH) : 0;
+        const hit = tgt > 0 ? (ach / tgt) * 100 : 0;
+        const selisih = ach - tgt;
+        const tg = (typeof TIME_GONE_PCT !== "undefined") ? Number(TIME_GONE_PCT) : 0;
+        const rem = (typeof REMAINING_DAYS !== "undefined") ? Number(REMAINING_DAYS) : 0;
+        const daily = (typeof STORE_DAILY !== "undefined") ? Math.max(0, Number(STORE_DAILY) || 0) : 0;
+        const est = (typeof STORE_EST !== "undefined") ? Number(STORE_EST) : 0;
+        const lines = [
+          "Ringkasan Toko M268 (" + period + ")",
+          "",
+          "• Total Sales MTD: " + safeRp(ach) + " / Target " + safeRp(tgt) + " (" + safePct(hit) + ")",
+          "• Selisih: " + (selisih >= 0 ? "+" : "") + safeRp(selisih),
+          "• Time Gone: " + tg + "% · Sisa " + rem + " hari",
+          "• Run-Rate Toko: " + safeRp(daily) + "/hari (Estimasi akhir bulan " + safeRp(est) + ")"
+        ];
+        if (Array.isArray(TEAM_DATA) && TEAM_DATA.length) {
+          const sorted = [...TEAM_DATA].sort((a, b) => (Number(b.ach) || 0) - (Number(a.ach) || 0));
+          lines.push("");
+          lines.push("Peringkat Tim (Ach%):");
+          sorted.forEach((s, idx) => {
+            lines.push((idx + 1) + ". " + s.name + " — " + safeRp(s.total) + " (" + safePct(s.ach) + ")");
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function buildBnplSummaryText() {
+        const period = getActivePeriodLabel();
+        const rows = (typeof getActiveBnplRows === "function") ? getActiveBnplRows() : [];
+        let total = 0, cnt = 0, tradeInVal = 0, tradeInCnt = 0;
+        const byProv = {};
+        rows.forEach((r) => {
+          const val = Number(r.nominal || r.amount || r.value || r.harga || 0) || 0;
+          const prov = String(r.provider || r.leasing || r.jenis || r.metode || "Lainnya").trim() || "Lainnya";
+          if (prov.toLowerCase().includes("laku") || prov.toLowerCase().includes("trade")) {
+            tradeInVal += val;
+            tradeInCnt += 1;
+          } else {
+            total += val;
+            cnt += 1;
+            byProv[prov] = (byProv[prov] || 0) + val;
+          }
+        });
+        const lines = [
+          "Ringkasan BNPL & Trade-In (" + period + ")",
+          "",
+          "• Total BNPL: " + safeRp(total) + " (" + cnt + " transaksi)",
+          "• Trade-In (Laku 6): " + safeRp(tradeInVal) + " (" + tradeInCnt + " transaksi)",
+          "• Gabungan BNPL + Trade-In: " + safeRp(total + tradeInVal)
+        ];
+        const provKeys = Object.keys(byProv).sort((a, b) => byProv[b] - byProv[a]);
+        if (provKeys.length) {
+          lines.push("");
+          lines.push("Per Leasing:");
+          provKeys.slice(0, 6).forEach((k) => {
+            lines.push("• " + k + ": " + safeRp(byProv[k]));
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function buildLobSummaryText() {
+        const period = getActivePeriodLabel();
+        if (typeof LOB_DATA === "undefined" || !Array.isArray(LOB_DATA) || !LOB_DATA.length) {
+          return "Data LOB belum tersedia untuk " + period + ". Coba tekan tombol Sync GS terlebih dahulu.";
+        }
+        const lines = ["Ringkasan Unit LOB (" + period + ")", ""];
+        LOB_DATA.forEach((l) => {
+          lines.push("• " + l.name + ": " + (l.sold || 0) + " / " + (l.target || 0) + " unit (" + safePct(l.ach) + ")");
+        });
+        return lines.join("\n");
+      }
+
+      function buildDashboardGuideText() {
+        return [
+          "Panduan Singkat Mr.Ri Executive Dashboard:",
+          "",
+          "• Sync GS (hijau): tarik data terbaru langsung dari Google Sheets.",
+          "• Portal Kerja (biru): kumpulan link kerja sesuai aturan akses akun Anda.",
+          "• Unduh PDF (merah): buat laporan 1 halaman lengkap (termasuk BNPL & Trade-In).",
+          "• Menu Dropdown (hitam): pindah tab Ringkasan, Tim Sales, Produk & LOB, DSR, Stok/SOH, BNPL, dll.",
+          "• Mading: ringkasan visual toko harian + jadwal shift & promo yang bisa diedit.",
+          "• Tombol MTD / Total di kartu LM & LY: pindah antara perbandingan MTD vs total 1 bulan penuh.",
+          "• Sesi login otomatis keluar setiap 30 menit demi keamanan."
+        ].join("\n");
+      }
+
+      function buildMetricsFaqText(q) {
+        if (q.includes("time gone")) {
+          return "Time Gone menunjukkan berapa persen hari dalam bulan aktif yang sudah berjalan. Jika Ach% toko lebih tinggi dari Time Gone%, artinya laju penjualan sedang di atas jalur target (on track).";
+        }
+        if (q.includes("run") || q.includes("harian")) {
+          return "Target Harian (Run-Rate) adalah rata-rata penjualan per hari yang dibutuhkan selama sisa hari bulan ini agar mencapai 100% target. Jika hasilnya Rp0, artinya target bulan tersebut sudah tercapai.";
+        }
+        if (q.includes("qoala") || q.includes("ar")) {
+          return "Qoala AR (Attach Rate) = jumlah polis Qoala dibagi jumlah unit Device yang terjual (%). Sedangkan Hit% Qoala membandingkan nilai Rupiah Qoala terhadap target Rupiah Qoala.";
+        }
+        if (q.includes("vas")) {
+          return "Di dashboard ini, VAS menghitung 4 kategori: KOALA/QOALA, TELKOMSEL, INDOSAT, dan XL/XXL.";
+        }
+        if (q.includes("lm") || q.includes("ly")) {
+          return "LM = Last Month (bulan lalu), LY = Last Year (bulan yang sama tahun lalu). Data diambil langsung dari tab MSR di Google Sheets. Gunakan tombol MTD / Total di pojok kartu untuk membandingkan periode MTD atau total sebulan penuh. Jika data LY belum diisi di GS, nilainya otomatis tampil Rp0.";
+        }
+        if (q.includes("mading")) {
+          return "Mading Toko menampilkan ringkasan target vs pencapaian toko, per LOB, per staf, serta jadwal shift hari ini. Teks O2O PIC, Promo, dan Today Focus bisa diklik langsung untuk diedit.";
+        }
+        if (q.includes("bnpl") || q.includes("trade") || q.includes("laku")) {
+          return "Tab BNPL & Trade-In otomatis memfilter transaksi sesuai bulan & tahun aktif di COLLECT DATA (misalnya Januari 2027), agar tidak tercampur dengan bulan sebelumnya.";
+        }
+        return null;
+      }
+
+      function buildCompactContextForGemini(user) {
+        const krd = isKredivoUser(user);
+        const ctx = {
+          periode: getActivePeriodLabel(),
+          user: { id: user.id, name: user.name, role: krd ? "Kredivo / Non-Digimap" : "Digimap" }
+        };
+        if (krd) {
+          ctx.bnplSummary = buildBnplSummaryText();
+          return ctx;
+        }
+        const ownStaff = findMatchedStaff(user);
+        if (ownStaff) {
+          ctx.salesSaya = buildStaffSummaryText(ownStaff);
+        } else {
+          ctx.tokoDanTim = buildStoreSummaryText();
+          ctx.lob = buildLobSummaryText();
+        }
+        return ctx;
+      }
+
+      function answerLocally(prompt, user) {
+        const q = String(prompt || "").toLowerCase().trim();
+        const krd = isKredivoUser(user);
+
+        if (q.includes("cara") || q.includes("panduan") || q.includes("bingung") || q.includes("bantuan") || q.includes("menu") || q.includes("fitur")) {
+          return buildDashboardGuideText();
+        }
+        const metricAns = buildMetricsFaqText(q);
+        if (metricAns) return metricAns;
+
+        if (krd) {
+          return buildBnplSummaryText();
+        }
+
+        if (q.includes("bnpl") || q.includes("kredivo") || q.includes("trade")) {
+          return buildBnplSummaryText();
+        }
+        if (q.includes("lob") || q.includes("unit") || q.includes("iphone") || q.includes("ipad") || q.includes("mac")) {
+          return buildLobSummaryText();
+        }
+
+        // Cek apakah menanyakan nama staf tertentu (khusus akun Digimap non-staf / manager / admin)
+        const mentionedStaff = ["bella", "virginia", "daniela", "karin", "rangga", "fachrezy", "elang", "sofyan", "jonathan", "jeremy"].find((k) => q.includes(k));
+        const ownStaff = findMatchedStaff(user);
+        if (mentionedStaff) {
+          const targetStaff = findMatchedStaff(null, mentionedStaff);
+          if (targetStaff) return buildStaffSummaryText(targetStaff);
+        }
+
+        if (q.includes("toko") || q.includes("store") || q.includes("semua tim") || q.includes("leaderboard")) {
+          return buildStoreSummaryText();
+        }
+
+        if (q.includes("ringkas") || q.includes("rangkum") || q.includes("sales") || q.includes("saya") || q.includes("target") || q.includes("insentif") || q.includes("hari ini") || q.includes("mtd") || q.includes("pencapaian")) {
+          if (ownStaff) return buildStaffSummaryText(ownStaff);
+          return buildStoreSummaryText();
+        }
+
+        return [
+          "Saya bisa langsung bantu dengan data live " + getActivePeriodLabel() + ":",
+          "",
+          "• Ketik \"ringkasan sales saya\" untuk rekap pencapaian & insentif.",
+          "• Ketik \"ringkasan toko\" untuk total toko & peringkat tim.",
+          "• Ketik \"unit LOB\" atau \"BNPL\" untuk ringkasan produk & pembiayaan.",
+          "• Ketik \"apa itu Time Gone / Run-Rate / Qoala AR / LM / LY / Mading\" untuk bantuan cara baca dashboard."
+        ].join("\n");
+      }
+
+      async function tryGeminiViaAppsScript(prompt, user) {
+        if (typeof GS_LIVE_API_URL !== "string" || !GS_LIVE_API_URL.startsWith("https://")) return null;
+        if (geminiAvailable === false) return null;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 14000);
+          const payload = {
+            action: "askAi",
+            prompt: String(prompt || "").slice(0, 800),
+            context: buildCompactContextForGemini(user)
+          };
+          const res = await fetch(GS_LIVE_API_URL + "?action=askAi", {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.ok && data.answer) {
+            geminiAvailable = true;
+            if (modeBadgeEl) {
+              modeBadgeEl.textContent = "Gemini AI";
+              modeBadgeEl.classList.add("gemini");
+            }
+            return String(data.answer).trim();
+          }
+          if (data && data.error && String(data.error).toLowerCase().includes("api key")) {
+            geminiAvailable = false;
+          }
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function addMessage(text, role, meta) {
+        const div = document.createElement("div");
+        div.className = "mrri-ai-msg " + role;
+        div.textContent = text;
+        if (meta) {
+          const m = document.createElement("span");
+          m.className = "mrri-ai-meta";
+          m.textContent = meta;
+          div.appendChild(m);
+        }
+        bodyEl.appendChild(div);
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+        return div;
+      }
+
+      async function handleAsk(promptText) {
+        const clean = String(promptText || "").trim();
+        if (!clean || !isLoggedIn()) return;
+        addMessage(clean, "user");
+        inputEl.value = "";
+        sendEl.disabled = true;
+
+        const q = clean.toLowerCase();
+        const isPureShortcut = (
+          q === "ringkasan sales saya" ||
+          q === "ringkasan toko" ||
+          q === "ringkasan bnpl & trade-in" ||
+          q === "unit lob" ||
+          q === "cara baca dashboard" ||
+          q === "arti time gone & qoala ar"
+        );
+
+        if (isPureShortcut) {
+          const ans = answerLocally(clean, currentAuthUser);
+          addMessage(ans, "bot", "Data live dashboard · " + getActivePeriodLabel());
+          sendEl.disabled = false;
+          return;
+        }
+
+        const thinkingEl = addMessage("Sebentar, lagi dicek...", "bot");
+        thinkingEl.classList.add("mrri-ai-typing");
+
+        const geminiAns = await tryGeminiViaAppsScript(clean, currentAuthUser);
+        thinkingEl.remove();
+
+        if (geminiAns) {
+          addMessage(geminiAns, "bot", "Gemini AI · Data live " + getActivePeriodLabel());
+        } else {
+          const localAns = answerLocally(clean, currentAuthUser);
+          addMessage(localAns, "bot", "Mode Lokal · Data live " + getActivePeriodLabel());
+        }
+        sendEl.disabled = false;
+      }
+
+      function renderChipsAndGreeting() {
+        if (!isLoggedIn()) return;
+        const user = currentAuthUser;
+        const uid = String(user.id || user.name || "user");
+        if (initializedForUserId === uid) return;
+        initializedForUserId = uid;
+
+        const krd = isKredivoUser(user);
+        const ownStaff = krd ? null : findMatchedStaff(user);
+        subtitleEl.textContent = ownStaff
+          ? ("Halo, " + ownStaff.name)
+          : ("Halo, " + (user.name || user.id));
+
+        const chips = krd
+          ? [
+              "Ringkasan BNPL & Trade-In",
+              "Cara baca dashboard",
+              "Arti Time Gone & Qoala AR"
+            ]
+          : [
+              ownStaff ? "Ringkasan sales saya" : "Ringkasan toko",
+              "Unit LOB",
+              "Ringkasan BNPL & Trade-In",
+              "Cara baca dashboard",
+              "Arti Time Gone & Qoala AR"
+            ];
+
+        chipsEl.innerHTML = "";
+        chips.forEach((label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mrri-ai-chip";
+          btn.textContent = label;
+          btn.addEventListener("click", () => handleAsk(label));
+          chipsEl.appendChild(btn);
+        });
+
+        bodyEl.innerHTML = "";
+        const hello = krd
+          ? "Halo " + (user.name || user.id) + "! Pilih tombol cepat di atas untuk ringkasan BNPL & Trade-In atau panduan dashboard."
+          : ownStaff
+            ? "Halo " + ownStaff.name + "! Tekan \"Ringkasan sales saya\" untuk rekap pencapaian, unit, Qoala AR, & insentif " + getActivePeriodLabel() + ", atau ketik pertanyaan soal dashboard."
+            : "Halo " + (user.name || user.id) + "! Tekan \"Ringkasan toko\" untuk rekap M268, atau ketik nama staf (mis. \"ringkasan Bella\") dan pertanyaan soal dashboard.";
+        addMessage(hello, "bot", "Tersinkron otomatis dengan data login & Sync GS");
+      }
+
+      function syncVisibility() {
+        if (isLoggedIn()) {
+          fab.classList.add("mrri-ai-visible");
+          renderChipsAndGreeting();
+        } else {
+          fab.classList.remove("mrri-ai-visible");
+          panel.classList.remove("open");
+          initializedForUserId = null;
+        }
+      }
+
+      fab.addEventListener("click", () => {
+        if (!isLoggedIn()) return;
+        panel.classList.toggle("open");
+        if (panel.classList.contains("open")) {
+          renderChipsAndGreeting();
+          setTimeout(() => { try { inputEl.focus(); } catch (e) {} }, 120);
+        }
+      });
+
+      closeEl.addEventListener("click", () => panel.classList.remove("open"));
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleAsk(inputEl.value);
+      });
+
+      // Pantau status login/logout otomatis tanpa mengganggu kode login lama
+      setInterval(syncVisibility, 700);
+      setTimeout(syncVisibility, 150);
+    })();
+  </script>
+  <!-- MRRI_AI_END -->
 </body>
 </html>
