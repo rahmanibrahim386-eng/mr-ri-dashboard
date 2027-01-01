@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-234500" />
+  <meta name="app-build" content="20270102-001600" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -6867,16 +6867,9 @@
       const trdPct = daySales > 0 ? (att.trdAmt / daySales) * 100 : 0;
       const finPct = daySales > 0 ? (att.finAmt / daySales) * 100 : 0;
 
-      const infoEl = document.getElementById("dsrAutoAttachInfo");
-      if (infoEl) {
-        infoEl.textContent = `Otomatis ${dayKey} ${getActiveMonthShort()} — Trade-in: Rp${fmtDsrNum(att.trdAmt)} (${att.trdQty} kontr.) · Finance: Rp${fmtDsrNum(att.finAmt)} (${att.finQty} kontr.)`;
-      }
-
-      const vas = getDsrVasForDay(dayKey);
-      const mtdHitPct = STORE_TARGET > 0 ? Math.round((STORE_ACH / STORE_TARGET) * 100) : 0;
-
       const lwDate = new Date(ACTIVE_YEAR, ACTIVE_MONTH - 1, dayNum - 7);
       const lwDay = lwDate.getDate();
+      const lwMonthShort = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][lwDate.getMonth()] || "";
       let salesLw = 0;
       if (dayNum > 7) {
         const lwObj = (Array.isArray(DAILY_DATA) && DAILY_DATA[dayNum - 8]) ? DAILY_DATA[dayNum - 8] : null;
@@ -6884,6 +6877,14 @@
       } else if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.lm)) {
         salesLw = Number(MSR_COMPARE_DATA.lm[lwDay - 1] || 0);
       }
+
+      const infoEl = document.getElementById("dsrAutoAttachInfo");
+      if (infoEl) {
+        infoEl.textContent = `Otomatis ${dayKey} ${getActiveMonthShort()} — Trade-in: Rp${fmtDsrNum(att.trdAmt)} (${att.trdQty} kontr.) · Finance: Rp${fmtDsrNum(att.finAmt)} (${att.finQty} kontr.) · LW (${lwDay} ${lwMonthShort}): Rp${fmtDsrNum(salesLw)}`;
+      }
+
+      const vas = getDsrVasForDay(dayKey);
+      const mtdHitPct = STORE_TARGET > 0 ? Math.round((STORE_ACH / STORE_TARGET) * 100) : 0;
       const salesLm = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.lm) ? Number(MSR_COMPARE_DATA.lm[dayNum - 1] || 0) : 0;
       const salesLy = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.ly) ? Number(MSR_COMPARE_DATA.ly[dayNum - 1] || 0) : 0;
 
