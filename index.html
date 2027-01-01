@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-225200" />
+  <meta name="app-build" content="20270101-231500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -10658,7 +10658,89 @@
         return null;
       }
 
-      function buildCompactContextForGemini(user) {
+      function getTodayWitIso() {
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Jayapura",
+            year: "numeric", month: "2-digit", day: "2-digit"
+          }).formatToParts(new Date());
+          const g = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+          return g("year") + "-" + g("month") + "-" + g("day");
+        } catch (e) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      function buildRosterSummaryText(dateIso) {
+        const dIso = dateIso || getTodayWitIso();
+        if (typeof ROSTER_DATA === "undefined" || !ROSTER_DATA || !Array.isArray(ROSTER_DATA.staff) || !ROSTER_DATA.staff.length) {
+          return "Data Roster belum tersedia. Coba tekan tombol Sync GS terlebih dahulu.";
+        }
+        const groups = {};
+        ROSTER_DATA.staff.forEach((st) => {
+          const sh = (st.shifts && st.shifts[dIso]) ? String(st.shifts[dIso]).trim() : "-";
+          if (!groups[sh]) groups[sh] = [];
+          groups[sh].push(st.name || st.nik || "Staf");
+        });
+        const order = ["Morning", "Middle", "Afternoon", "Full", "Off", "Cuti", "Leave", "Sick", "-"];
+        const keys = Object.keys(groups).sort((a, b) => {
+          const ia = order.indexOf(a), ib = order.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+        const lines = ["Jadwal Shift Hari Ini (" + dIso + ", WIT):", ""];
+        keys.forEach((k) => {
+          lines.push("• " + k + ": " + groups[k].join(", "));
+        });
+        return lines.join("\n");
+      }
+
+      function buildSohSummaryText(queryText) {
+        if (typeof STOCK_DETAIL === "undefined" || !STOCK_DETAIL) {
+          return "Data stok (SOH) belum tersedia. Coba tekan tombol Sync GS terlebih dahulu.";
+        }
+        const stockDate = (typeof SOH_META !== "undefined" && SOH_META && SOH_META.stockDate) ? SOH_META.stockDate : "";
+        const catLabels = {
+          iphone: "iPhone", ipad: "iPad", mac: "Mac", aw: "Apple Watch",
+          acc_apple: "Acc Apple", acc_3pp: "Acc 3PP", l002: "L002"
+        };
+        const stopWords = new Set(["stok", "stock", "soh", "cek", "sisa", "tinggal", "berapa", "ada", "unit", "apa", "saja", "yang", "di", "toko", "hari", "ini", "harga"]);
+        const tokens = String(queryText || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 2 && !stopWords.has(w));
+
+        if (tokens.length > 0) {
+          const matches = [];
+          Object.keys(catLabels).forEach((ck) => {
+            const arr = STOCK_DETAIL[ck];
+            if (!Array.isArray(arr)) return;
+            arr.forEach((it) => {
+              const hay = (String(it.desc || "") + " " + String(it.article || "") + " " + catLabels[ck]).toLowerCase();
+              if (tokens.every((tk) => hay.includes(tk))) {
+                matches.push({ cat: catLabels[ck], desc: it.desc || it.article, qty: Number(it.qty) || 0, price: Number(it.price) || 0 });
+              }
+            });
+          });
+          if (matches.length > 0) {
+            matches.sort((a, b) => b.qty - a.qty);
+            const totalQty = matches.reduce((s, x) => s + x.qty, 0);
+            const lines = ["Hasil Cek Stok" + (stockDate ? " (" + stockDate + ")" : "") + " — Total " + totalQty + " unit (" + matches.length + " varian):", ""];
+            matches.slice(0, 15).forEach((m) => {
+              const pr = m.price > 0 ? " · " + safeRp(m.price) : "";
+              lines.push("• [" + m.cat + "] " + m.desc + ": " + m.qty + " u" + pr);
+            });
+            if (matches.length > 15) lines.push("...dan " + (matches.length - 15) + " varian lainnya.");
+            return lines.join("\n");
+          }
+        }
+
+        const lines = ["Ringkasan Stok Toko (SOH" + (stockDate ? " · " + stockDate : "") + "):", ""];
+        Object.keys(catLabels).forEach((ck) => {
+          const arr = Array.isArray(STOCK_DETAIL[ck]) ? STOCK_DETAIL[ck] : [];
+          const tot = arr.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+          lines.push("• " + catLabels[ck] + ": " + tot + " unit (" + arr.length + " SKU)");
+        });
+        return lines.join("\n");
+      }
+
+      function buildCompactContextForGemini(user, promptText) {
         const krd = isKredivoUser(user);
         const ctx = {
           periode: getActivePeriodLabel(),
@@ -10674,6 +10756,13 @@
         } else {
           ctx.tokoDanTim = buildStoreSummaryText();
           ctx.lob = buildLobSummaryText();
+        }
+        ctx.rosterHariIni = buildRosterSummaryText(getTodayWitIso());
+        const pq = String(promptText || "").toLowerCase();
+        if (pq.includes("stok") || pq.includes("stock") || pq.includes("soh") || pq.includes("sisa") || pq.includes("iphone") || pq.includes("ipad") || pq.includes("mac") || pq.includes("watch") || pq.includes("airpods")) {
+          ctx.stok = buildSohSummaryText(promptText);
+        } else {
+          ctx.stokRingkas = buildSohSummaryText("");
         }
         return ctx;
       }
@@ -10692,6 +10781,12 @@
           return buildBnplSummaryText();
         }
 
+        if (q.includes("roster") || q.includes("shift") || q.includes("jadwal") || q.includes("masuk hari ini") || q.includes("libur hari ini")) {
+          return buildRosterSummaryText(getTodayWitIso());
+        }
+        if (q.includes("stok") || q.includes("stock") || q.includes("soh")) {
+          return buildSohSummaryText(prompt);
+        }
         if (q.includes("bnpl") || q.includes("kredivo") || q.includes("trade")) {
           return buildBnplSummaryText();
         }
@@ -10736,7 +10831,7 @@
           const payload = {
             action: "askAi",
             prompt: String(prompt || "").slice(0, 800),
-            context: buildCompactContextForGemini(user)
+            context: buildCompactContextForGemini(user, prompt)
           };
           const res = await fetch(GS_LIVE_API_URL + "?action=askAi", {
             method: "POST",
@@ -10841,6 +10936,8 @@
             ]
           : [
               ownStaff ? "Ringkasan sales saya" : "Ringkasan toko",
+              "Shift hari ini",
+              "Ringkasan stok SOH",
               "Unit LOB",
               "Ringkasan BNPL & Trade-In",
               "Cara baca dashboard",
