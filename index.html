@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-111200" />
+  <meta name="app-build" content="20270101-111800" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -5851,20 +5851,38 @@
       const rows = lines.map(parseCsvLine);
       const out = new Array(31).fill(0);
       let rowCount = 0;
+      // Detect slash-date order ONCE for the whole block so "01-12-2026" (1 Des) is NEVER misread as "12 Jan 2026"!
+      let slashOrder = "DMY";
+      for (let r = 0; r < Math.min(rows.length, 400); r++) {
+        const s = String((rows[r] && rows[r][4]) || "").trim();
+        const ms = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!ms) continue;
+        const p1 = +ms[1], p2 = +ms[2];
+        if (p2 > 12 && p1 <= 12) { slashOrder = "MDY"; break; }
+        if (p1 > 12 && p2 <= 12) { slashOrder = "DMY"; break; }
+      }
       const parseDayForYm = (val) => {
         const s = String(val || "").replace(/\u00a0/g, " ").trim();
         if (!s) return 0;
+        // YYYY-MM-DD or YYYY/MM/DD
         let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
         if (m) {
           const yr = +m[1], mo = +m[2], day = +m[3];
           return (yr === targetYear && mo === targetMonth && day >= 1 && day <= 31) ? day : 0;
         }
-        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        // Dash dates (Indonesian locale): strictly DD-MM-YYYY
+        m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
         if (m) {
-          const p1 = +m[1], p2 = +m[2], yr = +m[3];
-          if (yr !== targetYear) return 0;
-          if (p2 === targetMonth && p1 >= 1 && p1 <= 31) return p1; // DD-MM-YYYY
-          if (p1 === targetMonth && p2 >= 1 && p2 <= 31) return p2; // MM/DD/YYYY
+          const day = +m[1], mo = +m[2], yr = +m[3];
+          return (yr === targetYear && mo === targetMonth && day >= 1 && day <= 31) ? day : 0;
+        }
+        // Slash dates: follow detected block order (DMY vs MDY)
+        m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m) {
+          const day = slashOrder === "MDY" ? +m[2] : +m[1];
+          const mo  = slashOrder === "MDY" ? +m[1] : +m[2];
+          const yr  = +m[3];
+          return (yr === targetYear && mo === targetMonth && day >= 1 && day <= 31) ? day : 0;
         }
         return 0;
       };
