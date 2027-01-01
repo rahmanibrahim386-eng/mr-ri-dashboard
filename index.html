@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-104400" />
+  <meta name="app-build" content="20270101-110200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -5811,6 +5811,8 @@
     const GS_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:I5000`;
     const GS_SPW_INV_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW&range=A1:D5000`;
     const GS_MSR_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MSR&range=W1:AE5000`;
+    const GS_MSR_LM_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MSR&range=AM1:AU5000`;
+    const GS_MSR_LY_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MSR&range=A1:I5000`;
 
     function applyMsrCsv(csvText) {
       const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
@@ -5840,6 +5842,64 @@
           if (nextCm[i] > 0) MSR_COMPARE_DATA.cm[i] = Math.round(nextCm[i]);
         }
       }
+      return true;
+    }
+
+    function parseMsrBlockCsv(csvText, targetYear, targetMonth) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return null;
+      const rows = lines.map(parseCsvLine);
+      const out = new Array(31).fill(0);
+      let rowCount = 0;
+      const parseDayForYm = (val) => {
+        const s = String(val || "").replace(/\u00a0/g, " ").trim();
+        if (!s) return 0;
+        let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) {
+          const yr = +m[1], mo = +m[2], day = +m[3];
+          return (yr === targetYear && mo === targetMonth && day >= 1 && day <= 31) ? day : 0;
+        }
+        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (m) {
+          const p1 = +m[1], p2 = +m[2], yr = +m[3];
+          if (yr !== targetYear) return 0;
+          if (p2 === targetMonth && p1 >= 1 && p1 <= 31) return p1; // DD-MM-YYYY
+          if (p1 === targetMonth && p2 >= 1 && p2 <= 31) return p2; // MM/DD/YYYY
+        }
+        return 0;
+      };
+      for (let r = 0; r < rows.length; r++) {
+        const c = rows[r];
+        if (!c || c.length < 9) continue;
+        const brand = String(c[0] || "").replace(/\u00a0/g, " ").trim().toLowerCase();
+        if (!brand || brand === "brand name" || brand.startsWith("total") || brand.startsWith("grand total")) continue;
+        const day = parseDayForYm(c[4]);
+        if (!day) continue;
+        const amt = parseIdNumber(c[8]);
+        if (Number.isNaN(amt) || amt === 0) continue;
+        out[day - 1] += amt;
+        rowCount++;
+      }
+      if (rowCount === 0) return null;
+      return out.map((v) => Math.round(v));
+    }
+
+    function applyMsrLmCsv(csvText) {
+      const pm = getPrevMonthInfo();
+      const arr = parseMsrBlockCsv(csvText, pm.year, pm.month);
+      if (!arr) return false;
+      const tot = arr.reduce((a, b) => a + b, 0);
+      if (tot <= 0) return false;
+      if (typeof MSR_COMPARE_DATA !== "undefined") MSR_COMPARE_DATA.lm = arr;
+      return true;
+    }
+
+    function applyMsrLyCsv(csvText) {
+      const arr = parseMsrBlockCsv(csvText, ACTIVE_YEAR - 1, ACTIVE_MONTH);
+      if (!arr) return false;
+      const tot = arr.reduce((a, b) => a + b, 0);
+      if (tot <= 0) return false;
+      if (typeof MSR_COMPARE_DATA !== "undefined") MSR_COMPARE_DATA.ly = arr;
       return true;
     }
     let SPW_INV_COUNTS = {"01":12,"02":3,"03":8,"04":12,"05":19,"06":12,"07":16,"08":8,"09":11,"10":16,"11":18,"12":19,"13":12,"14":12,"15":13,"16":15,"17":13,"18":10,"19":23,"20":17,"21":15,"22":16,"23":13,"24":17,"25":14,"26":10,"27":26,"28":20,"29":7};
@@ -8020,6 +8080,8 @@
           { name: "Portal Kerja", url: GS_PORTAL_CSV_URL, apply: (t) => applyPortalCsv(t) },
           { name: "SPW Detail", url: GS_SPW_CSV_URL, apply: (t) => applySpwCsv(t) },
           { name: "MSR (CM Live)", url: GS_MSR_CSV_URL, apply: (t) => applyMsrCsv(t) },
+          { name: "MSR (LM Live)", url: GS_MSR_LM_CSV_URL, apply: (t) => applyMsrLmCsv(t) },
+          { name: "MSR (LY Live)", url: GS_MSR_LY_CSV_URL, apply: (t) => applyMsrLyCsv(t) },
           { name: "SPW Invoice D:D", url: GS_SPW_INV_CSV_URL, apply: (t) => {
             const ok = applySpwInvCsv(t);
             if (ok) {
@@ -8146,6 +8208,20 @@
           });
 
           } // end fallback if (!apiSucceeded)
+
+          // Always refresh live MSR LM (AM1:AU5000) & LY (A1:I5000) directly so Total LM/LY match active month!
+          if (apiSucceeded) {
+            const extraMsr = [
+              ["MSR (LM Live)", GS_MSR_LM_CSV_URL, (v) => applyMsrLmCsv(v)],
+              ["MSR (LY Live)", GS_MSR_LY_CSV_URL, (v) => applyMsrLyCsv(v)]
+            ];
+            await Promise.allSettled(extraMsr.map(async ([nm, u, fn]) => {
+              try {
+                const txt = await fetchFreshCsv(u);
+                if (txt && fn(txt)) okTabs.push(nm);
+              } catch (e) {}
+            }));
+          }
 
           // Render EVERYTHING once after all sheets finish updating (keeps all numbers uniform)
           refreshAllDashboard();
