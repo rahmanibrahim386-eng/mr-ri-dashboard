@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-203500" />
+  <meta name="app-build" content="20270101-221800" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -10143,10 +10143,13 @@
 <!-- MRRI_AI_START -->
   <style id="mrriAiStyles">
     #mrriAiFab {
-      position: fixed;
-      right: 16px;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      z-index: 95;
+      position: fixed !important;
+      right: 16px !important;
+      bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px)) !important;
+      z-index: 9998 !important;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
       display: none;
       align-items: center;
       gap: 8px;
@@ -10173,10 +10176,12 @@
     }
 
     #mrriAiPanel {
-      position: fixed;
-      right: 16px;
-      bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
-      z-index: 96;
+      position: fixed !important;
+      right: 16px !important;
+      bottom: max(78px, calc(env(safe-area-inset-bottom, 0px) + 68px)) !important;
+      z-index: 9999 !important;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
       width: min(400px, calc(100vw - 24px));
       max-height: min(610px, calc(100dvh - 110px));
       display: none;
@@ -10884,6 +10889,31 @@
         e.preventDefault();
         handleAsk(inputEl.value);
       });
+
+      // Pastikan FAB & panel selalu menempel langsung di root viewport (aman dari transform/overflow ancestor)
+      try {
+        if (document.body) {
+          document.body.appendChild(fab);
+          document.body.appendChild(panel);
+        }
+      } catch (e) {}
+
+      // Sesuaikan posisi saat keyboard HP/tablet muncul (visualViewport)
+      if (window.visualViewport) {
+        const updateViewportOffset = () => {
+          const vv = window.visualViewport;
+          const kbOffset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+          if (kbOffset > 80 && panel.classList.contains("open")) {
+            panel.style.bottom = (kbOffset + 12) + "px";
+            panel.style.maxHeight = Math.max(240, vv.height - 24) + "px";
+          } else {
+            panel.style.bottom = "";
+            panel.style.maxHeight = "";
+          }
+        };
+        window.visualViewport.addEventListener("resize", updateViewportOffset);
+        window.visualViewport.addEventListener("scroll", updateViewportOffset);
+      }
 
       // Pantau status login/logout otomatis tanpa mengganggu kode login lama
       setInterval(syncVisibility, 700);
