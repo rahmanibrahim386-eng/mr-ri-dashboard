@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-110200" />
+  <meta name="app-build" content="20270101-111200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -5887,20 +5887,18 @@
     function applyMsrLmCsv(csvText) {
       const pm = getPrevMonthInfo();
       const arr = parseMsrBlockCsv(csvText, pm.year, pm.month);
-      if (!arr) return false;
-      const tot = arr.reduce((a, b) => a + b, 0);
-      if (tot <= 0) return false;
-      if (typeof MSR_COMPARE_DATA !== "undefined") MSR_COMPARE_DATA.lm = arr;
-      return true;
+      if (typeof MSR_COMPARE_DATA !== "undefined") {
+        MSR_COMPARE_DATA.lm = arr ? arr : new Array(31).fill(0);
+      }
+      return Boolean(arr);
     }
 
     function applyMsrLyCsv(csvText) {
       const arr = parseMsrBlockCsv(csvText, ACTIVE_YEAR - 1, ACTIVE_MONTH);
-      if (!arr) return false;
-      const tot = arr.reduce((a, b) => a + b, 0);
-      if (tot <= 0) return false;
-      if (typeof MSR_COMPARE_DATA !== "undefined") MSR_COMPARE_DATA.ly = arr;
-      return true;
+      if (typeof MSR_COMPARE_DATA !== "undefined") {
+        MSR_COMPARE_DATA.ly = arr ? arr : new Array(31).fill(0);
+      }
+      return Boolean(arr);
     }
     let SPW_INV_COUNTS = {"01":12,"02":3,"03":8,"04":12,"05":19,"06":12,"07":16,"08":8,"09":11,"10":16,"11":18,"12":19,"13":12,"14":12,"15":13,"16":15,"17":13,"18":10,"19":23,"20":17,"21":15,"22":16,"23":13,"24":17,"25":14,"26":10,"27":26,"28":20,"29":7};
 
@@ -7623,8 +7621,10 @@
         monthChanged = true;
         DAILY_DATA.length = 0;
         SPW_INV_COUNTS = {};
-        if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.cm)) {
+        if (typeof MSR_COMPARE_DATA !== "undefined") {
           MSR_COMPARE_DATA.cm = new Array(31).fill(0);
+          MSR_COMPARE_DATA.lm = new Array(31).fill(0);
+          MSR_COMPARE_DATA.ly = new Array(31).fill(0);
         }
         // Reset current-month actuals so stale prior-month numbers never bleed into the new month
         if (Array.isArray(REVENUE_STREAMS)) {
