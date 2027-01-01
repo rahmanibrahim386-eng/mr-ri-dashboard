@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-023700" />
+  <meta name="app-build" content="20270101-094200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -607,6 +607,7 @@
 
       /* Soft tinted badges & pills in dark mode stay legible */
       html[data-theme="dark"] .bg-blue-50:not(#madingPrintArea *),
+      html[data-theme="dark"] .bg-blue-50\/70:not(#madingPrintArea *),
       html[data-theme="dark"] .bg-blue-100:not(#madingPrintArea *) { background-color: rgba(59, 130, 246, 0.22) !important; }
       html[data-theme="dark"] .bg-emerald-50:not(#madingPrintArea *),
       html[data-theme="dark"] .bg-emerald-100:not(#madingPrintArea *) { background-color: rgba(16, 185, 129, 0.22) !important; }
@@ -6173,18 +6174,24 @@
       const _pm = getPrevMonthInfo(); const baseTitle = msrGrowthMode === "lm" ? `LM (${_pm.short} ${_pm.year})` : `LY (${getActiveMonthShort()} ${ACTIVE_YEAR - 1})`;
       const baseShort = msrGrowthMode === "lm" ? "LM" : "LY";
 
+      const mShortMsr = getActiveMonthShort();
       let lastActiveDay = 0;
       for (let i = 0; i < cmAll.length; i++) {
         if (cmAll[i] > 0) lastActiveDay = i + 1;
       }
-      if (lastActiveDay === 0) lastActiveDay = 28;
+      if (lastActiveDay === 0) {
+        const witParts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jayapura", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+        const curY = parseInt(witParts[0], 10), curM = parseInt(witParts[1], 10), curD = parseInt(witParts[2], 10);
+        const maxD = (typeof getDaysInActiveMonth === "function") ? getDaysInActiveMonth() : 31;
+        lastActiveDay = (curY === ACTIVE_YEAR && curM === ACTIVE_MONTH) ? Math.max(1, Math.min(maxD, curD)) : maxD;
+      }
 
       let startIdx = 0, endIdx = lastActiveDay;
-      let periodText = `MTD 1–${lastActiveDay} ${getActiveMonthShort()} ${ACTIVE_YEAR}`;
-      if (msrGrowthWeek === "w1") { startIdx = 0; endIdx = Math.min(7, lastActiveDay); periodText = `Mgg 1 (1–${endIdx} Des)`; }
-      else if (msrGrowthWeek === "w2") { startIdx = 7; endIdx = Math.min(14, lastActiveDay); periodText = `Mgg 2 (8–${endIdx} Des)`; }
-      else if (msrGrowthWeek === "w3") { startIdx = 14; endIdx = Math.min(21, lastActiveDay); periodText = `Mgg 3 (15–${endIdx} Des)`; }
-      else if (msrGrowthWeek === "w4") { startIdx = 21; endIdx = lastActiveDay; periodText = `Mgg 4 (22–${endIdx} Des)`; }
+      let periodText = `MTD 1–${lastActiveDay} ${mShortMsr} ${ACTIVE_YEAR}`;
+      if (msrGrowthWeek === "w1") { startIdx = 0; endIdx = Math.min(7, lastActiveDay); periodText = `Mgg 1 (1–${endIdx} ${mShortMsr})`; }
+      else if (msrGrowthWeek === "w2") { startIdx = 7; endIdx = Math.min(14, lastActiveDay); periodText = `Mgg 2 (8–${endIdx} ${mShortMsr})`; }
+      else if (msrGrowthWeek === "w3") { startIdx = 14; endIdx = Math.min(21, lastActiveDay); periodText = `Mgg 3 (15–${endIdx} ${mShortMsr})`; }
+      else if (msrGrowthWeek === "w4") { startIdx = 21; endIdx = lastActiveDay; periodText = `Mgg 4 (22–${endIdx} ${mShortMsr})`; }
 
       const labels = [], cmCum = [], baseCum = [], dailyGrowth = [];
       let sumCm = 0, sumBase = 0;
@@ -6228,7 +6235,7 @@
       charts.msrGrowth = new Chart(ctx, {
         type: "line",
         data: {
-          labels: labels.map((d) => `${d} Des`),
+          labels: labels.map((d) => `${d} ${mShortMsr}`),
           datasets: [
             {
               label: `CM (${getActiveMonthShort()} ${ACTIVE_YEAR})`,
@@ -7087,7 +7094,14 @@
       for (let i = 0; i < cmAll.length; i++) {
         if (cmAll[i] > 0) lastDay = i + 1;
       }
-      if (lastDay === 0) lastDay = (Array.isArray(DAILY_DATA) && DAILY_DATA.length) ? DAILY_DATA.length : 28;
+      if (lastDay === 0) {
+        if (Array.isArray(DAILY_DATA) && DAILY_DATA.length) lastDay = DAILY_DATA.length;
+        else {
+          const wp = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jayapura", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+          const maxD = (typeof getDaysInActiveMonth === "function") ? getDaysInActiveMonth() : 31;
+          lastDay = (parseInt(wp[0], 10) === ACTIVE_YEAR && parseInt(wp[1], 10) === ACTIVE_MONTH) ? Math.max(1, Math.min(maxD, parseInt(wp[2], 10))) : maxD;
+        }
+      }
 
       const sumRange = (arr, n) => {
         let s = 0;
