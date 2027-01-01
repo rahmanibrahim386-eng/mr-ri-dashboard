@@ -4347,12 +4347,12 @@
       if (r.includes("semua fitur") || r.includes("all")) {
         return ["ringkasan", "tim", "roster", "training", "produk", "lobperf", "vas", "stock", "bnpl", "warranty", "cust"];
       }
-      const allowed = [];
+      const allowed = ["roster", "training"];
       if (r.includes("stock")) allowed.push("stock");
       if (r.includes("form collect") || r.includes("bnpl") || r.includes("warranty") || r.includes("cust")) {
         allowed.push("bnpl", "warranty", "cust");
       }
-      return allowed.length ? allowed : ["stock", "bnpl", "warranty", "cust"];
+      return allowed.length > 2 ? allowed : ["roster", "training", "stock", "bnpl", "warranty", "cust"];
     }
 
     let authHoursTimer = null;
@@ -6875,8 +6875,15 @@
       const vas = getDsrVasForDay(dayKey);
       const mtdHitPct = STORE_TARGET > 0 ? Math.round((STORE_ACH / STORE_TARGET) * 100) : 0;
 
-      const lwObj = (dayNum > 7 && Array.isArray(DAILY_DATA) && DAILY_DATA[dayNum - 8]) ? DAILY_DATA[dayNum - 8] : null;
-      const salesLw = lwObj ? Number(lwObj.total || ((lwObj.device || 0) + (lwObj.acc || 0) + (lwObj.vas || 0))) : 0;
+      const lwDate = new Date(ACTIVE_YEAR, ACTIVE_MONTH - 1, dayNum - 7);
+      const lwDay = lwDate.getDate();
+      let salesLw = 0;
+      if (dayNum > 7) {
+        const lwObj = (Array.isArray(DAILY_DATA) && DAILY_DATA[dayNum - 8]) ? DAILY_DATA[dayNum - 8] : null;
+        salesLw = lwObj ? Number(lwObj.total || ((lwObj.device || 0) + (lwObj.acc || 0) + (lwObj.vas || 0))) : 0;
+      } else if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.lm)) {
+        salesLw = Number(MSR_COMPARE_DATA.lm[lwDay - 1] || 0);
+      }
       const salesLm = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.lm) ? Number(MSR_COMPARE_DATA.lm[dayNum - 1] || 0) : 0;
       const salesLy = (typeof MSR_COMPARE_DATA !== "undefined" && MSR_COMPARE_DATA.ly) ? Number(MSR_COMPARE_DATA.ly[dayNum - 1] || 0) : 0;
 
@@ -10845,6 +10852,7 @@
         };
         if (krd) {
           ctx.bnplSummary = buildBnplSummaryText();
+          ctx.rosterHariIni = buildRosterSummaryText(getTodayWitIso());
           return ctx;
         }
         const ownStaff = findMatchedStaff(user);
@@ -10875,6 +10883,9 @@
         if (metricAns) return metricAns;
 
         if (krd) {
+          if (q.includes("roster") || q.includes("shift") || q.includes("jadwal") || q.includes("masuk hari ini") || q.includes("libur hari ini")) {
+            return buildRosterSummaryText(getTodayWitIso());
+          }
           return buildBnplSummaryText();
         }
 
@@ -11028,6 +11039,7 @@
         const chips = krd
           ? [
               "Ringkasan BNPL & Trade-In",
+              "Shift hari ini",
               "Cara baca dashboard",
               "Arti Time Gone & Qoala AR"
             ]
