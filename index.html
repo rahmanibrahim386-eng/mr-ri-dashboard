@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-100500" />
+  <meta name="app-build" content="20270101-104400" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1173,7 +1173,10 @@
             <div id="msrCmTotal" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words leading-snug">-</div>
           </div>
           <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 min-w-0">
-            <div id="msrBaseLabel" class="text-[11px] text-slate-500 font-medium">LM (Nov 2026)</div>
+            <div class="flex items-center justify-between gap-1.5">
+              <div id="msrBaseLabel" class="text-[11px] text-slate-500 font-medium truncate">LM (Nov 2026)</div>
+              <button type="button" id="msrBaseFullToggle" onclick="toggleMsrBaseFull()" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition shrink-0 cursor-pointer" title="Tampilkan total keseluruhan sebulan penuh LM / LY">Total</button>
+            </div>
             <div id="msrBaseTotal" class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words leading-snug">-</div>
           </div>
           <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 min-w-0">
@@ -6184,6 +6187,12 @@
       return arr;
     }
 
+    window._msrBaseShowFull = false;
+    function toggleMsrBaseFull() {
+      window._msrBaseShowFull = !window._msrBaseShowFull;
+      renderMsrGrowthCard();
+    }
+
     function renderMsrGrowthCard() {
       const canvas = document.getElementById("msrGrowthChart");
       if (!canvas) return;
@@ -6228,15 +6237,24 @@
 
       const subEl = document.getElementById("msrGrowthSub");
       if (subEl) subEl.textContent = `Perbandingan akumulasi sales CM (${getActiveMonthShort()} ${ACTIVE_YEAR}) vs ${baseTitle} — ${periodText} (tab MSR).`;
+      const baseFullSum = Array.isArray(baseAll) ? baseAll.reduce((a, b) => a + Number(b || 0), 0) : 0;
+      const isBaseFull = Boolean(window._msrBaseShowFull);
       const baseLblEl = document.getElementById("msrBaseLabel");
-      if (baseLblEl) baseLblEl.textContent = baseTitle;
+      if (baseLblEl) baseLblEl.textContent = isBaseFull ? `Total ${baseTitle}` : baseTitle;
+      const fullBtnEl = document.getElementById("msrBaseFullToggle");
+      if (fullBtnEl) {
+        fullBtnEl.textContent = isBaseFull ? "MTD" : "Total";
+        fullBtnEl.className = isBaseFull
+          ? "px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-blue-500 bg-blue-600 text-white transition shrink-0 cursor-pointer"
+          : "px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition shrink-0 cursor-pointer";
+      }
       const growthLblEl = document.getElementById("msrGrowthLabel");
       if (growthLblEl) growthLblEl.textContent = msrGrowthWeek === "all" ? `Growth MTD vs ${baseShort}` : `Growth vs ${baseShort}`;
 
       const cmTotEl = document.getElementById("msrCmTotal");
       if (cmTotEl) cmTotEl.textContent = fmtRpShort(sumCm);
       const baseTotEl = document.getElementById("msrBaseTotal");
-      if (baseTotEl) baseTotEl.textContent = fmtRpShort(sumBase);
+      if (baseTotEl) baseTotEl.textContent = fmtRpShort(isBaseFull ? baseFullSum : sumBase);
       const gapEl = document.getElementById("msrGapVal");
       if (gapEl) {
         gapEl.textContent = `${gap >= 0 ? "+" : "-"}${fmtRpShort(Math.abs(gap))}`;
@@ -6720,6 +6738,7 @@
     }
 
     function getMadingLobValue(lobKey) {
+      if (Number(STORE_ACH || 0) <= 0) return 0;
       if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP[lobKey] && UNIT_SELLOUT_MAP[lobKey].val > 0) {
         return Number(UNIT_SELLOUT_MAP[lobKey].val || 0);
       }
@@ -6730,6 +6749,7 @@
 
     function getMadingProviderStats() {
       const stats = { TSEL: { qty: 0, val: 0 }, INDOSAT: { qty: 0, val: 0 }, XL: { qty: 0, val: 0 } };
+      if (Number(STORE_ACH || 0) <= 0) return stats;
       if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
         Object.values(STAFF_DAILY_SPW).forEach((dmap) => {
           Object.values(dmap || {}).forEach((items) => {
@@ -7562,6 +7582,12 @@
         }
         if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
           Object.keys(UNIT_SELLOUT_MAP).forEach((k) => { UNIT_SELLOUT_MAP[k] = { qty: 0, val: 0 }; });
+        }
+        if (typeof LOB_TYPE_DETAILS === "object" && LOB_TYPE_DETAILS) {
+          Object.keys(LOB_TYPE_DETAILS).forEach((k) => { LOB_TYPE_DETAILS[k] = []; });
+        }
+        if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
+          Object.keys(STAFF_DAILY_SPW).forEach((k) => { STAFF_DAILY_SPW[k] = {}; });
         }
         if (typeof TEAM_DATA !== "undefined" && Array.isArray(TEAM_DATA)) {
           TEAM_DATA.forEach((t) => {
@@ -9023,6 +9049,7 @@
           LOB_DATA: Array.isArray(LOB_DATA) ? LOB_DATA : [],
           LOB_FOCUS_DATA: (typeof LOB_FOCUS_DATA !== "undefined") ? LOB_FOCUS_DATA : null,
           STOCK_CATEGORIES: Array.isArray(STOCK_CATEGORIES) ? STOCK_CATEGORIES : [],
+          UNIT_SELLOUT_MAP: (typeof UNIT_SELLOUT_MAP !== "undefined") ? UNIT_SELLOUT_MAP : null,
           MSR_COMPARE_DATA: (typeof MSR_COMPARE_DATA !== "undefined") ? MSR_COMPARE_DATA : null,
           FORM_COLLECT: (typeof FORM_COLLECT !== "undefined" && FORM_COLLECT)
             ? {
@@ -9075,6 +9102,9 @@
         if (Array.isArray(snap.LOB_DATA) && snap.LOB_DATA.length) { LOB_DATA.length = 0; snap.LOB_DATA.forEach((x) => LOB_DATA.push(x)); }
         if (snap.LOB_FOCUS_DATA && typeof LOB_FOCUS_DATA !== "undefined") LOB_FOCUS_DATA = snap.LOB_FOCUS_DATA;
         if (Array.isArray(snap.STOCK_CATEGORIES) && snap.STOCK_CATEGORIES.length) { STOCK_CATEGORIES.length = 0; snap.STOCK_CATEGORIES.forEach((x) => STOCK_CATEGORIES.push(x)); }
+        if (snap.UNIT_SELLOUT_MAP && typeof UNIT_SELLOUT_MAP === "object") {
+          Object.assign(UNIT_SELLOUT_MAP, snap.UNIT_SELLOUT_MAP);
+        }
         if (snap.MSR_COMPARE_DATA && typeof MSR_COMPARE_DATA !== "undefined") {
           Object.assign(MSR_COMPARE_DATA, snap.MSR_COMPARE_DATA);
         }
