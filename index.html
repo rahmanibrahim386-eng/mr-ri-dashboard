@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-231500" />
+  <meta name="app-build" content="20270101-234500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1867,20 +1867,20 @@
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-slate-800">Weekday</span>
-              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">8:00 Jam</span>
+              <span id="rosterWeekdayDur" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold">07:30 Jam</span>
             </div>
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">
                 <span class="font-semibold">Morning</span>
-                <span class="font-mono font-bold tabular-nums">D047 &middot; 09:00–17:00</span>
+                <span id="rosterWdayMorning" class="font-mono font-bold tabular-nums">D047 &middot; 09:00–17:00</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
                 <span class="font-semibold">Middle</span>
-                <span class="font-mono font-bold tabular-nums">D083 &middot; 12:00–20:00</span>
+                <span id="rosterWdayMiddle" class="font-mono font-bold tabular-nums">D083 &middot; 12:00–20:00</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-800">
                 <span class="font-semibold">Afternoon</span>
-                <span class="font-mono font-bold tabular-nums">D103 &middot; 14:00–22:00</span>
+                <span id="rosterWdayAfternoon" class="font-mono font-bold tabular-nums">D103 &middot; 14:00–22:00</span>
               </div>
             </div>
           </div>
@@ -1888,20 +1888,20 @@
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-slate-800">Weekend</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">7:30 Jam</span>
+              <span id="rosterWeekendDur" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">08:00 Jam</span>
             </div>
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">
                 <span class="font-semibold">Morning</span>
-                <span class="font-mono font-bold tabular-nums">D2275 &middot; 7:30 Jam</span>
+                <span id="rosterWendMorning" class="font-mono font-bold tabular-nums">D2275 &middot; 8:00 Jam</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
                 <span class="font-semibold">Middle</span>
-                <span class="font-mono font-bold tabular-nums">D2276 &middot; 7:30 Jam</span>
+                <span id="rosterWendMiddle" class="font-mono font-bold tabular-nums">D2276 &middot; 8:00 Jam</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-800">
                 <span class="font-semibold">Afternoon</span>
-                <span class="font-mono font-bold tabular-nums">D2274 &middot; 7:30 Jam</span>
+                <span id="rosterWendAfternoon" class="font-mono font-bold tabular-nums">D2274 &middot; 8:00 Jam</span>
               </div>
             </div>
           </div>
@@ -4861,6 +4861,65 @@
       }
     }
 
+      function parseShiftRulesFromRosterRows(rows) {
+        const rules = {
+          weekdayDur: "", weekendDur: "",
+          wday: { Morning: "", Middle: "", Afternoon: "" },
+          wend: { Morning: "", Middle: "", Afternoon: "" }
+        };
+        const limit = Math.min(rows.length, 8);
+        for (let r = 0; r < limit; r++) {
+          const row = rows[r] || [];
+          for (let c = 0; c < row.length; c++) {
+            const cell = String(row[c] || "").replace(/\u00a0/g, " ").trim();
+            if (!cell) continue;
+            // Detect "07:30 Jam" | "Weekday" / "08:00 Jam" | "Weekend"
+            if (/weekday/i.test(cell)) {
+              const prev = String(row[c - 1] || "").trim();
+              if (/jam/i.test(prev)) rules.weekdayDur = prev;
+            }
+            if (/weekend/i.test(cell)) {
+              const prev = String(row[c - 1] || "").trim();
+              if (/jam/i.test(prev)) rules.weekendDur = prev;
+            }
+            // Detect shift code triples: Morning/Middle/Afternoon | Dxxx | X:XX Jam
+            if (/^(morning|middle|afternoon)$/i.test(cell)) {
+              const key = cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase();
+              const code = String(row[c + 1] || "").trim();
+              const dur = String(row[c + 2] || "").trim();
+              if (/^D\d+/i.test(code) && dur) {
+                const isWendCode = /^D22\d+/i.test(code) || /7:30/i.test(dur);
+                // If explicit column group is to the right (weekend table sits >= col 18)
+                if (c >= 17 || /^D22\d+/i.test(code)) {
+                  rules.wend[key] = code + " · " + dur;
+                } else {
+                  rules.wday[key] = code + " · " + dur;
+                }
+              }
+            }
+          }
+        }
+        return rules;
+      }
+
+      function renderShiftRulesCard() {
+        const sr = (typeof ROSTER_DATA !== "undefined" && ROSTER_DATA && ROSTER_DATA.shiftRules) ? ROSTER_DATA.shiftRules : null;
+        if (!sr) return;
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+        setTxt("rosterWeekdayDur", sr.weekdayDur);
+        setTxt("rosterWeekendDur", sr.weekendDur);
+        if (sr.wday) {
+          setTxt("rosterWdayMorning", sr.wday.Morning);
+          setTxt("rosterWdayMiddle", sr.wday.Middle);
+          setTxt("rosterWdayAfternoon", sr.wday.Afternoon);
+        }
+        if (sr.wend) {
+          setTxt("rosterWendMorning", sr.wend.Morning);
+          setTxt("rosterWendMiddle", sr.wend.Middle);
+          setTxt("rosterWendAfternoon", sr.wend.Afternoon);
+        }
+      }
+
     function applyRosterCsv(csvText) {
       const lines = csvText.split(/\r?\n/).filter((l) => l.length > 0);
       if (lines.length < 10) return false;
@@ -5038,10 +5097,12 @@
         months: Object.keys(monthsMap).sort().map((k) => monthsMap[k]),
         staff,
         holidays: Object.keys(holidays).length ? holidays : (ROSTER_DATA.holidays || {}),
-        legend: ROSTER_DATA.legend || []
+        legend: ROSTER_DATA.legend || [],
+        shiftRules: parseShiftRulesFromRosterRows(rows)
       };
       renderRosterSection();
       try { parseTrainingFromRosterRows(rows); } catch (e) {}
+      if (typeof renderShiftRulesCard === "function") renderShiftRulesCard();
       return true;
     }
 
@@ -5432,21 +5493,53 @@
       if (typeof renderTeamAllDetails === "function") renderTeamAllDetails();
     }
 
+    function normalizeBnplDateIso(rawDate) {
+      const s = String(rawDate || "").replace(/\u00a0/g, " ").replace(/^["']|["']$/g, "").trim();
+      if (!s) return "";
+      const mMap = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+      // 1) YYYY-MM-DD or YYYY/MM/DD (ignore trailing time)
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${String(parseInt(m[2], 10)).padStart(2, "0")}-${String(parseInt(m[3], 10)).padStart(2, "0")}`;
+      }
+      // 2) Text month: "1-Jan-27", "01 Jan 2027", "1 Januari 2027"
+      m = s.match(/^(\d{1,2})[\s\-/]+([A-Za-z]{3,})[\s\-/]+(\d{2,4})/);
+      if (m) {
+        const dy = parseInt(m[1], 10);
+        const mo = mMap[m[2].slice(0, 3).toLowerCase()] || 0;
+        let yr = parseInt(m[3], 10);
+        if (yr < 100) yr += 2000;
+        if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) {
+          return `${yr}-${String(mo).padStart(2, "0")}-${String(dy).padStart(2, "0")}`;
+        }
+      }
+      // 3) Slash/dash numeric: "12/27/2026", "01/01/2027", "1-1-2027"
+      m = s.match(/^(\d{1,2})([-/])(\d{1,2})\2(\d{2,4})/);
+      if (m) {
+        const p1 = parseInt(m[1], 10), sep = m[2], p2 = parseInt(m[3], 10);
+        let yr = parseInt(m[4], 10);
+        if (yr < 100) yr += 2000;
+        let mo, dy;
+        if (p1 > 12 && p2 <= 12) { dy = p1; mo = p2; }
+        else if (p2 > 12 && p1 <= 12) { mo = p1; dy = p2; }
+        else if (sep === "-") { dy = p1; mo = p2; } // Dash biasanya DD-MM-YYYY
+        else if (typeof ACTIVE_MONTH !== "undefined" && p1 === ACTIVE_MONTH) { mo = p1; dy = p2; }
+        else if (typeof ACTIVE_MONTH !== "undefined" && p2 === ACTIVE_MONTH) { dy = p1; mo = p2; }
+        else { mo = p1; dy = p2; } // Google Form US default M/D/YYYY
+        if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) {
+          return `${yr}-${String(mo).padStart(2, "0")}-${String(dy).padStart(2, "0")}`;
+        }
+      }
+      return "";
+    }
+
     function getActiveBnplRows() {
       const all = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
       const ymPrefix = `${ACTIVE_YEAR}-${String(ACTIVE_MONTH).padStart(2, "0")}`;
-      const mMap = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
       return all.filter((r) => {
         if (!r) return false;
-        const iso = String(r.dateIso || "").trim();
-        if (/^\d{4}-\d{2}/.test(iso)) return iso.startsWith(ymPrefix);
-        const dt = String(r.date || "").trim().toLowerCase();
-        const m = dt.match(/(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/);
-        if (m) {
-          const yr = parseInt(m[3], 10), mo = mMap[m[2]] || 0;
-          return yr === ACTIVE_YEAR && mo === ACTIVE_MONTH;
-        }
-        return false;
+        const iso = normalizeBnplDateIso(r.dateIso) || normalizeBnplDateIso(r.date);
+        return iso ? iso.startsWith(ymPrefix) : false;
       });
     }
 
@@ -5761,8 +5854,10 @@
         if (!tipe) continue;
         const rawAmt = parseIdNumber(c[iAmt]);
         const rawQty = parseIdNumber(c[iQty]);
+        const rawDateStr = String(c[iDate] || "").replace(/\u00a0/g, " ").trim();
         parsed.push({
-          date: String(c[iDate] || "").replace(/\u00a0/g, " ").trim(),
+          date: rawDateStr,
+          dateIso: normalizeBnplDateIso(rawDateStr),
           store: "M268",
           type: tipe,
           promotor: String(c[iProm] || "").replace(/\u00a0/g, " ").trim(),
@@ -6647,7 +6742,9 @@
     }
 
     function parseBnplRowDayDec2026(row) {
-      const iso = String((row && (row.dateIso || row.date)) || "").trim();
+      const iso = (typeof normalizeBnplDateIso === "function")
+        ? (normalizeBnplDateIso(row && row.dateIso) || normalizeBnplDateIso(row && row.date) || String((row && (row.dateIso || row.date)) || "").trim())
+        : String((row && (row.dateIso || row.date)) || "").trim();
       let m = iso.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if (m) {
         const mo = parseInt(m[2], 10), dy = parseInt(m[3], 10);
@@ -9383,7 +9480,7 @@
           if (Array.isArray(snap.FORM_COLLECT.warranty)) FORM_COLLECT.warranty = snap.FORM_COLLECT.warranty;
           if (Array.isArray(snap.FORM_COLLECT.cust) && snap.FORM_COLLECT.cust.length) FORM_COLLECT.cust = snap.FORM_COLLECT.cust;
         }
-        if (snap.ROSTER_DATA && typeof ROSTER_DATA !== "undefined") ROSTER_DATA = snap.ROSTER_DATA;
+        if (snap.ROSTER_DATA && typeof ROSTER_DATA !== "undefined") { ROSTER_DATA = snap.ROSTER_DATA; if (typeof renderShiftRulesCard === "function") renderShiftRulesCard(); }
         if (snap.TRAINING_DATA && typeof TRAINING_DATA !== "undefined") TRAINING_DATA = snap.TRAINING_DATA;
 
         const hdrLbl = document.getElementById("headerSyncLabel");
