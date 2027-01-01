@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-094200" />
+  <meta name="app-build" content="20270101-100500" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1700,7 +1700,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">BNPL Financing &amp; Trade-In (Store M268)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Contribution % Financing dihitung terhadap Pencapaian Toko &middot; Contribution % Trade-In dihitung terhadap Pencapaian Device Amount</p>
+            <p class="text-xs text-slate-500 mt-0.5">Otomatis mengikuti bulan aktif dari Google Sheets &middot; Contribution % Financing vs Pencapaian Toko &middot; Trade-In vs Pencapaian Device Amount</p>
           </div>
           <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 w-fit">Terintegrasi Sync GS</span>
         </div>
@@ -2929,7 +2929,7 @@
         return `
           <tr data-id="${s.id}" class="staff-row cursor-pointer transition ${isActive ? 'bg-blue-50/70' : 'hover:bg-slate-50'}">
             <td class="py-3 pr-3 font-semibold text-slate-900">${s.name}</td>
-            <td class="py-3 px-2 text-right text-slate-500 tabular-nums whitespace-nowrap">${fmtRpShort(s.target)}${teamSelectedDate !== "all" ? `<div class="text-[9px] text-slate-400">Harian · ${teamSelectedDate} Des</div>` : ''}</td>
+            <td class="py-3 px-2 text-right text-slate-500 tabular-nums whitespace-nowrap">${fmtRpShort(s.target)}${teamSelectedDate !== "all" ? `<div class="text-[9px] text-slate-400">Harian · ${teamSelectedDate} ${getActiveMonthShort()}</div>` : ''}</td>
             <td class="py-3 px-2 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">${fmtRpShort(s.total)}</td>
             <td class="py-3 px-2 text-right whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge} tabular-nums">${fmtPct(s.ach)}</span></td>
             <td class="py-3 px-2 text-right font-medium tabular-nums whitespace-nowrap ${s.varTotal >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${(s.varTotal >= 0 ? '+' : '') + fmtRpShort(s.varTotal)}</td>
@@ -3480,7 +3480,7 @@
                 </div>
                 <div class="text-[11px] text-slate-500 mt-1 tabular-nums">${isDaily ? ('Tanggal ' + teamSelectedDate + ' ' + getActiveMonthShort() + ' ' + ACTIVE_YEAR) : ('Porsi Target: ' + s.pctStore + '%')} &middot; ${s.units} item terjual</div>
               </div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isDaily ? (s.total > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500') : badge} tabular-nums">${isDaily ? (teamSelectedDate + ' Des') : fmtPct(s.ach)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isDaily ? (s.total > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500') : badge} tabular-nums">${isDaily ? (teamSelectedDate + ' ' + getActiveMonthShort()) : fmtPct(s.ach)}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
@@ -3636,7 +3636,7 @@
       const sel = document.getElementById("sdmDaySelect");
       sel.innerHTML = `<option value="all">Semua Hari (${days.length} hari aktif)</option>` + days.map((d) => {
         const dTot = dayMap[d].reduce((a, b) => a + b[2], 0);
-        return `<option value="${d}">${d} Des — ${fmtRpShort(dTot)} (${dayMap[d].length} item)</option>`;
+        return `<option value="${d}">${d} ${getActiveMonthShort()} — ${fmtRpShort(dTot)} (${dayMap[d].length} item)</option>`;
       }).join("");
       sel.value = "all";
 
@@ -3686,7 +3686,7 @@
       document.getElementById("sdmVasQty").textContent = `${vasQty} unit`;
 
       // Chart (all active days for context, highlight selected day)
-      const labels = allDays.map((d) => d + " Des");
+      const labels = allDays.map((d) => d + " " + getActiveMonthShort());
       const devSeries = allDays.map((d) => (dayMap[d] || []).filter((x) => x[3] === "Device").reduce((a, b) => a + b[2], 0));
       const accSeries = allDays.map((d) => (dayMap[d] || []).filter((x) => x[3] === "Accessories").reduce((a, b) => a + b[2], 0));
       const vasSeries = allDays.map((d) => (dayMap[d] || []).filter((x) => x[3] === "VAS").reduce((a, b) => a + b[2], 0));
@@ -3737,7 +3737,7 @@
         const bCls = r.bucket === "Device" ? "bg-blue-50 text-blue-700" : r.bucket === "Accessories" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700";
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2 pl-3 pr-2 font-medium text-slate-600 whitespace-nowrap">${r.day} Des</td>
+            <td class="py-2 pl-3 pr-2 font-medium text-slate-600 whitespace-nowrap">${r.day} ${getActiveMonthShort()}</td>
             <td class="py-2 px-2 text-slate-900 font-medium">${r.desc}</td>
             <td class="py-2 px-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${bCls}">${r.bucket}</span></td>
             <td class="py-2 px-2 text-right font-semibold text-slate-800">${r.qty}</td>
@@ -5232,7 +5232,7 @@
       Object.keys(STAFF_INCENTIVES).forEach((sid) => {
         STAFF_INCENTIVES[sid].laku6 = { qty: 0, amt: 0, tiers: {} };
       });
-      (FORM_COLLECT.bnpl || []).forEach((row) => {
+      getActiveBnplRows().forEach((row) => {
         if (!isTradeInType(row.type)) return;
         const cid = canonicalStaffId(row.promotor || "");
         if (!STAFF_INCENTIVES[cid]) return;
@@ -5253,9 +5253,27 @@
       if (typeof renderTeamAllDetails === "function") renderTeamAllDetails();
     }
 
+    function getActiveBnplRows() {
+      const all = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
+      const ymPrefix = `${ACTIVE_YEAR}-${String(ACTIVE_MONTH).padStart(2, "0")}`;
+      const mMap = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+      return all.filter((r) => {
+        if (!r) return false;
+        const iso = String(r.dateIso || "").trim();
+        if (/^\d{4}-\d{2}/.test(iso)) return iso.startsWith(ymPrefix);
+        const dt = String(r.date || "").trim().toLowerCase();
+        const m = dt.match(/(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/);
+        if (m) {
+          const yr = parseInt(m[3], 10), mo = mMap[m[2]] || 0;
+          return yr === ACTIVE_YEAR && mo === ACTIVE_MONTH;
+        }
+        return false;
+      });
+    }
+
     function renderBnplSection() {
-      const rows = FORM_COLLECT.bnpl || [];
-      const storeAch = (typeof STORE_ACH !== "undefined" && STORE_ACH > 0) ? STORE_ACH : 5627943620;
+      const rows = getActiveBnplRows();
+      const storeAch = (typeof STORE_ACH !== "undefined" && STORE_ACH > 0) ? STORE_ACH : 0;
       const devAch = getDeviceAchAmount();
 
       const financingRows = rows.filter((r) => !isTradeInType(r.type));
@@ -5272,12 +5290,12 @@
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
             <div class="text-[11px] font-semibold uppercase tracking-wide text-purple-700">Total Financing (BNPL)</div>
             <div class="text-base sm:text-lg xl:text-xl font-extrabold text-slate-900 mt-1 tabular-nums whitespace-nowrap">${fmtRpShort(finTotalAmt)}</div>
-            <div class="text-xs text-slate-500 mt-1">${finTotalQty} kontrak &middot; Contribution <strong class="text-purple-700">${fmtPct((finTotalAmt / storeAch) * 100)}</strong> dari Pencapaian Toko</div>
+            <div class="text-xs text-slate-500 mt-1">${finTotalQty} kontrak &middot; Contribution <strong class="text-purple-700">${fmtPct(storeAch > 0 ? (finTotalAmt / storeAch) * 100 : 0)}</strong> dari Pencapaian Toko</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
             <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Total Trade-In (Laku 6)</div>
             <div class="text-base sm:text-lg xl:text-xl font-extrabold text-slate-900 mt-1 tabular-nums whitespace-nowrap">${fmtRpShort(trdTotalAmt)}</div>
-            <div class="text-xs text-slate-500 mt-1">${trdTotalQty} kontrak &middot; Contribution <strong class="text-emerald-700">${fmtPct((trdTotalAmt / devAch) * 100)}</strong> dari Pencapaian Device</div>
+            <div class="text-xs text-slate-500 mt-1">${trdTotalQty} kontrak &middot; Contribution <strong class="text-emerald-700">${fmtPct(devAch > 0 ? (trdTotalAmt / devAch) * 100 : 0)}</strong> dari Pencapaian Device</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
             <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Keseluruhan (M268)</div>
@@ -5370,7 +5388,7 @@
             <div class="text-lg font-extrabold text-slate-900 tabular-nums whitespace-nowrap">${fmtRpShort(trdTotalAmt)}</div>
             <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
               <span class="text-slate-500">Contribution % (dari Device ${fmtRpShort(devAch)})</span>
-              <span class="font-bold text-emerald-700 tabular-nums">${fmtPct((trdTotalAmt / devAch) * 100)}</span>
+              <span class="font-bold text-emerald-700 tabular-nums">${fmtPct(devAch > 0 ? (trdTotalAmt / devAch) * 100 : 0)}</span>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-500">Total Incentive Laku 6 (MASTER DATA)</span>
@@ -6380,7 +6398,7 @@
 
     function getDsrAttachForDay(dayNum) {
       let trdAmt = 0, trdQty = 0, finAmt = 0, finQty = 0;
-      const rows = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
+      const rows = (typeof getActiveBnplRows === "function") ? getActiveBnplRows() : ((typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : []);
       rows.forEach((r) => {
         const d = parseBnplRowDayDec2026(r);
         if (d !== dayNum) return;
@@ -6484,7 +6502,7 @@
 
       const infoEl = document.getElementById("dsrAutoAttachInfo");
       if (infoEl) {
-        infoEl.textContent = `Otomatis ${dayKey} Des — Trade-in: Rp${fmtDsrNum(att.trdAmt)} (${att.trdQty} kontr.) · Finance: Rp${fmtDsrNum(att.finAmt)} (${att.finQty} kontr.)`;
+        infoEl.textContent = `Otomatis ${dayKey} ${getActiveMonthShort()} — Trade-in: Rp${fmtDsrNum(att.trdAmt)} (${att.trdQty} kontr.) · Finance: Rp${fmtDsrNum(att.finAmt)} (${att.finQty} kontr.)`;
       }
 
       const vas = getDsrVasForDay(dayKey);
@@ -7126,7 +7144,7 @@
       const fmtSignedPct = (v) => `${v >= 0 ? "+" : ""}${Number(v || 0).toFixed(2).replace(".", ",")}%`;
 
       // BNPL & Trade-in summary (live from FORM_COLLECT.bnpl, same logic as renderBnplSection)
-      const bnplAllRows = (typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : [];
+      const bnplAllRows = (typeof getActiveBnplRows === "function") ? getActiveBnplRows() : ((typeof FORM_COLLECT !== "undefined" && Array.isArray(FORM_COLLECT.bnpl)) ? FORM_COLLECT.bnpl : []);
       const isTrdFn = (t) => (typeof isTradeInType === "function") ? isTradeInType(t) : /trade|laku\s*6/i.test(String(t || ""));
       const finRowsPdf = bnplAllRows.filter((r) => !isTrdFn(r.type));
       const trdRowsPdf = bnplAllRows.filter((r) => isTrdFn(r.type));
@@ -7528,6 +7546,42 @@
         if (typeof MSR_COMPARE_DATA !== "undefined" && Array.isArray(MSR_COMPARE_DATA.cm)) {
           MSR_COMPARE_DATA.cm = new Array(31).fill(0);
         }
+        // Reset current-month actuals so stale prior-month numbers never bleed into the new month
+        if (Array.isArray(REVENUE_STREAMS)) {
+          REVENUE_STREAMS.forEach((st) => { st.actual = 0; st.hit = 0; st.est = 0; });
+        }
+        if (Array.isArray(LOB_DATA)) {
+          LOB_DATA.forEach((ld) => { ld.sold = 0; ld.ach = 0; });
+        }
+        if (typeof LOB_FOCUS_DATA !== "undefined" && LOB_FOCUS_DATA) {
+          if (Array.isArray(LOB_FOCUS_DATA.items)) {
+            LOB_FOCUS_DATA.items.forEach((it) => { it.sold = 0; it.ach = 0; it.point = 0; });
+          }
+          LOB_FOCUS_DATA.totalPoint = 0;
+          LOB_FOCUS_DATA.phoneRev = 0;
+        }
+        if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
+          Object.keys(UNIT_SELLOUT_MAP).forEach((k) => { UNIT_SELLOUT_MAP[k] = { qty: 0, val: 0 }; });
+        }
+        if (typeof TEAM_DATA !== "undefined" && Array.isArray(TEAM_DATA)) {
+          TEAM_DATA.forEach((t) => {
+            t.total = 0; t.ach = 0; t.varTotal = -(t.target || 0);
+            t.device = 0; t.acc = 0; t.vas = 0;
+            t.mac = 0; t.ipad = 0; t.iphone = 0; t.aw = 0; t.airpods = 0; t.units = 0;
+            t.qoalaVal = 0; t.qoalaQty = 0; t.qoalaAch = 0; t.qoalaAR = 0;
+            t.provVal = 0; t.provQty = 0; t.provAch = 0;
+          });
+        }
+        if (typeof STAFF_INCENTIVES === "object" && STAFF_INCENTIVES) {
+          Object.keys(STAFF_INCENTIVES).forEach((sid) => {
+            const d = STAFF_INCENTIVES[sid];
+            if (!d) return;
+            d.total = 0; d.deviceTotal = 0;
+            ["mac","ipad","iphone","aw","airpods","accApple","acc3pp","qoala","laku6"].forEach((k) => {
+              if (d[k]) d[k] = { qty: 0, amt: 0 };
+            });
+          });
+        }
         sectionsUpdated.push(`Periode baru: ${getActiveMonthLong()} ${ACTIVE_YEAR}`);
         if (typeof syncPeriodLabels === "function") syncPeriodLabels();
       }
@@ -7578,9 +7632,9 @@
           const se = rEstHit !== -1 ? parseMaybePct(rows[rEstHit] && rows[rEstHit][sc.idx]) : NaN;
           if (!Number.isNaN(st) && st > 0 && REVENUE_STREAMS[i]) {
             REVENUE_STREAMS[i].target = st;
-            if (!Number.isNaN(sa) && (sa > 0 || REVENUE_STREAMS[i].actual === 0)) REVENUE_STREAMS[i].actual = sa;
-            if (!Number.isNaN(sh) && (sh > 0 || REVENUE_STREAMS[i].hit === 0)) REVENUE_STREAMS[i].hit = sh;
-            if (!Number.isNaN(se) && (se > 0 || REVENUE_STREAMS[i].est === 0)) REVENUE_STREAMS[i].est = se;
+            if (!Number.isNaN(sa) && sa >= 0) REVENUE_STREAMS[i].actual = sa;
+            if (!Number.isNaN(sh) && sh >= 0) REVENUE_STREAMS[i].hit = sh;
+            if (!Number.isNaN(se) && se >= 0) REVENUE_STREAMS[i].est = se;
           }
         });
         sectionsUpdated.push("KPI Toko & Revenue Stream");
@@ -7678,19 +7732,19 @@
         const tgt = parseIdNumber(c[24]);
         if (!key || key === "name" || Number.isNaN(tgt) || tgt <= 0) continue;
         const ach = parseIdNumber(c[25]) || 0;
+        const cid = canonicalStaffId(nm);
+        const prevStaff = monthChanged ? {} : ((TEAM_DATA || []).find((x) => x.id === cid) || {});
         const lParsed = lobByName[key];
         const lObj = (lParsed && (lParsed.units > 0 || lParsed.mac > 0 || lParsed.ipad > 0 || lParsed.iphone > 0 || lParsed.aw > 0 || lParsed.airpods > 0))
           ? lParsed
-          : (prevStaff && prevStaff.units > 0 ? { mac: prevStaff.mac || 0, ipad: prevStaff.ipad || 0, iphone: prevStaff.iphone || 0, aw: prevStaff.aw || 0, airpods: prevStaff.airpods || 0, units: prevStaff.units || 0 } : (lParsed || { mac: 0, ipad: 0, iphone: 0, aw: 0, airpods: 0, units: 0 }));
+          : (!monthChanged && prevStaff && prevStaff.units > 0 ? { mac: prevStaff.mac || 0, ipad: prevStaff.ipad || 0, iphone: prevStaff.iphone || 0, aw: prevStaff.aw || 0, airpods: prevStaff.airpods || 0, units: prevStaff.units || 0 } : (lParsed || { mac: 0, ipad: 0, iphone: 0, aw: 0, airpods: 0, units: 0 }));
         const vObj = vasByName[key] || { qoalaTarget: 0, qoalaVal: 0, qoalaQty: 0, qoalaAch: 0, qoalaAR: 0, provTarget: 0, provVal: 0, provQty: 0, provAch: 0 };
-        const cid = canonicalStaffId(nm);
-        const prevStaff = (TEAM_DATA || []).find((x) => x.id === cid) || {};
         const parsedDev = parseIdNumber(c[28]);
         const parsedAcc = parseIdNumber(c[31]);
         const parsedVas = parseIdNumber(c[34]);
-        const safeDev = (!Number.isNaN(parsedDev) && parsedDev > 0) ? parsedDev : (ach > 0 && prevStaff.device > 0 ? prevStaff.device : 0);
-        const safeAcc = (!Number.isNaN(parsedAcc) && parsedAcc > 0) ? parsedAcc : (ach > 0 && prevStaff.acc > 0 ? prevStaff.acc : 0);
-        const safeVas = (!Number.isNaN(parsedVas) && parsedVas > 0) ? parsedVas : (ach > 0 && prevStaff.vas > 0 ? prevStaff.vas : 0);
+        const safeDev = (!Number.isNaN(parsedDev) && parsedDev >= 0) ? parsedDev : (!monthChanged && ach > 0 && prevStaff.device > 0 ? prevStaff.device : 0);
+        const safeAcc = (!Number.isNaN(parsedAcc) && parsedAcc >= 0) ? parsedAcc : (!monthChanged && ach > 0 && prevStaff.acc > 0 ? prevStaff.acc : 0);
+        const safeVas = (!Number.isNaN(parsedVas) && parsedVas >= 0) ? parsedVas : (!monthChanged && ach > 0 && prevStaff.vas > 0 ? prevStaff.vas : 0);
         nextTeam.push({
           id: cid,
           name: nm,
@@ -7740,7 +7794,7 @@
         const soldFromTeam = nextTeam.length > 0 ? nextTeam.reduce((a, t) => a + Number(t[lc.teamKey] || 0), 0) : NaN;
         const tgt = lobTgtIdx !== -1 ? getNum(lobTgtIdx, lc.idx) : NaN;
         const sold = (!Number.isNaN(soldFromRow) && soldFromRow >= 0) ? Math.round(soldFromRow) : (!Number.isNaN(soldFromTeam) ? Math.round(soldFromTeam) : NaN);
-        if (!Number.isNaN(sold) && (sold > 0 || item.sold === 0)) item.sold = sold;
+        if (!Number.isNaN(sold) && sold >= 0) item.sold = sold;
         if (!Number.isNaN(tgt) && tgt > 0) item.target = Math.round(tgt);
         if (item.target > 0) item.ach = (item.sold / item.target) * 100;
         if (!Number.isNaN(sold) || (!Number.isNaN(tgt) && tgt > 0)) lobOk++;
@@ -7796,8 +7850,8 @@
             if (mk) {
               const sq = !Number.isNaN(sellQty) ? Math.round(sellQty) : 0;
               UNIT_SELLOUT_MAP[mk] = { qty: sq, val: Math.round(sellVal) };
-              if (mk === "iPhone" && sellVal > 0) nextPhoneRev = Math.round(sellVal);
-              if (sq > 0) {
+              if (mk === "iPhone" && sellVal >= 0) nextPhoneRev = Math.round(sellVal);
+              if (sq >= 0) {
                 const li = (LOB_DATA || []).find((x) => x.name === mk);
                 if (li) {
                   li.sold = sq;
