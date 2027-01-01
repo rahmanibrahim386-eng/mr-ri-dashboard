@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270101-221800" />
+  <meta name="app-build" content="20270101-225200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -10640,7 +10640,7 @@
         if (q.includes("run") || q.includes("harian")) {
           return "Target Harian (Run-Rate) adalah rata-rata penjualan per hari yang dibutuhkan selama sisa hari bulan ini agar mencapai 100% target. Jika hasilnya Rp0, artinya target bulan tersebut sudah tercapai.";
         }
-        if (q.includes("qoala") || q.includes("ar")) {
+        if (q.includes("qoala") || /\bar\b/i.test(q) || q.includes("attach rate")) {
           return "Qoala AR (Attach Rate) = jumlah polis Qoala dibagi jumlah unit Device yang terjual (%). Sedangkan Hit% Qoala membandingkan nilai Rupiah Qoala terhadap target Rupiah Qoala.";
         }
         if (q.includes("vas")) {
@@ -10727,11 +10727,12 @@
       }
 
       async function tryGeminiViaAppsScript(prompt, user) {
-        if (typeof GS_LIVE_API_URL !== "string" || !GS_LIVE_API_URL.startsWith("https://")) return null;
-        if (geminiAvailable === false) return null;
+        if (typeof GS_LIVE_API_URL !== "string" || !GS_LIVE_API_URL.startsWith("https://")) {
+          return { answer: null, error: "URL API belum diset" };
+        }
         try {
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 14000);
+          const timer = setTimeout(() => ctrl.abort(), 20000);
           const payload = {
             action: "askAi",
             prompt: String(prompt || "").slice(0, 800),
@@ -10739,27 +10740,28 @@
           };
           const res = await fetch(GS_LIVE_API_URL + "?action=askAi", {
             method: "POST",
+            redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload),
             signal: ctrl.signal
           });
           clearTimeout(timer);
-          if (!res.ok) return null;
-          const data = await res.json();
+          const text = await res.text();
+          let data = null;
+          try { data = JSON.parse(text); } catch (je) {
+            return { answer: null, error: "Apps Script belum Versi baru / izin belum aktif" };
+          }
           if (data && data.ok && data.answer) {
             geminiAvailable = true;
             if (modeBadgeEl) {
               modeBadgeEl.textContent = "Gemini AI";
               modeBadgeEl.classList.add("gemini");
             }
-            return String(data.answer).trim();
+            return { answer: String(data.answer).trim(), error: null };
           }
-          if (data && data.error && String(data.error).toLowerCase().includes("api key")) {
-            geminiAvailable = false;
-          }
-          return null;
+          return { answer: null, error: (data && data.error) ? String(data.error).slice(0, 90) : ("HTTP " + res.status) };
         } catch (e) {
-          return null;
+          return { answer: null, error: e && e.name === "AbortError" ? "Timeout 20 detik" : String((e && e.message) || e).slice(0, 80) };
         }
       }
 
@@ -10805,14 +10807,15 @@
         const thinkingEl = addMessage("Sebentar, lagi dicek...", "bot");
         thinkingEl.classList.add("mrri-ai-typing");
 
-        const geminiAns = await tryGeminiViaAppsScript(clean, currentAuthUser);
+        const geminiRes = await tryGeminiViaAppsScript(clean, currentAuthUser);
         thinkingEl.remove();
 
-        if (geminiAns) {
-          addMessage(geminiAns, "bot", "Gemini AI · Data live " + getActivePeriodLabel());
+        if (geminiRes && geminiRes.answer) {
+          addMessage(geminiRes.answer, "bot", "Gemini AI · Data live " + getActivePeriodLabel());
         } else {
           const localAns = answerLocally(clean, currentAuthUser);
-          addMessage(localAns, "bot", "Mode Lokal · Data live " + getActivePeriodLabel());
+          const why = (geminiRes && geminiRes.error) ? (" · " + geminiRes.error) : "";
+          addMessage(localAns, "bot", "Mode Lokal" + why);
         }
         sendEl.disabled = false;
       }
