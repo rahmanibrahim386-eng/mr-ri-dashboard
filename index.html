@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-130800" />
+  <meta name="app-build" content="20270102-132600" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -2229,8 +2229,8 @@
 
   <script>
     // ============== GROUNDED DATASET ==============
-    let ACTIVE_YEAR = 2027;
-    let ACTIVE_MONTH = 1; // 1..12 (auto-updated from COLLECT DATA on Sync GS)
+    let ACTIVE_YEAR = 2026;
+    let ACTIVE_MONTH = 12; // 1..12 (auto-updated from COLLECT DATA on Sync GS)
     const ID_MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const ID_MONTH_LONG = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     function getActiveMonthShort() { return ID_MONTH_SHORT[ACTIVE_MONTH] || "Des"; }
@@ -4911,34 +4911,34 @@
         const wdMin = parseDurMin(rules.weekdayDur) || 450; // 07:30 default
         const weMin = parseDurMin(rules.weekendDur) || 480; // 08:00 default
 
-        // Pass 2: Parse "Kode Shift | Start Time | End Time" table (e.g. rows 25..32)
-        const shiftTimes = [];
+        // Pass 2: Header-independent scan for shift code rows (e.g. D047 | 9:00:00 AM | 5:00:00 PM)
+        const byCode = {};
         for (let r = 0; r < rows.length; r++) {
           const row = rows[r] || [];
-          let hdrCode = -1, hdrStart = -1, hdrEnd = -1;
           for (let c = 0; c < row.length; c++) {
-            const t = String(row[c] || "").replace(/\u00a0/g, " ").trim().toLowerCase();
-            if (t === "kode shift" || t === "shift code") hdrCode = c;
-            else if (t === "start time" && hdrCode !== -1 && c > hdrCode) hdrStart = c;
-            else if (t === "end time" && hdrStart !== -1 && c > hdrStart) hdrEnd = c;
-          }
-          if (hdrCode !== -1 && hdrStart !== -1 && hdrEnd !== -1) {
-            for (let rr = r + 1; rr < Math.min(rows.length, r + 20); rr++) {
-              const rrRow = rows[rr] || [];
-              const code = String(rrRow[hdrCode] || "").replace(/\u00a0/g, " ").trim();
-              if (!code) continue;
-              if (!/^D\d+/i.test(code)) { if (shiftTimes.length > 0) break; continue; }
-              const sMin = parseClockMin(rrRow[hdrStart]);
-              const eMin = parseClockMin(rrRow[hdrEnd]);
-              if (sMin >= 0 && eMin >= 0) {
-                const dur = eMin >= sMin ? (eMin - sMin) : (eMin + 1440 - sMin);
-                shiftTimes.push({ code: code.toUpperCase(), sMin, eMin, dur, label: code.toUpperCase() + " · " + fmt24(sMin) + "–" + fmt24(eMin) });
+            const code = String(row[c] || "").replace(/\u00a0/g, " ").trim().toUpperCase();
+            if (!/^D\d{3,4}$/.test(code) || byCode[code]) continue;
+            const clocks = [];
+            for (let k = c + 1; k < Math.min(row.length, c + 8); k++) {
+              const val = String(row[k] || "").trim();
+              if (!val) continue;
+              const cm = parseClockMin(val);
+              if (cm >= 0) {
+                clocks.push(cm);
+                if (clocks.length === 2) break;
               }
             }
-            if (shiftTimes.length > 0) break;
+            if (clocks.length === 2) {
+              const sMin = clocks[0], eMin = clocks[1];
+              const dur = eMin >= sMin ? (eMin - sMin) : (eMin + 1440 - sMin);
+              if (dur >= 180 && dur <= 720) {
+                byCode[code] = { code, sMin, eMin, dur, label: code + " · " + fmt24(sMin) + "–" + fmt24(eMin) };
+              }
+            }
           }
         }
 
+        const shiftTimes = Object.values(byCode);
         if (shiftTimes.length > 0) {
           const wdayList = [];
           const wendList = [];
@@ -4955,26 +4955,13 @@
           return rules;
         }
 
-        // Fallback: parse row 3..4 triples matched by DURATION (never by D22xx prefix)
-        for (let r = 0; r < topLimit; r++) {
-          const row = rows[r] || [];
-          for (let c = 0; c < row.length; c++) {
-            const cell = String(row[c] || "").replace(/\u00a0/g, " ").trim();
-            if (/^(morning|middle|afternoon)$/i.test(cell)) {
-              const key = cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase();
-              const code = String(row[c + 1] || "").trim().toUpperCase();
-              const dur = String(row[c + 2] || "").trim();
-              if (/^D\d+/i.test(code) && dur) {
-                const dm = parseDurMin(dur);
-                if (dm && Math.abs(dm - wdMin) <= Math.abs(dm - weMin)) {
-                  rules.wday[key] = code + " · " + dur;
-                } else {
-                  rules.wend[key] = code + " · " + dur;
-                }
-              }
-            }
-          }
-        }
+        // Fallback: preserve exact HTML operational hours if Start/End Time rows weren't in CSV range
+        const knownTimes = {
+          D047: "09:00–17:00", D083: "12:00–20:00", D103: "14:00–22:00",
+          D2274: "09:00–16:30", D2275: "12:00–19:30", D2276: "14:30–22:00"
+        };
+        rules.wday = { Morning: "D2274 · " + knownTimes.D2274, Middle: "D2275 · " + knownTimes.D2275, Afternoon: "D2276 · " + knownTimes.D2276 };
+        rules.wend = { Morning: "D047 · " + knownTimes.D047, Middle: "D083 · " + knownTimes.D083, Afternoon: "D103 · " + knownTimes.D103 };
         return rules;
       }
 
@@ -6600,10 +6587,13 @@
     function getMsrActiveCmDaily() {
       const arr = MSR_COMPARE_DATA.cm.slice();
       if (typeof DAILY_DATA !== "undefined" && Array.isArray(DAILY_DATA)) {
+        const _monShort = String(getActiveMonthShort() || "").toLowerCase();
         for (let i = 0; i < DAILY_DATA.length && i < 31; i++) {
           const d = DAILY_DATA[i];
-          const val = Number(d && (d.total != null ? d.total : ((d.device || 0) + (d.acc || 0) + (d.vas || 0))));
-          // Prefer whichever is newer/non-zero (if MSR tab already has 29 Des, keep it!)
+          if (!d) continue;
+          // Never overlay stale prior-month rows (e.g. "01 Des") onto current-month CM (e.g. Jan 2027)
+          if (_monShort && d.day && !String(d.day).toLowerCase().includes(_monShort)) continue;
+          const val = Number(d.total != null ? d.total : ((d.device || 0) + (d.acc || 0) + (d.vas || 0)));
           if (Number.isFinite(val) && val > 0 && val >= (arr[i] || 0)) arr[i] = val;
         }
       }
@@ -8370,7 +8360,9 @@
           tsl_qty: parseIdNumber(c[17]) || 0
         });
       }
-      if (newDaily.length >= 1 && (monthChanged || newDaily.length >= DAILY_DATA.length)) {
+      const _actMonShort = String(getActiveMonthShort() || "").toLowerCase();
+      const _existingDailyStale = DAILY_DATA.length > 0 && _actMonShort && !String((DAILY_DATA[0] && DAILY_DATA[0].day) || "").toLowerCase().includes(_actMonShort);
+      if (newDaily.length >= 1 && (monthChanged || _existingDailyStale || newDaily.length >= DAILY_DATA.length)) {
         DAILY_DATA.length = 0;
         newDaily.forEach((d) => DAILY_DATA.push(d));
         sectionsUpdated.push(`Tren Harian (${newDaily.length} hari)`);
@@ -9535,8 +9527,6 @@
           const nowM = parseInt((witParts.find((p) => p.type === "month") || {}).value || "0", 10);
           if (nowY >= 2024 && nowM >= 1 && typeof snap.ACTIVE_YEAR === "number" && typeof snap.ACTIVE_MONTH === "number") {
             if ((snap.ACTIVE_YEAR * 100 + snap.ACTIVE_MONTH) < (nowY * 100 + nowM)) {
-              ACTIVE_YEAR = nowY;
-              ACTIVE_MONTH = nowM;
               return false;
             }
           }
