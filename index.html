@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-143100" />
+  <meta name="app-build" content="20270102-185600" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -4566,7 +4566,7 @@
       }
     }
 
-    const AUTH_SESSION_TTL_MS = 30 * 60 * 1000; // 30 menit
+    const AUTH_SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 jam
     let authSessionTimer = null;
     function isSessionExpired(sessObj) {
       if (!sessObj || !sessObj.loginAt) return true;
@@ -4578,7 +4578,7 @@
       const check = () => {
         if (!currentAuthUser) return;
         if ((Date.now() - ts) >= AUTH_SESSION_TTL_MS) {
-          logoutUser("Sesi login berakhir (batas 30 menit). Silakan login ulang.");
+          logoutUser("Sesi login berakhir (batas 2 jam). Silakan login ulang.");
         }
       };
       authSessionTimer = setInterval(check, 15000);
@@ -4677,7 +4677,7 @@
         if (isSessionExpired(saved)) {
           try { localStorage.removeItem("m268_auth_session"); } catch (e) {}
           if (errEl) {
-            errEl.textContent = "Sesi login berakhir (batas 30 menit). Silakan login ulang.";
+            errEl.textContent = "Sesi login berakhir (batas 2 jam). Silakan login ulang.";
             errEl.classList.remove("hidden");
           }
         } else {
@@ -4703,7 +4703,7 @@
         let s = null;
         try { s = JSON.parse(localStorage.getItem("m268_auth_session") || "null"); } catch (e) {}
         if (!s || isSessionExpired(s)) {
-          logoutUser("Sesi login berakhir (batas 30 menit). Silakan login ulang.");
+          logoutUser("Sesi login berakhir (batas 2 jam). Silakan login ulang.");
         }
       };
       document.addEventListener("visibilitychange", () => { if (!document.hidden) recheckOnWake(); });
@@ -6956,6 +6956,7 @@
       const sfVarPct = pctVs(daySales, targetSf);
 
       const att = getDsrAttachForDay(dayNum);
+      const accPct = daySales > 0 ? (dayAcc / daySales) * 100 : 0;
       const trdPct = daySales > 0 ? (att.trdAmt / daySales) * 100 : 0;
       const finPct = daySales > 0 ? (att.finAmt / daySales) * 100 : 0;
 
@@ -6987,6 +6988,13 @@
       }).sort((a, b) => b.tot - a.tot).map((x) => `${x.name} : ${fmtDsrNum(x.tot)}`);
 
       const lobFocus = getDsrLobFocusQty();
+      const _lfItems = (typeof LOB_FOCUS_DATA !== "undefined" && LOB_FOCUS_DATA && Array.isArray(LOB_FOCUS_DATA.items)) ? LOB_FOCUS_DATA.items : [];
+      const _lf17 = _lfItems.find((it) => /17\s*pro/i.test(String(it.name || "")));
+      const _lf18 = _lfItems.find((it) => /18\s*pro/i.test(String(it.name || "")));
+      const _t17 = _lf17 ? Number(_lf17.target || 0) : 0;
+      const _t18 = _lf18 ? Number(_lf18.target || 0) : 0;
+      const _p17 = Number(lobFocus.p17 || (_lf17 ? _lf17.sold : 0) || 0);
+      const _p18 = Number(lobFocus.p18 || (_lf18 ? _lf18.sold : 0) || 0);
 
       const lines = [
         `*M268 - Closing Report ${dayNum} ${getActiveMonthShort()} ${ACTIVE_YEAR}*`,
@@ -6995,7 +7003,7 @@
         `Target SF : ${fmtDsrNum(targetSf)} (${fmtDsrSignedPct(sfVarPct, 0)})`,
         `Total Sales : ${fmtDsrNum(daySales)}`,
         `Total Product : ${fmtDsrNum(dayDev)}`,
-        `Total Accessories : ${fmtDsrNum(dayAcc)}`,
+        `Total Accessories : ${fmtDsrNum(dayAcc)} (${fmtDsrPct(accPct, 1)})`,
         `CVR : ${fmtDsrPct(cvrVal, 1)}`,
         `Trade-in Attach : ${fmtDsrNum(att.trdAmt)} (${fmtDsrPct(trdPct, 1)})( ${att.trdQty})`,
         `Finance Attach : ${fmtDsrNum(att.finAmt)} (${fmtDsrPct(finPct, 1)})( ${att.finQty})`,
@@ -7019,8 +7027,8 @@
         ...staffLines,
         ``,
         `*MTD LOB FOKUS*`,
-        `Iphone 17 Pro Series : 37/${lobFocus.p17}`,
-        `Iphone 18 Pro Series : 183/${lobFocus.p18}`,
+        `Iphone 17 Pro Series : ${_t17}/${_p17}`,
+        `Iphone 18 Pro Series : ${_t18}/${_p18}`,
         ``,
         `*ROOT CAUSE*`,
         `1. Kendala Utama : ${st.rc1 || ""}`,
@@ -7318,10 +7326,10 @@
       }).join("");
 
       const lobRowsHtml = lobDefs.map((d) => {
-        const val = getMadingLobValue(d.key);
         const soldQty = (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP && UNIT_SELLOUT_MAP[d.key] && UNIT_SELLOUT_MAP[d.key].qty > 0)
           ? UNIT_SELLOUT_MAP[d.key].qty
           : Number(d.obj.sold || 0);
+        const val = soldQty > 0 ? getMadingLobValue(d.key) : 0;
         return `
           <tr style="font-variant-numeric:tabular-nums;">
             <td style="padding:3px 4px;font-weight:700;color:#0f172a;">${d.label}</td>
@@ -8012,6 +8020,12 @@
         monthChanged = true;
         DAILY_DATA.length = 0;
         SPW_INV_COUNTS = {};
+        if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
+          Object.keys(UNIT_SELLOUT_MAP).forEach((k) => { UNIT_SELLOUT_MAP[k] = { qty: 0, val: 0 }; });
+        }
+        if (typeof LOB_TYPE_DETAILS === "object" && LOB_TYPE_DETAILS) {
+          Object.keys(LOB_TYPE_DETAILS).forEach((k) => { LOB_TYPE_DETAILS[k] = []; });
+        }
         if (typeof MSR_COMPARE_DATA !== "undefined") {
           MSR_COMPARE_DATA.cm = new Array(31).fill(0);
           MSR_COMPARE_DATA.lm = new Array(31).fill(0);
@@ -9566,6 +9580,15 @@
       if (typeof MSR_COMPARE_DATA !== "undefined") {
         MSR_COMPARE_DATA.cm = new Array(31).fill(0);
       }
+      if (typeof UNIT_SELLOUT_MAP === "object" && UNIT_SELLOUT_MAP) {
+        Object.keys(UNIT_SELLOUT_MAP).forEach((k) => { UNIT_SELLOUT_MAP[k] = { qty: 0, val: 0 }; });
+      }
+      if (typeof LOB_TYPE_DETAILS === "object" && LOB_TYPE_DETAILS) {
+        Object.keys(LOB_TYPE_DETAILS).forEach((k) => { LOB_TYPE_DETAILS[k] = []; });
+      }
+      if (typeof STAFF_DAILY_SPW === "object" && STAFF_DAILY_SPW) {
+        Object.keys(STAFF_DAILY_SPW).forEach((k) => { STAFF_DAILY_SPW[k] = {}; });
+      }
       if (typeof REVENUE_STREAMS !== "undefined" && Array.isArray(REVENUE_STREAMS)) {
         REVENUE_STREAMS.forEach((st) => { st.actual = 0; st.hit = 0; st.est = 0; });
       }
@@ -10894,7 +10917,7 @@
           "• Menu Dropdown (hitam): pindah tab Ringkasan, Tim Sales, Produk & LOB, DSR, Stok/SOH, BNPL, dll.",
           "• Mading: ringkasan visual toko harian + jadwal shift & promo yang bisa diedit.",
           "• Tombol MTD / Total di kartu LM & LY: pindah antara perbandingan MTD vs total 1 bulan penuh.",
-          "• Sesi login otomatis keluar setiap 30 menit demi keamanan."
+          "• Sesi login otomatis keluar setiap 2 jam demi keamanan."
         ].join("\n");
       }
 
