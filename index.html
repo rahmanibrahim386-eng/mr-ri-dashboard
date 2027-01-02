@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-185600" />
+  <meta name="app-build" content="20270102-191000" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -3800,8 +3800,10 @@
     }
 
     function getActiveLobPerfData() {
-      // Prefer live Google Sheets DATA LOB M268 whenever synced (never override with stale static Nov-Dec 2026 LOB_PERF_TXS)
-      if (window.__lobPerfFromLiveSheet || window.__awaitingActiveMonthSync || !LOB_PERF_TXS || !LOB_PERF_TXS.txs || LOB_PERF_TXS.txs.length === 0) {
+      // Always filter directly from LIVE DATA LOB M268 (tab SPW) once synced so any TW/LW date picker range is 100% exact!
+      if (window.__lobPerfTxsLive && LOB_PERF_TXS && Array.isArray(LOB_PERF_TXS.txs) && LOB_PERF_TXS.txs.length > 0) {
+        // continue to live transaction aggregation below
+      } else if (window.__lobPerfFromLiveSheet || window.__awaitingActiveMonthSync || !LOB_PERF_TXS || !LOB_PERF_TXS.txs || LOB_PERF_TXS.txs.length === 0) {
         return LOB_PERF_DATA;
       }
       const staffIds = ["virginia", "daniela", "rangga", "elang", "jonathan"];
@@ -4277,6 +4279,177 @@
       });
     }
 
+    function normalizeSpwDateIso(val, slashOrder) {
+      const s = String(val || "").replace(/\u00a0/g, " ").trim();
+      if (!s) return "";
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${String(+m[2]).padStart(2,"0")}-${String(+m[3]).padStart(2,"0")}`;
+      m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+      if (m) return `${m[3]}-${String(+m[2]).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`;
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) {
+        const d = slashOrder === "MDY" ? +m[2] : +m[1];
+        const mo = slashOrder === "MDY" ? +m[1] : +m[2];
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${m[3]}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        }
+      }
+      const monMap = { jan:1, feb:2, mar:3, apr:4, mei:5, may:5, jun:6, jul:7, agu:8, aug:8, sep:9, okt:10, oct:10, nov:11, des:12, dec:12 };
+      m = s.match(/^(\d{1,2})[\s-]+([a-zA-Z]{3,})[\s-]+(\d{2,4})/);
+      if (m) {
+        const mo = monMap[m[2].slice(0,3).toLowerCase()];
+        const yr = m[3].length === 2 ? (2000 + +m[3]) : +m[3];
+        if (mo) return `${yr}-${String(mo).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`;
+      }
+      return "";
+    }
+
+    function classifyLobPerfTx(desc, prodKat, brand) {
+      const d = String(desc || "").toUpperCase();
+      const pk = String(prodKat || "").toUpperCase();
+      const br = String(brand || "").toUpperCase();
+      // Protection / Provider (VAS)
+      if (/QOALA|KOALA|PROTECT/.test(d) || /QOALA|KOALA|INSUR|PROTECT/.test(pk) || /QOALA|KOALA/.test(br)) {
+        return ["Protection", "QOALA"];
+      }
+      if (/TELKOMSEL|TSEL|HALO|BYU|BY\.U/.test(d) || /TELKOMSEL|TSEL/.test(br)) return ["Provider", "TELKOMSEL"];
+      if (/INDOSAT|IM3|TRI|3\s*ID/.test(d) || /INDOSAT|IM3/.test(br)) return ["Provider", "INDOSAT"];
+      if (/XL|AXIS|PRIORITAS/.test(d) || /XL/.test(br)) return ["Provider", "XL"];
+      // Apple Watch
+      if (pk.includes("WATCH") || /WATCH|AW/.test(d)) {
+        if (/ULTRA\s*4/.test(d)) return ["Aw", "Watch Ultra 4"];
+        if (/ULTRA\s*3/.test(d)) return ["Aw", "Watch Ultra 3"];
+        if (/ULTRA/.test(d)) return ["Aw", "Watch Ultra"];
+        if (/SE\s*3/.test(d)) return ["Aw", "Watch SE 3nd"];
+        if (/SE/.test(d)) return ["Aw", "Watch SE"];
+        if (/S12|SERIES\s*12/.test(d)) return ["Aw", "Watch S12"];
+        if (/S11|SERIES\s*11/.test(d)) return ["Aw", "Watch S11"];
+        if (/S10|SERIES\s*10/.test(d)) return ["Aw", "Watch S10"];
+        return ["Aw", "Watch Other"];
+      }
+      // AirPods / EarPods
+      if (pk.includes("AIRPOD") || pk.includes("EARPOD") || /AIRPODS|EARPODS/.test(d)) {
+        if (/EARPODS/.test(d)) return ["Airpods", "Earpods"];
+        if (/PRO.*3|3RD|PRO\s*3/.test(d)) return ["Airpods", "Airpods pro (3nd gen)"];
+        if (/PRO/.test(d)) return ["Airpods", "Airpods Pro"];
+        if (/5|5TH/.test(d)) return ["Airpods", "Airpods 5th gen"];
+        if (/4|4TH/.test(d)) return ["Airpods", "Airpods 4th gen"];
+        return ["Airpods", "Airpods Other"];
+      }
+      // iPhone
+      if (pk.includes("IPHONE") || pk.includes("PHONE") || /IPHONE/.test(d)) {
+        if (/18.*PRO\s*MAX|18.*PM/.test(d)) return ["iPhone", "iPhone 18 Promax"];
+        if (/18.*PRO/.test(d)) return ["iPhone", "iPhone 18 Pro"];
+        if (/18/.test(d)) return ["iPhone", "iPhone 18"];
+        if (/17.*PRO\s*MAX|17.*PM/.test(d)) return ["iPhone", "iPhone 17 Promax"];
+        if (/17.*PRO/.test(d)) return ["iPhone", "iPhone 17 Pro"];
+        if (/17\s*E|17E/.test(d)) return ["iPhone", "iPhone 17 e"];
+        if (/AIR/.test(d)) return ["iPhone", "iPhone Air"];
+        if (/17/.test(d)) return ["iPhone", "iPhone 17"];
+        if (/16.*PRO\s*MAX|16.*PM/.test(d)) return ["iPhone", "iPhone 16 Promax"];
+        if (/16.*PRO/.test(d)) return ["iPhone", "iPhone 16 Pro"];
+        if (/16.*PLUS/.test(d)) return ["iPhone", "iPhone 16 Plus"];
+        if (/16/.test(d)) return ["iPhone", "iPhone 16"];
+        if (/15.*PRO\s*MAX|15.*PM/.test(d)) return ["iPhone", "iPhone 15 Promax"];
+        if (/15.*PRO/.test(d)) return ["iPhone", "iPhone 15 Pro"];
+        if (/15.*PLUS/.test(d)) return ["iPhone", "iPhone 15 Plus"];
+        if (/15/.test(d)) return ["iPhone", "iPhone 15"];
+        return ["iPhone", "iPhone Other"];
+      }
+      // iPad
+      if (pk.includes("IPAD") || /IPAD/.test(d)) {
+        if (/PRO.*13/.test(d)) return ["iPad", 'iPad Pro 13"'];
+        if (/PRO.*M5|PRO.*11.*M5/.test(d)) return ["iPad", 'iPad Pro 11" M5'];
+        if (/PRO/.test(d)) return ["iPad", "iPad Pro"];
+        if (/AIR.*13/.test(d)) return ["iPad", 'iPad Air 13"'];
+        if (/AIR.*M4|AIR.*11/.test(d)) return ["iPad", 'iPad Air 11" M4'];
+        if (/AIR/.test(d)) return ["iPad", "iPad Air"];
+        if (/MINI\s*7|MINI/.test(d)) return ["iPad", "iPad Mini 7"];
+        if (/11|A16/.test(d)) return ["iPad", "iPad 11"];
+        return ["iPad", "iPad Other"];
+      }
+      // Mac
+      if (pk.includes("MAC") || /MACBOOK|MBA|MBP|MBN|IMAC/.test(d)) {
+        if (/MBP.*14|PRO.*14/.test(d)) return ["Mac", 'MBP 14" M5'];
+        if (/MBP.*16|PRO.*16/.test(d)) return ["Mac", 'MBP 16"'];
+        if (/MBA.*15|AIR.*15/.test(d)) return ["Mac", 'MBA 15" M5'];
+        if (/MBA.*13|AIR.*13/.test(d)) return ["Mac", 'MBA 13" M5'];
+        if (/MBN|NEO/.test(d)) return ["Mac", "MBN 13"];
+        return ["Mac", "Mac Other"];
+      }
+      return null;
+    }
+
+    function applyLobSpwCsv(csvText) {
+      const lines = String(csvText || "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 3) return false;
+      const rows = lines.map(parseCsvLine);
+      let hdrIdx = -1;
+      let cDate = 0, cName = 2, cDesc = 5, cKat = 6, cQty = 7, cAmt = 8, cBrand = 9;
+      for (let r = 0; r < Math.min(rows.length, 6); r++) {
+        const low = (rows[r] || []).map((x) => String(x || "").trim().toLowerCase());
+        const dIdx = low.findIndex((x) => x === "date" || x === "tanggal");
+        const qIdx = low.findIndex((x) => x === "qty");
+        if (dIdx >= 0 && qIdx >= 0) {
+          hdrIdx = r;
+          cDate = dIdx;
+          cQty = qIdx;
+          const nIdx = low.findIndex((x) => x.includes("sales name") || x === "nama");
+          if (nIdx >= 0) cName = nIdx;
+          const dsIdx = low.findIndex((x) => x.includes("description") || x.includes("deskripsi"));
+          if (dsIdx >= 0) cDesc = dsIdx;
+          const kIdx = low.findIndex((x) => x.includes("kategori"));
+          if (kIdx >= 0) cKat = kIdx;
+          const aIdx = low.findIndex((x) => x.includes("localamount") || x.includes("amount"));
+          if (aIdx >= 0) cAmt = aIdx;
+          const bIdx = low.findIndex((x) => x.includes("brand"));
+          if (bIdx >= 0) cBrand = bIdx;
+          break;
+        }
+      }
+      const startRow = hdrIdx >= 0 ? hdrIdx + 1 : 1;
+      let slashOrder = "DMY";
+      for (let r = startRow; r < Math.min(rows.length, 400); r++) {
+        const s = String((rows[r] && rows[r][cDate]) || "").trim();
+        const ms = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!ms) continue;
+        if (+ms[2] > 12 && +ms[1] <= 12) { slashOrder = "MDY"; break; }
+        if (+ms[1] > 12 && +ms[2] <= 12) { slashOrder = "DMY"; break; }
+      }
+      const mapStaff = (nm) => {
+        const l = String(nm || "").toLowerCase();
+        if (l.includes("virgin") || l.includes("bella")) return "virginia";
+        if (l.includes("daniel") || l.includes("karin")) return "daniela";
+        if (l.includes("rangga")) return "rangga";
+        if (l.includes("elang")) return "elang";
+        if (l.includes("jonathan") || l.includes("jeremy")) return "jonathan";
+        return "";
+      };
+      const txs = [];
+      let minD = "", maxD = "";
+      for (let r = startRow; r < rows.length; r++) {
+        const c = rows[r];
+        if (!c || c.length < 7) continue;
+        const iso = normalizeSpwDateIso(c[cDate], slashOrder);
+        if (!iso) continue;
+        const qty = Math.round(parseIdNumber(c[cQty]) || 0);
+        const amt = Math.round(parseIdNumber(c[cAmt]) || 0);
+        if (qty === 0 && amt === 0) continue;
+        const mapped = classifyLobPerfTx(c[cDesc], c[cKat], c[cBrand]);
+        if (!mapped) continue;
+        const sid = mapStaff(c[cName]);
+        if (!sid) continue;
+        txs.push([iso, sid, mapped[0], mapped[1], qty, amt]);
+        if (!minD || iso < minD) minD = iso;
+        if (!maxD || iso > maxD) maxD = iso;
+      }
+      if (txs.length === 0) return false;
+      LOB_PERF_TXS = { twMin: minD, twMax: maxD, txs };
+      window.__lobPerfTxsLive = true;
+      renderLobPerf();
+      return true;
+    }
+
     function applyLobPerfCsv(csvText, sourceLabel) {
       const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 15) return false;
@@ -4338,7 +4511,7 @@
       }
       if (parsedRows.length < 5) return false;
       window.__lobPerfFromLiveSheet = true;
-      LOB_PERF_TXS = null;
+      if (!window.__lobPerfTxsLive) LOB_PERF_TXS = null;
       const _curY = (typeof ACTIVE_YEAR === "number" && ACTIVE_YEAR >= 2024) ? ACTIVE_YEAR : new Date().getFullYear();
       const _curM = (typeof ACTIVE_MONTH === "number" && ACTIVE_MONTH >= 1 && ACTIVE_MONTH <= 12) ? ACTIVE_MONTH : (new Date().getMonth() + 1);
       const _prevY = _curM === 1 ? _curY - 1 : _curY;
@@ -6324,6 +6497,7 @@
     }
     const GS_LOB_SHEET_ID = "1McSL6lpZ8qARiE-tQ5RBQuoAd6NY-lGrNp8OQINBVJc";
     const GS_LOB_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_LOB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=LOB`;
+    const GS_LOB_SPW_CSV_URL = `https://docs.google.com/spreadsheets/d/${GS_LOB_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=SPW`;
 
     function classifySpwItem(desc, sku, prodKat) {
       const d = String(desc || "").toUpperCase();
@@ -8621,7 +8795,8 @@
           if (apiSucceeded) {
             const extraMsr = [
               ["MSR (LM Live)", GS_MSR_LM_CSV_URL, (v) => applyMsrLmCsv(v)],
-              ["MSR (LY Live)", GS_MSR_LY_CSV_URL, (v) => applyMsrLyCsv(v)]
+              ["MSR (LY Live)", GS_MSR_LY_CSV_URL, (v) => applyMsrLyCsv(v)],
+              ["LOB SPW (Live)", GS_LOB_SPW_CSV_URL, (v) => applyLobSpwCsv(v)]
             ];
             await Promise.allSettled(extraMsr.map(async ([nm, u, fn]) => {
               try {
@@ -9547,7 +9722,9 @@
           ROSTER_DATA: (typeof ROSTER_DATA !== "undefined") ? ROSTER_DATA : null,
           TRAINING_DATA: (typeof TRAINING_DATA !== "undefined") ? TRAINING_DATA : null,
           LOB_PERF_DATA: (typeof LOB_PERF_DATA !== "undefined" && window.__lobPerfFromLiveSheet) ? LOB_PERF_DATA : null,
-          lobPerfFromLiveSheet: Boolean(window.__lobPerfFromLiveSheet)
+          lobPerfFromLiveSheet: Boolean(window.__lobPerfFromLiveSheet),
+          LOB_PERF_TXS: (typeof LOB_PERF_TXS !== "undefined" && window.__lobPerfTxsLive) ? LOB_PERF_TXS : null,
+          lobPerfTxsLive: Boolean(window.__lobPerfTxsLive)
         });
         try {
           localStorage.setItem(LAST_SYNC_SNAPSHOT_KEY, JSON.stringify(buildPayload(true)));
@@ -9657,7 +9834,11 @@
         if (snap.LOB_PERF_DATA && typeof LOB_PERF_DATA !== "undefined" && snap.lobPerfFromLiveSheet) {
           LOB_PERF_DATA = snap.LOB_PERF_DATA;
           window.__lobPerfFromLiveSheet = true;
-          LOB_PERF_TXS = null;
+          if (!snap.lobPerfTxsLive) LOB_PERF_TXS = null;
+        }
+        if (snap.LOB_PERF_TXS && snap.lobPerfTxsLive && Array.isArray(snap.LOB_PERF_TXS.txs) && snap.LOB_PERF_TXS.txs.length > 0) {
+          LOB_PERF_TXS = snap.LOB_PERF_TXS;
+          window.__lobPerfTxsLive = true;
         }
         if (Array.isArray(snap.STOCK_CATEGORIES) && snap.STOCK_CATEGORIES.length) { STOCK_CATEGORIES.length = 0; snap.STOCK_CATEGORIES.forEach((x) => STOCK_CATEGORIES.push(x)); }
         if (snap.UNIT_SELLOUT_MAP && typeof UNIT_SELLOUT_MAP === "object") {
