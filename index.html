@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-191000" />
+  <meta name="app-build" content="20270102-192100" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -4306,58 +4306,70 @@
 
     function classifyLobPerfTx(desc, prodKat, brand) {
       const d = String(desc || "").toUpperCase();
-      const pk = String(prodKat || "").toUpperCase();
-      const br = String(brand || "").toUpperCase();
-      // Protection / Provider (VAS)
-      if (/QOALA|KOALA|PROTECT/.test(d) || /QOALA|KOALA|INSUR|PROTECT/.test(pk) || /QOALA|KOALA/.test(br)) {
+      const pk = String(prodKat || "").trim().toUpperCase();
+      const br = String(brand || "").trim().toUpperCase();
+
+      // Protection (STRICTLY Qoala/Koala — never match FRONTSCREEN/BACKSCREEN PROTECTOR!)
+      if (br === "KOALA" || br === "QOALA" || (pk === "PROTECTION" && /KOALA|QOALA|PROTEKSI/.test(d))) {
         return ["Protection", "QOALA"];
       }
-      if (/TELKOMSEL|TSEL|HALO|BYU|BY\.U/.test(d) || /TELKOMSEL|TSEL/.test(br)) return ["Provider", "TELKOMSEL"];
-      if (/INDOSAT|IM3|TRI|3\s*ID/.test(d) || /INDOSAT|IM3/.test(br)) return ["Provider", "INDOSAT"];
-      if (/XL|AXIS|PRIORITAS/.test(d) || /XL/.test(br)) return ["Provider", "XL"];
-      // Apple Watch
-      if (pk.includes("WATCH") || /WATCH|AW/.test(d)) {
+
+      // Provider / SIM (STRICTLY Telkomsel / Indosat / XL — never match phone/case!)
+      if (br === "TELKOMSEL" || br === "TSEL" || ((pk === "OTHER" || pk === "IOT" || pk === "SOFTWARE" || pk === "PACKAGE SET") && /TELKOMSEL|TSEL/.test(d))) {
+        return ["Provider", "TELKOMSEL"];
+      }
+      if (br === "INDOSAT" || br === "IM3" || ((pk === "OTHER" || pk === "IOT" || pk === "SOFTWARE" || pk === "PACKAGE SET") && /INDOSAT|IM3/.test(d))) {
+        return ["Provider", "INDOSAT"];
+      }
+      if (br === "XL" || br === "AXIS" || ((pk === "OTHER" || pk === "IOT" || pk === "SOFTWARE" || pk === "PACKAGE SET") && /\bXL\b/.test(d))) {
+        return ["Provider", "XL"];
+      }
+
+      // Strictly require Brand=APPLE AND exact Product Kategori 1 (never leak CASE, BANDS, CHARGER, SLEEVE, BAGS, etc.!)
+      if (br !== "APPLE") return null;
+
+      if (pk === "WATCH") {
         if (/ULTRA\s*4/.test(d)) return ["Aw", "Watch Ultra 4"];
         if (/ULTRA\s*3/.test(d)) return ["Aw", "Watch Ultra 3"];
         if (/ULTRA/.test(d)) return ["Aw", "Watch Ultra"];
         if (/SE\s*3/.test(d)) return ["Aw", "Watch SE 3nd"];
-        if (/SE/.test(d)) return ["Aw", "Watch SE"];
+        if (/SE\b/.test(d)) return ["Aw", "Watch SE"];
         if (/S12|SERIES\s*12/.test(d)) return ["Aw", "Watch S12"];
         if (/S11|SERIES\s*11/.test(d)) return ["Aw", "Watch S11"];
         if (/S10|SERIES\s*10/.test(d)) return ["Aw", "Watch S10"];
         return ["Aw", "Watch Other"];
       }
-      // AirPods / EarPods
-      if (pk.includes("AIRPOD") || pk.includes("EARPOD") || /AIRPODS|EARPODS/.test(d)) {
+
+      if (pk === "EARPHONES") {
         if (/EARPODS/.test(d)) return ["Airpods", "Earpods"];
         if (/PRO.*3|3RD|PRO\s*3/.test(d)) return ["Airpods", "Airpods pro (3nd gen)"];
         if (/PRO/.test(d)) return ["Airpods", "Airpods Pro"];
-        if (/5|5TH/.test(d)) return ["Airpods", "Airpods 5th gen"];
-        if (/4|4TH/.test(d)) return ["Airpods", "Airpods 4th gen"];
+        if (/\b5\b|5TH/.test(d)) return ["Airpods", "Airpods 5th gen"];
+        if (/\b4\b|4TH/.test(d)) return ["Airpods", "Airpods 4th gen"];
         return ["Airpods", "Airpods Other"];
       }
-      // iPhone
-      if (pk.includes("IPHONE") || pk.includes("PHONE") || /IPHONE/.test(d)) {
+
+      if (pk === "PHONE") {
         if (/18.*PRO\s*MAX|18.*PM/.test(d)) return ["iPhone", "iPhone 18 Promax"];
         if (/18.*PRO/.test(d)) return ["iPhone", "iPhone 18 Pro"];
-        if (/18/.test(d)) return ["iPhone", "iPhone 18"];
+        if (/18\b/.test(d)) return ["iPhone", "iPhone 18"];
         if (/17.*PRO\s*MAX|17.*PM/.test(d)) return ["iPhone", "iPhone 17 Promax"];
         if (/17.*PRO/.test(d)) return ["iPhone", "iPhone 17 Pro"];
-        if (/17\s*E|17E/.test(d)) return ["iPhone", "iPhone 17 e"];
-        if (/AIR/.test(d)) return ["iPhone", "iPhone Air"];
-        if (/17/.test(d)) return ["iPhone", "iPhone 17"];
+        if (/17\s*E\b|17E/.test(d)) return ["iPhone", "iPhone 17 e"];
+        if (/AIR\b/.test(d)) return ["iPhone", "iPhone Air"];
+        if (/17\b/.test(d)) return ["iPhone", "iPhone 17"];
         if (/16.*PRO\s*MAX|16.*PM/.test(d)) return ["iPhone", "iPhone 16 Promax"];
         if (/16.*PRO/.test(d)) return ["iPhone", "iPhone 16 Pro"];
         if (/16.*PLUS/.test(d)) return ["iPhone", "iPhone 16 Plus"];
-        if (/16/.test(d)) return ["iPhone", "iPhone 16"];
+        if (/16\b/.test(d)) return ["iPhone", "iPhone 16"];
         if (/15.*PRO\s*MAX|15.*PM/.test(d)) return ["iPhone", "iPhone 15 Promax"];
         if (/15.*PRO/.test(d)) return ["iPhone", "iPhone 15 Pro"];
         if (/15.*PLUS/.test(d)) return ["iPhone", "iPhone 15 Plus"];
-        if (/15/.test(d)) return ["iPhone", "iPhone 15"];
+        if (/15\b/.test(d)) return ["iPhone", "iPhone 15"];
         return ["iPhone", "iPhone Other"];
       }
-      // iPad
-      if (pk.includes("IPAD") || /IPAD/.test(d)) {
+
+      if (pk === "TABLETS") {
         if (/PRO.*13/.test(d)) return ["iPad", 'iPad Pro 13"'];
         if (/PRO.*M5|PRO.*11.*M5/.test(d)) return ["iPad", 'iPad Pro 11" M5'];
         if (/PRO/.test(d)) return ["iPad", "iPad Pro"];
@@ -4365,18 +4377,19 @@
         if (/AIR.*M4|AIR.*11/.test(d)) return ["iPad", 'iPad Air 11" M4'];
         if (/AIR/.test(d)) return ["iPad", "iPad Air"];
         if (/MINI\s*7|MINI/.test(d)) return ["iPad", "iPad Mini 7"];
-        if (/11|A16/.test(d)) return ["iPad", "iPad 11"];
+        if (/11\b|A16/.test(d)) return ["iPad", "iPad 11"];
         return ["iPad", "iPad Other"];
       }
-      // Mac
-      if (pk.includes("MAC") || /MACBOOK|MBA|MBP|MBN|IMAC/.test(d)) {
+
+      if (pk === "LAPTOPS") {
         if (/MBP.*14|PRO.*14/.test(d)) return ["Mac", 'MBP 14" M5'];
         if (/MBP.*16|PRO.*16/.test(d)) return ["Mac", 'MBP 16"'];
         if (/MBA.*15|AIR.*15/.test(d)) return ["Mac", 'MBA 15" M5'];
         if (/MBA.*13|AIR.*13/.test(d)) return ["Mac", 'MBA 13" M5'];
-        if (/MBN|NEO/.test(d)) return ["Mac", "MBN 13"];
+        if (/\bMBN\b|NEO/.test(d)) return ["Mac", "MBN 13"];
         return ["Mac", "Mac Other"];
       }
+
       return null;
     }
 
