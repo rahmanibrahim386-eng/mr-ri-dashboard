@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-134200" />
+  <meta name="app-build" content="20270102-143100" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -798,7 +798,7 @@
       </form>
 
       <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 leading-snug">
-        Akun <strong>Digimap</strong> akses <strong>24 jam</strong>. Akun lainnya hanya dapat masuk pukul <strong>10:00–22:00 WIT</strong>.
+        Akun <strong>Digimap</strong> akses <strong>24 jam</strong>. Akun lainnya hanya dapat masuk pukul <strong>07:00–22:30 WIT</strong>.
       </p>
 
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
@@ -3800,8 +3800,8 @@
     }
 
     function getActiveLobPerfData() {
-      // Always aggregate directly from verified SPW transactions (fixes 64 $M$3 formula bugs in LOB sheet)
-      if (!LOB_PERF_TXS || !LOB_PERF_TXS.txs || LOB_PERF_TXS.txs.length === 0) {
+      // Prefer live Google Sheets DATA LOB M268 whenever synced (never override with stale static Nov-Dec 2026 LOB_PERF_TXS)
+      if (window.__lobPerfFromLiveSheet || window.__awaitingActiveMonthSync || !LOB_PERF_TXS || !LOB_PERF_TXS.txs || LOB_PERF_TXS.txs.length === 0) {
         return LOB_PERF_DATA;
       }
       const staffIds = ["virginia", "daniela", "rangga", "elang", "jonathan"];
@@ -4227,18 +4227,31 @@
 
       const applyPreset = (val) => {
         lobPerfPreset = val;
+        const _y = (typeof ACTIVE_YEAR === "number" && ACTIVE_YEAR >= 2024) ? ACTIVE_YEAR : new Date().getFullYear();
+        const _m = (typeof ACTIVE_MONTH === "number" && ACTIVE_MONTH >= 1 && ACTIVE_MONTH <= 12) ? ACTIVE_MONTH : (new Date().getMonth() + 1);
+        const _py = _m === 1 ? _y - 1 : _y;
+        const _pm = _m === 1 ? 12 : _m - 1;
+        const _p2 = (n) => String(n).padStart(2, "0");
+        const _iso = (y, m, d) => `${y}-${_p2(m)}-${_p2(Math.min(d, new Date(y, m, 0).getDate()))}`;
+        const _dimCur = new Date(_y, _m, 0).getDate();
+        const _dimPrev = new Date(_py, _pm, 0).getDate();
+        const _endCur = (typeof DAILY_DATA !== "undefined" && Array.isArray(DAILY_DATA) && DAILY_DATA.length > 0) ? Math.min(DAILY_DATA.length, _dimCur) : _dimCur;
+        const _endPrev = Math.min(_endCur, _dimPrev);
         if (val === "full") {
-          lobPerfTwStart = "2026-12-01"; lobPerfTwEnd = "2026-12-31";
-          lobPerfLwStart = "2026-11-01"; lobPerfLwEnd = "2026-11-30";
+          lobPerfTwStart = _iso(_y, _m, 1); lobPerfTwEnd = _iso(_y, _m, _dimCur);
+          lobPerfLwStart = _iso(_py, _pm, 1); lobPerfLwEnd = _iso(_py, _pm, _dimPrev);
         } else if (val === "7d") {
-          lobPerfTwStart = "2026-12-21"; lobPerfTwEnd = "2026-12-27";
-          lobPerfLwStart = "2026-11-21"; lobPerfLwEnd = "2026-11-27";
+          const sC = Math.max(1, _endCur - 6), sP = Math.max(1, _endPrev - 6);
+          lobPerfTwStart = _iso(_y, _m, sC); lobPerfTwEnd = _iso(_y, _m, _endCur);
+          lobPerfLwStart = _iso(_py, _pm, sP); lobPerfLwEnd = _iso(_py, _pm, _endPrev);
         } else if (val === "14d") {
-          lobPerfTwStart = "2026-12-14"; lobPerfTwEnd = "2026-12-27";
-          lobPerfLwStart = "2026-11-14"; lobPerfLwEnd = "2026-11-27";
+          const sC = Math.max(1, _endCur - 13), sP = Math.max(1, _endPrev - 13);
+          lobPerfTwStart = _iso(_y, _m, sC); lobPerfTwEnd = _iso(_y, _m, _endCur);
+          lobPerfLwStart = _iso(_py, _pm, sP); lobPerfLwEnd = _iso(_py, _pm, _endPrev);
         } else if (val === "w4") {
-          lobPerfTwStart = "2026-12-22"; lobPerfTwEnd = "2026-12-27";
-          lobPerfLwStart = "2026-11-22"; lobPerfLwEnd = "2026-11-27";
+          const sC = Math.max(1, 22), eC = Math.min(_dimCur, 28);
+          lobPerfTwStart = _iso(_y, _m, sC); lobPerfTwEnd = _iso(_y, _m, eC);
+          lobPerfLwStart = _iso(_py, _pm, sC); lobPerfLwEnd = _iso(_py, _pm, Math.min(_dimPrev, 28));
         }
         syncDateInputs();
         renderLobPerf();
@@ -4324,8 +4337,20 @@
         if (low === "amount") break;
       }
       if (parsedRows.length < 5) return false;
+      window.__lobPerfFromLiveSheet = true;
+      LOB_PERF_TXS = null;
+      const _curY = (typeof ACTIVE_YEAR === "number" && ACTIVE_YEAR >= 2024) ? ACTIVE_YEAR : new Date().getFullYear();
+      const _curM = (typeof ACTIVE_MONTH === "number" && ACTIVE_MONTH >= 1 && ACTIVE_MONTH <= 12) ? ACTIVE_MONTH : (new Date().getMonth() + 1);
+      const _prevY = _curM === 1 ? _curY - 1 : _curY;
+      const _prevM = _curM === 1 ? 12 : _curM - 1;
+      const _mShort = ["","Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const _daysIn = (y, m) => new Date(y, m, 0).getDate();
       LOB_PERF_DATA = {
         ...LOB_PERF_DATA,
+        period: {
+          twLabel: `01 ${_mShort[_curM]} – ${_daysIn(_curY, _curM)} ${_mShort[_curM]} ${_curY}`,
+          lwLabel: `01 ${_mShort[_prevM]} – ${_daysIn(_prevY, _prevM)} ${_mShort[_prevM]} ${_prevY}`
+        },
         entities: entities.map((e) => ({ id: e.id, name: e.name })),
         rows: parsedRows
       };
@@ -4388,7 +4413,8 @@
 
     function isWithinNonDigimapHours(parts) {
       const p = parts || getWitTimeParts();
-      return p.hour >= 10 && p.hour < 22;
+      const totalMin = (p.hour * 60) + (p.minute || 0);
+      return totalMin >= (7 * 60) && totalMin <= ((22 * 60) + 30);
     }
 
     function getGreetingPrefix(hour) {
@@ -4428,7 +4454,7 @@
       if (!currentAuthUser || isDigimapAccount(currentAuthUser)) return;
       const wit = getWitTimeParts();
       if (!isWithinNonDigimapHours(wit)) {
-        logoutUser(`Waktu akses berakhir. Akun non-Digimap hanya aktif pukul 10:00–22:00 WIT (saat ini ${formatWitClock(wit)} WIT).`);
+        logoutUser(`Waktu akses berakhir. Akun non-Digimap hanya aktif pukul 07:00–22:30 WIT (saat ini ${formatWitClock(wit)} WIT).`);
       } else {
         updateHeaderIdentity(currentAuthUser);
       }
@@ -4631,7 +4657,7 @@
           const witNow = getWitTimeParts();
           if (!isDigimapAccount(match) && !isWithinNonDigimapHours(witNow)) {
             if (errEl) {
-              errEl.textContent = `Akses akun non-Digimap hanya tersedia pukul 10:00–22:00 WIT (saat ini ${formatWitClock(witNow)} WIT).`;
+              errEl.textContent = `Akses akun non-Digimap hanya tersedia pukul 07:00–22:30 WIT (saat ini ${formatWitClock(witNow)} WIT).`;
               errEl.classList.remove("hidden");
             }
             return;
@@ -4661,7 +4687,7 @@
             if (!isDigimapAccount(match) && !isWithinNonDigimapHours(witNow)) {
               try { localStorage.removeItem("m268_auth_session"); } catch (e) {}
               if (errEl) {
-                errEl.textContent = `Akses akun non-Digimap hanya tersedia pukul 10:00–22:00 WIT (saat ini ${formatWitClock(witNow)} WIT).`;
+                errEl.textContent = `Akses akun non-Digimap hanya tersedia pukul 07:00–22:30 WIT (saat ini ${formatWitClock(witNow)} WIT).`;
                 errEl.classList.remove("hidden");
               }
             } else {
@@ -9476,6 +9502,7 @@
     const LAST_SYNC_SNAPSHOT_KEY = "mrri_last_sync_snapshot_v1";
 
     function saveLastSyncSnapshot(syncTsText) {
+      if (window.__awaitingActiveMonthSync && !(Number(STORE_ACH) > 0) && DAILY_DATA.length === 0) return;
       try {
         const buildPayload = (includeCust) => ({
           v: 1,
@@ -9504,7 +9531,9 @@
               }
             : null,
           ROSTER_DATA: (typeof ROSTER_DATA !== "undefined") ? ROSTER_DATA : null,
-          TRAINING_DATA: (typeof TRAINING_DATA !== "undefined") ? TRAINING_DATA : null
+          TRAINING_DATA: (typeof TRAINING_DATA !== "undefined") ? TRAINING_DATA : null,
+          LOB_PERF_DATA: (typeof LOB_PERF_DATA !== "undefined" && window.__lobPerfFromLiveSheet) ? LOB_PERF_DATA : null,
+          lobPerfFromLiveSheet: Boolean(window.__lobPerfFromLiveSheet)
         });
         try {
           localStorage.setItem(LAST_SYNC_SNAPSHOT_KEY, JSON.stringify(buildPayload(true)));
@@ -9602,6 +9631,11 @@
         if (Array.isArray(snap.TEAM_DATA) && snap.TEAM_DATA.length) { TEAM_DATA.length = 0; snap.TEAM_DATA.forEach((x) => TEAM_DATA.push(x)); }
         if (Array.isArray(snap.LOB_DATA) && snap.LOB_DATA.length) { LOB_DATA.length = 0; snap.LOB_DATA.forEach((x) => LOB_DATA.push(x)); }
         if (snap.LOB_FOCUS_DATA && typeof LOB_FOCUS_DATA !== "undefined") LOB_FOCUS_DATA = snap.LOB_FOCUS_DATA;
+        if (snap.LOB_PERF_DATA && typeof LOB_PERF_DATA !== "undefined" && snap.lobPerfFromLiveSheet) {
+          LOB_PERF_DATA = snap.LOB_PERF_DATA;
+          window.__lobPerfFromLiveSheet = true;
+          LOB_PERF_TXS = null;
+        }
         if (Array.isArray(snap.STOCK_CATEGORIES) && snap.STOCK_CATEGORIES.length) { STOCK_CATEGORIES.length = 0; snap.STOCK_CATEGORIES.forEach((x) => STOCK_CATEGORIES.push(x)); }
         if (snap.UNIT_SELLOUT_MAP && typeof UNIT_SELLOUT_MAP === "object") {
           Object.assign(UNIT_SELLOUT_MAP, snap.UNIT_SELLOUT_MAP);
