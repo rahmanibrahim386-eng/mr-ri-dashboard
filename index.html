@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-132600" />
+  <meta name="app-build" content="20270102-134200" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -823,9 +823,9 @@
             <p class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span id="headerStoreBadge" class="hidden font-semibold text-slate-700"></span>
               <span id="headerStoreSep" class="hidden">&bull;</span>
-              <span id="headerPeriodLabel">Desember 2026</span>
+              <span id="headerPeriodLabel">Memuat periode...</span>
               <span>&bull;</span>
-              <span id="headerSyncLabel">Update: 29 Des 2026</span>
+              <span id="headerSyncLabel">Memuat data...</span>
               <span>&bull;</span>
               <span class="inline-flex items-center gap-1 font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
                 <span id="headerTimeGone">Time Gone 81% &middot; Sisa 2 Hari</span>
@@ -2224,7 +2224,7 @@
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2 text-[11px] text-slate-400 flex flex-wrap justify-between gap-2">
     <span>Sumber data: Google Sheet M268 R Dashboard (COLLECT DATA, SOH, Harga Device &amp; Harga Accesories)</span>
-    <span id="footerPeriodLabel">Digimap Diana Mall Timika &middot; Desember 2026</span>
+    <span id="footerPeriodLabel">Digimap Diana Mall Timika</span>
   </footer>
 
   <script>
@@ -8363,6 +8363,7 @@
       const _actMonShort = String(getActiveMonthShort() || "").toLowerCase();
       const _existingDailyStale = DAILY_DATA.length > 0 && _actMonShort && !String((DAILY_DATA[0] && DAILY_DATA[0].day) || "").toLowerCase().includes(_actMonShort);
       if (newDaily.length >= 1 && (monthChanged || _existingDailyStale || newDaily.length >= DAILY_DATA.length)) {
+        window.__awaitingActiveMonthSync = false;
         DAILY_DATA.length = 0;
         newDaily.forEach((d) => DAILY_DATA.push(d));
         sectionsUpdated.push(`Tren Harian (${newDaily.length} hari)`);
@@ -9514,23 +9515,69 @@
       } catch (e) {}
     }
 
+    function getCurrentWitYearMonth() {
+      try {
+        const witParts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jayapura", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+        const y = parseInt((witParts.find((p) => p.type === "year") || {}).value || "0", 10);
+        const m = parseInt((witParts.find((p) => p.type === "month") || {}).value || "0", 10);
+        if (y >= 2024 && m >= 1 && m <= 12) return { year: y, month: m };
+      } catch (e) {}
+      const d = new Date();
+      return { year: d.getFullYear(), month: d.getMonth() + 1 };
+    }
+
+    function resetStateForPendingSync(nowY, nowM) {
+      window.__awaitingActiveMonthSync = true;
+      ACTIVE_YEAR = nowY;
+      ACTIVE_MONTH = nowM;
+      STORE_TARGET = 0; STORE_ACH = 0; STORE_EST = 0; STORE_EST_HIT = 0;
+      STORE_POINT = 0; STORE_EST_POINT = 0; STORE_DAILY = 0;
+      TIME_GONE_PCT = 0; GAP_IDEAL = 0;
+      if (typeof DAILY_DATA !== "undefined" && Array.isArray(DAILY_DATA)) DAILY_DATA.length = 0;
+      if (typeof MSR_COMPARE_DATA !== "undefined") {
+        MSR_COMPARE_DATA.cm = new Array(31).fill(0);
+      }
+      if (typeof REVENUE_STREAMS !== "undefined" && Array.isArray(REVENUE_STREAMS)) {
+        REVENUE_STREAMS.forEach((st) => { st.actual = 0; st.hit = 0; st.est = 0; });
+      }
+      if (typeof LOB_DATA !== "undefined" && Array.isArray(LOB_DATA)) {
+        LOB_DATA.forEach((ld) => { ld.sold = 0; ld.ach = 0; });
+      }
+      if (typeof LOB_FOCUS_DATA !== "undefined" && LOB_FOCUS_DATA && Array.isArray(LOB_FOCUS_DATA.items)) {
+        LOB_FOCUS_DATA.items.forEach((it) => { it.sold = 0; it.ach = 0; it.point = 0; });
+      }
+      if (typeof TEAM_DATA !== "undefined" && Array.isArray(TEAM_DATA)) {
+        TEAM_DATA.forEach((s) => {
+          s.ach = 0; s.est = 0; s.estHit = 0; s.point = 0; s.estPoint = 0;
+          s.units = 0; s.qty = 0; s.device = 0; s.acc = 0; s.vas = 0;
+          s.qoala = 0; s.qoalaQty = 0; s.tsel = 0; s.indosat = 0; s.xl = 0;
+          if (s.daily && typeof s.daily === "object") s.daily = {};
+        });
+      }
+      const syncEl = document.getElementById("headerSyncLabel");
+      if (syncEl) syncEl.textContent = "Memuat data Sync GS...";
+    }
+
     function restoreLastSyncSnapshot() {
+      const wit = getCurrentWitYearMonth();
       try {
         const raw = localStorage.getItem(LAST_SYNC_SNAPSHOT_KEY);
-        if (!raw) return false;
+        if (!raw) {
+          resetStateForPendingSync(wit.year, wit.month);
+          return false;
+        }
         const snap = JSON.parse(raw);
-        if (!snap || snap.v !== 1) return false;
-        // Skip stale prior-month snapshot so old month (e.g. Des 2026) never flashes before Sync GS
-        try {
-          const witParts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jayapura", year: "numeric", month: "2-digit" }).formatToParts(new Date());
-          const nowY = parseInt((witParts.find((p) => p.type === "year") || {}).value || "0", 10);
-          const nowM = parseInt((witParts.find((p) => p.type === "month") || {}).value || "0", 10);
-          if (nowY >= 2024 && nowM >= 1 && typeof snap.ACTIVE_YEAR === "number" && typeof snap.ACTIVE_MONTH === "number") {
-            if ((snap.ACTIVE_YEAR * 100 + snap.ACTIVE_MONTH) < (nowY * 100 + nowM)) {
-              return false;
-            }
-          }
-        } catch (e) {}
+        if (!snap || snap.v !== 1) {
+          resetStateForPendingSync(wit.year, wit.month);
+          return false;
+        }
+        // Active-month-only cache: only restore snapshot if it matches current WIT month
+        if (typeof snap.ACTIVE_YEAR !== "number" || typeof snap.ACTIVE_MONTH !== "number" ||
+            (snap.ACTIVE_YEAR * 100 + snap.ACTIVE_MONTH) !== (wit.year * 100 + wit.month)) {
+          resetStateForPendingSync(wit.year, wit.month);
+          return false;
+        }
+        window.__awaitingActiveMonthSync = false;
 
         if (typeof snap.ACTIVE_YEAR === "number" && snap.ACTIVE_YEAR >= 2024 && snap.ACTIVE_YEAR <= 2035) ACTIVE_YEAR = snap.ACTIVE_YEAR;
         if (typeof snap.ACTIVE_MONTH === "number" && snap.ACTIVE_MONTH >= 1 && snap.ACTIVE_MONTH <= 12) ACTIVE_MONTH = snap.ACTIVE_MONTH;
