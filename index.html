@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="app-build" content="20270102-001600" />
+  <meta name="app-build" content="20270102-130800" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -1872,15 +1872,15 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">
                 <span class="font-semibold">Morning</span>
-                <span id="rosterWdayMorning" class="font-mono font-bold tabular-nums">D047 &middot; 09:00–17:00</span>
+                <span id="rosterWdayMorning" class="font-mono font-bold tabular-nums">D2274 &middot; 09:00–16:30</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
                 <span class="font-semibold">Middle</span>
-                <span id="rosterWdayMiddle" class="font-mono font-bold tabular-nums">D083 &middot; 12:00–20:00</span>
+                <span id="rosterWdayMiddle" class="font-mono font-bold tabular-nums">D2275 &middot; 12:00–19:30</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-800">
                 <span class="font-semibold">Afternoon</span>
-                <span id="rosterWdayAfternoon" class="font-mono font-bold tabular-nums">D103 &middot; 14:00–22:00</span>
+                <span id="rosterWdayAfternoon" class="font-mono font-bold tabular-nums">D2276 &middot; 14:30–22:00</span>
               </div>
             </div>
           </div>
@@ -1893,15 +1893,15 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">
                 <span class="font-semibold">Morning</span>
-                <span id="rosterWendMorning" class="font-mono font-bold tabular-nums">D2275 &middot; 8:00 Jam</span>
+                <span id="rosterWendMorning" class="font-mono font-bold tabular-nums">D047 &middot; 09:00–17:00</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
                 <span class="font-semibold">Middle</span>
-                <span id="rosterWendMiddle" class="font-mono font-bold tabular-nums">D2276 &middot; 8:00 Jam</span>
+                <span id="rosterWendMiddle" class="font-mono font-bold tabular-nums">D083 &middot; 12:00–20:00</span>
               </div>
               <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-800">
                 <span class="font-semibold">Afternoon</span>
-                <span id="rosterWendAfternoon" class="font-mono font-bold tabular-nums">D2274 &middot; 8:00 Jam</span>
+                <span id="rosterWendAfternoon" class="font-mono font-bold tabular-nums">D103 &middot; 14:00–22:00</span>
               </div>
             </div>
           </div>
@@ -2229,8 +2229,8 @@
 
   <script>
     // ============== GROUNDED DATASET ==============
-    let ACTIVE_YEAR = 2026;
-    let ACTIVE_MONTH = 12; // 1..12 (auto-updated from COLLECT DATA on Sync GS)
+    let ACTIVE_YEAR = 2027;
+    let ACTIVE_MONTH = 1; // 1..12 (auto-updated from COLLECT DATA on Sync GS)
     const ID_MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const ID_MONTH_LONG = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     function getActiveMonthShort() { return ID_MONTH_SHORT[ACTIVE_MONTH] || "Des"; }
@@ -4862,18 +4862,42 @@
     }
 
       function parseShiftRulesFromRosterRows(rows) {
+        const parseDurMin = (txt) => {
+          const m = String(txt || "").match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+          if (!m) return 0;
+          return (parseInt(m[1], 10) * 60) + parseInt(m[2], 10);
+        };
+        const parseClockMin = (txt) => {
+          const s = String(txt || "").replace(/\u00a0/g, " ").trim();
+          const m = s.match(/^(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(AM|PM)?$/i);
+          if (!m) return -1;
+          let h = parseInt(m[1], 10);
+          const mi = parseInt(m[2], 10);
+          const ap = (m[3] || "").toUpperCase();
+          if (ap === "PM" && h < 12) h += 12;
+          if (ap === "AM" && h === 12) h = 0;
+          if (h < 0 || h > 23 || mi < 0 || mi > 59) return -1;
+          return h * 60 + mi;
+        };
+        const fmt24 = (mins) => {
+          const h = Math.floor(mins / 60) % 24;
+          const mi = mins % 60;
+          return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+        };
+
         const rules = {
           weekdayDur: "", weekendDur: "",
           wday: { Morning: "", Middle: "", Afternoon: "" },
           wend: { Morning: "", Middle: "", Afternoon: "" }
         };
-        const limit = Math.min(rows.length, 8);
-        for (let r = 0; r < limit; r++) {
+
+        // Pass 1: Read weekdayDur / weekendDur labels (rows 1..8)
+        const topLimit = Math.min(rows.length, 8);
+        for (let r = 0; r < topLimit; r++) {
           const row = rows[r] || [];
           for (let c = 0; c < row.length; c++) {
             const cell = String(row[c] || "").replace(/\u00a0/g, " ").trim();
             if (!cell) continue;
-            // Detect "07:30 Jam" | "Weekday" / "08:00 Jam" | "Weekend"
             if (/weekday/i.test(cell)) {
               const prev = String(row[c - 1] || "").trim();
               if (/jam/i.test(prev)) rules.weekdayDur = prev;
@@ -4882,18 +4906,70 @@
               const prev = String(row[c - 1] || "").trim();
               if (/jam/i.test(prev)) rules.weekendDur = prev;
             }
-            // Detect shift code triples: Morning/Middle/Afternoon | Dxxx | X:XX Jam
+          }
+        }
+        const wdMin = parseDurMin(rules.weekdayDur) || 450; // 07:30 default
+        const weMin = parseDurMin(rules.weekendDur) || 480; // 08:00 default
+
+        // Pass 2: Parse "Kode Shift | Start Time | End Time" table (e.g. rows 25..32)
+        const shiftTimes = [];
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r] || [];
+          let hdrCode = -1, hdrStart = -1, hdrEnd = -1;
+          for (let c = 0; c < row.length; c++) {
+            const t = String(row[c] || "").replace(/\u00a0/g, " ").trim().toLowerCase();
+            if (t === "kode shift" || t === "shift code") hdrCode = c;
+            else if (t === "start time" && hdrCode !== -1 && c > hdrCode) hdrStart = c;
+            else if (t === "end time" && hdrStart !== -1 && c > hdrStart) hdrEnd = c;
+          }
+          if (hdrCode !== -1 && hdrStart !== -1 && hdrEnd !== -1) {
+            for (let rr = r + 1; rr < Math.min(rows.length, r + 20); rr++) {
+              const rrRow = rows[rr] || [];
+              const code = String(rrRow[hdrCode] || "").replace(/\u00a0/g, " ").trim();
+              if (!code) continue;
+              if (!/^D\d+/i.test(code)) { if (shiftTimes.length > 0) break; continue; }
+              const sMin = parseClockMin(rrRow[hdrStart]);
+              const eMin = parseClockMin(rrRow[hdrEnd]);
+              if (sMin >= 0 && eMin >= 0) {
+                const dur = eMin >= sMin ? (eMin - sMin) : (eMin + 1440 - sMin);
+                shiftTimes.push({ code: code.toUpperCase(), sMin, eMin, dur, label: code.toUpperCase() + " · " + fmt24(sMin) + "–" + fmt24(eMin) });
+              }
+            }
+            if (shiftTimes.length > 0) break;
+          }
+        }
+
+        if (shiftTimes.length > 0) {
+          const wdayList = [];
+          const wendList = [];
+          shiftTimes.forEach((st) => {
+            if (Math.abs(st.dur - wdMin) <= Math.abs(st.dur - weMin)) {
+              wdayList.push(st);
+            } else {
+              wendList.push(st);
+            }
+          });
+          const slotNames = ["Morning", "Middle", "Afternoon"];
+          wdayList.sort((a, b) => a.sMin - b.sMin).slice(0, 3).forEach((st, i) => { rules.wday[slotNames[i]] = st.label; });
+          wendList.sort((a, b) => a.sMin - b.sMin).slice(0, 3).forEach((st, i) => { rules.wend[slotNames[i]] = st.label; });
+          return rules;
+        }
+
+        // Fallback: parse row 3..4 triples matched by DURATION (never by D22xx prefix)
+        for (let r = 0; r < topLimit; r++) {
+          const row = rows[r] || [];
+          for (let c = 0; c < row.length; c++) {
+            const cell = String(row[c] || "").replace(/\u00a0/g, " ").trim();
             if (/^(morning|middle|afternoon)$/i.test(cell)) {
               const key = cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase();
-              const code = String(row[c + 1] || "").trim();
+              const code = String(row[c + 1] || "").trim().toUpperCase();
               const dur = String(row[c + 2] || "").trim();
               if (/^D\d+/i.test(code) && dur) {
-                const isWendCode = /^D22\d+/i.test(code) || /7:30/i.test(dur);
-                // If explicit column group is to the right (weekend table sits >= col 18)
-                if (c >= 17 || /^D22\d+/i.test(code)) {
-                  rules.wend[key] = code + " · " + dur;
-                } else {
+                const dm = parseDurMin(dur);
+                if (dm && Math.abs(dm - wdMin) <= Math.abs(dm - weMin)) {
                   rules.wday[key] = code + " · " + dur;
+                } else {
+                  rules.wend[key] = code + " · " + dur;
                 }
               }
             }
@@ -9452,6 +9528,19 @@
         if (!raw) return false;
         const snap = JSON.parse(raw);
         if (!snap || snap.v !== 1) return false;
+        // Skip stale prior-month snapshot so old month (e.g. Des 2026) never flashes before Sync GS
+        try {
+          const witParts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jayapura", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+          const nowY = parseInt((witParts.find((p) => p.type === "year") || {}).value || "0", 10);
+          const nowM = parseInt((witParts.find((p) => p.type === "month") || {}).value || "0", 10);
+          if (nowY >= 2024 && nowM >= 1 && typeof snap.ACTIVE_YEAR === "number" && typeof snap.ACTIVE_MONTH === "number") {
+            if ((snap.ACTIVE_YEAR * 100 + snap.ACTIVE_MONTH) < (nowY * 100 + nowM)) {
+              ACTIVE_YEAR = nowY;
+              ACTIVE_MONTH = nowM;
+              return false;
+            }
+          }
+        } catch (e) {}
 
         if (typeof snap.ACTIVE_YEAR === "number" && snap.ACTIVE_YEAR >= 2024 && snap.ACTIVE_YEAR <= 2035) ACTIVE_YEAR = snap.ACTIVE_YEAR;
         if (typeof snap.ACTIVE_MONTH === "number" && snap.ACTIVE_MONTH >= 1 && snap.ACTIVE_MONTH <= 12) ACTIVE_MONTH = snap.ACTIVE_MONTH;
